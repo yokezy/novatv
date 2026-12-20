@@ -53,6 +53,8 @@
 - [ ] Validate default-home selection and directional focus on physical TV devices
 - [ ] Add APK package/signature metadata review before installer hand-off
 - [x] Add standard Android settings hand-offs for Wi-Fi, display, sound, storage, apps and general settings
+- [x] Refresh installed-app inventory and device facts when NOVA Home returns to the foreground
+- [x] Handle the remote Back button by returning from inner sections to Home
 - [ ] Add real device capability reporting and manufacturer-specific settings hand-offs
 
 ## NOVA OS — AOSP platform track
