@@ -246,7 +246,7 @@ private fun NovaHome(context: Context) {
                         if (favorites.isEmpty()) {
                             EmptyPanel("Здесь появятся ваши избранные приложения.", "Откройте раздел «Приложения» и добавьте нужные.")
                         } else {
-                            AppGrid(favorites, activeProfile.favorites, onLaunch = { launchApp(context, it, { status = "Не удалось открыть приложение: $it" }) }, onFavorite = { toggleFavorite(activeProfile, it, ::persistProfiles) })
+                            AppGrid(favorites, activeProfile.favorites, onLaunch = { launchApp(context, it, { status = "Не удалось открыть приложение: $it" }) }, onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
                         }
                     }
                     1 -> {
@@ -267,7 +267,7 @@ private fun NovaHome(context: Context) {
                             visibleApps,
                             activeProfile.favorites,
                             onLaunch = { launchApp(context, it) { status = "Не удалось открыть приложение: $it" } },
-                            onFavorite = { toggleFavorite(activeProfile, it, ::persistProfiles) }
+                            onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } }
                         )
                     }
                     2 -> {
@@ -504,13 +504,12 @@ private fun launchApp(context: Context, app: HomeApp, onError: (String) -> Unit 
 private fun toggleFavorite(
     profile: HomeProfile,
     app: HomeApp,
-    persist: (List<HomeProfile>) -> Unit
+    persist: (HomeProfile) -> Unit
 ) {
     val updated = if (app.packageName in profile.favorites) {
         profile.copy(favorites = profile.favorites - app.packageName)
     } else {
         profile.copy(favorites = profile.favorites + app.packageName)
     }
-    // The caller supplies the full profile list through this callback wrapper.
-    persist(listOf(updated))
+    persist(updated)
 }
