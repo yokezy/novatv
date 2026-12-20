@@ -220,57 +220,66 @@ private fun NovaHome(context: Context) {
             onSurface = Color.White
         )
     ) {
-        Row(
-            Modifier.fillMaxSize()
-                .background(Ink)
-                .padding(start = 42.dp, end = 42.dp, top = 28.dp, bottom = 28.dp),
-            horizontalArrangement = Arrangement.spacedBy(38.dp)
+        Column(
+            Modifier.fillMaxSize().background(Ink)
+                .padding(start = 54.dp, end = 54.dp, top = 30.dp, bottom = 30.dp),
+            verticalArrangement = Arrangement.spacedBy(28.dp)
         ) {
-            Column(
-                Modifier.width(188.dp).fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text("N O V A", color = Accent, fontSize = 21.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
-                Text("HOME EXPERIENCE", color = Subtle, fontSize = 9.sp, letterSpacing = 2.sp)
-                Spacer(Modifier.height(18.dp))
-                listOf("Главная", "Приложения", "Профили", "Настройки").forEachIndexed { index, label ->
-                    NavigationItem(label, selectedSection == index) { selectedSection = index }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(34.dp)) {
+                Column {
+                    Text("NOVA", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
+                    Text("HOME", color = Subtle, fontSize = 8.sp, letterSpacing = 3.sp)
                 }
-                Spacer(Modifier.weight(1f))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    listOf("Главная", "Приложения", "Профили", "Настройки").forEachIndexed { index, label ->
+                        TopNavigationItem(label, selectedSection == index) { selectedSection = index }
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ProfileAvatar(activeProfile.avatar, 34)
                     Column {
-                        Text(activeProfile.name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                        Text("АКТИВНЫЙ ПРОФИЛЬ", color = Subtle, fontSize = 8.sp, letterSpacing = 1.sp)
+                        Text(activeProfile.name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                        Text("ПРОФИЛЬ", color = Subtle, fontSize = 8.sp, letterSpacing = 1.5.sp)
                     }
                 }
-                Text("NOVA HOME  /  PREVIEW", color = Color(0xFF657087), fontSize = 9.sp, letterSpacing = 1.5.sp)
             }
 
-            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(" ${facts.brand.uppercase()}  /  ${facts.model.uppercase()}", color = Subtle, fontSize = 9.sp, letterSpacing = 1.8.sp)
-                        Text("Добро пожаловать, ${activeProfile.name}", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
-                    }
-                    Text("ANDROID ${facts.android}  ·  API ${facts.api}", color = Subtle, fontSize = 10.sp)
-                }
-
+            Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 when (selectedSection) {
                     0 -> {
-                        Text("Ваш экран.\nВаши правила.", fontSize = 42.sp, lineHeight = 46.sp, fontWeight = FontWeight.Medium, letterSpacing = (-1).sp)
-                        Text("Пространство для приложений, настроек и ваших профилей.", color = Subtle, fontSize = 16.sp)
-                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                            MetricCard("УСТРОЙСТВО", facts.brand, facts.model, Modifier.weight(1f))
-                            MetricCard("ПРИЛОЖЕНИЯ", apps.size.toString(), "Доступно для запуска", Modifier.weight(1f))
-                            MetricCard("ХРАНИЛИЩЕ", formatBytes(facts.free), "Свободно в разделе данных", Modifier.weight(1f))
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(36.dp)) {
+                            Column(Modifier.weight(1.35f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                                Text("ПРОСТРАНСТВО ДЛЯ ВАШЕГО КОНТЕНТА", color = Subtle, fontSize = 9.sp, letterSpacing = 2.2.sp)
+                                Text("Всё\nна своих местах.", fontSize = 52.sp, lineHeight = 56.sp, fontWeight = FontWeight.Medium, letterSpacing = (-1.5).sp)
+                                Text("Приложения и настройки — в едином, спокойном пространстве.", color = Subtle, fontSize = 15.sp)
+                            }
+                            Column(Modifier.weight(0.9f).background(Color(0xFF141416), RoundedCornerShape(18.dp))
+                                .border(1.dp, PanelBorder, RoundedCornerShape(18.dp)).padding(24.dp),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                Text("ВАШЕ УСТРОЙСТВО", color = Subtle, fontSize = 9.sp, letterSpacing = 2.sp)
+                                Text("${facts.brand} ${facts.model}", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Medium)
+                                Row(horizontalArrangement = Arrangement.spacedBy(26.dp)) {
+                                    Column {
+                                        Text(apps.size.toString(), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Medium)
+                                        Text("приложений", color = Subtle, fontSize = 10.sp)
+                                    }
+                                    Column {
+                                        Text(formatBytes(facts.free), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Medium)
+                                        Text("свободно", color = Subtle, fontSize = 10.sp)
+                                    }
+                                }
+                                Text("ANDROID ${facts.android}  ·  API ${facts.api}", color = Subtle, fontSize = 9.sp, letterSpacing = 1.sp)
+                            }
                         }
-                        Text("ИЗБРАННОЕ ПРОФИЛЯ", color = Subtle, fontSize = 9.sp, letterSpacing = 2.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Избранное", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                            Text("${activeProfile.favorites.size} ПРИЛОЖЕНИЙ", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                        }
                         val favorites = apps.filter { it.packageName in activeProfile.favorites }
                         if (favorites.isEmpty()) {
-                            EmptyPanel("Здесь появятся ваши избранные приложения.", "Откройте раздел «Приложения» и добавьте нужные.")
+                            EmptyPanel("Пока ничего нет", "Добавьте приложения в избранное — они появятся здесь.")
                         } else {
-                            AppGrid(favorites, activeProfile.favorites, activeProfile.compactCards, onLaunch = { launchApp(context, it, { status = "Не удалось открыть приложение: $it" }) }, onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
+                            AppRail(favorites, activeProfile.favorites, onLaunch = { launchApp(context, it) { status = "Не удалось открыть приложение: $it" } }, onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
                         }
                     }
                     1 -> {
@@ -428,6 +437,43 @@ private fun NovaHome(context: Context) {
             },
             dismissButton = { TextButton(onClick = { showProfileDelete = null }) { Text("Отмена") } }
         )
+    }
+}
+
+@Composable
+private fun TopNavigationItem(label: String, selected: Boolean, onClick: () -> Unit) {
+    var focused by remember(label) { mutableStateOf(false) }
+    Surface(onClick = onClick, modifier = Modifier.onFocusChanged { focused = it.isFocused }.focusable(),
+        shape = RoundedCornerShape(9.dp), color = if (selected) Color(0xFF29292D) else Color.Transparent,
+        border = if (focused) androidx.compose.foundation.BorderStroke(2.dp, Color.White) else null) {
+        Text(label, modifier = Modifier.padding(horizontal = 17.dp, vertical = 11.dp),
+            color = if (selected || focused) Color.White else Subtle, fontSize = 13.sp,
+            fontWeight = if (selected || focused) FontWeight.Medium else FontWeight.Normal)
+    }
+}
+
+@Composable
+private fun AppRail(apps: List<HomeApp>, favorites: Set<String>, onLaunch: (HomeApp) -> Unit, onFavorite: (HomeApp) -> Unit) {
+    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
+        items(apps, key = { it.packageName }) { app ->
+            var focused by remember(app.packageName) { mutableStateOf(false) }
+            Surface(onClick = { onLaunch(app) }, modifier = Modifier.width(210.dp).height(132.dp)
+                .onFocusChanged { focused = it.isFocused }.focusable(), shape = RoundedCornerShape(14.dp),
+                color = if (focused) Color(0xFF29292D) else Color(0xFF171719),
+                border = androidx.compose.foundation.BorderStroke(if (focused) 2.dp else 1.dp, if (focused) Color.White else PanelBorder)) {
+                Row(Modifier.fillMaxSize().padding(16.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+                    Image(app.icon.asImageBitmap(), app.label, Modifier.size(48.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text(app.label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 2)
+                        Text("ПРИЛОЖЕНИЕ", color = Subtle, fontSize = 8.sp, letterSpacing = 1.sp)
+                    }
+                    TextButton(onClick = { onFavorite(app) }) {
+                        Text(if (app.packageName in favorites) "★" else "☆", color = Color.White, fontSize = 18.sp)
+                    }
+                }
+            }
+        }
     }
 }
 
