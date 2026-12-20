@@ -72,7 +72,29 @@ object WirelessAdbSession {
                 check(dumpResponse.exitCode == 0) {
                     "Не удалось получить сведения о приложениях: ${dumpResponse.allOutput.take(240)}"
                 }
-                RemotePackageParser.parseDumpsys(dumpResponse.allOutput, paths)
+
+                // Fixed, read-only probes. Unsupported firmware commands yield unknown roles.
+                fun optionalProbe(command: String): String = runCatching {
+                    adb.shell(command).let { response ->
+                        if (response.exitCode == 0) response.allOutput else ""
+                    }
+                }.getOrDefault("")
+
+                val roles = RemotePackageRoleParser.parse(
+                    defaultInputMethod = optionalProbe("settings get secure default_input_method"),
+                    enabledAccessibilityServices = optionalProbe("settings get secure enabled_accessibility_services"),
+                    devicePolicyDump = optionalProbe("dumpsys device_policy"),
+                    homeActivities = optionalProbe(
+                        "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME"
+                    ),
+                    leanbackActivities = optionalProbe(
+                        "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER"
+                    ),
+                    permissionControllerActivity = optionalProbe(
+                        "cmd package resolve-activity --brief -a android.intent.action.MANAGE_PERMISSIONS"
+                    )
+                )
+                RemotePackageParser.parseDumpsys(dumpResponse.allOutput, paths, roles)
             }
         }
 
