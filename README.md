@@ -2,7 +2,7 @@
 
 NOVA TV is an Android companion and TV experience for understanding, maintaining, and managing Android TV / Google TV devices. The TV target now includes an early NOVA Home launcher preview.
 
-## Current development build: 0.6.0
+## Current development build: 0.7.0
 
 ### Implemented
 - Separate Android mobile companion and Android TV application targets.
@@ -14,14 +14,14 @@ NOVA TV is an Android companion and TV experience for understanding, maintaining
 - Read-only detection of active launcher/home activities, the current keyboard, enabled accessibility services, device administrators, and permission-controller activity when exposed by firmware.
 - Special roles are marked in the inventory so critical apps are not mistaken for ordinary user apps.
 - TV-side local read-only device facts.
-- NOVA Home preview: Android HOME intent support, installed-app discovery and launching, profile-scoped favorites, profile creation/switching/deletion, and APK selection handed off to Android's package installer.
+- NOVA Home preview: Android HOME intent support, installed-app discovery and launching, real application icons, visible remote-control focus states, profile-scoped favorites, profile creation/switching/deletion, and APK selection handed off to Android's package installer.
 - Conservative shared package-safety policy and parser tests.
 
 ### NOVA Home preview boundaries
 NOVA Home is an ordinary application/launcher running on the device's existing Android firmware. It can become the selected home app if the device exposes the standard Android home-app selection flow. The current profiles separate NOVA preferences and favorites only; they do not isolate other apps' data or create Android OS users. APK installation is delegated to Android's system installer and requires the user's confirmation. No silent install, system privilege escalation, or access to other apps' private data is implemented.
 
 ### Current limitations
-The mobile companion can pair with a TV and inspect third-party package metadata and selected system roles. Role visibility depends on Android version and vendor firmware; undetected roles are not evidence that an app is safe. NOVA does not yet disable, uninstall, clear data/cache, or change settings on remote devices. Friendly app icons and reliable per-app storage usage are not yet collected. NOVA Home is an early launcher preview and still needs physical-device testing, focus/navigation review, icon extraction, and broader compatibility work. This is a development build, not a finished maintenance utility or a full operating system.
+The mobile companion can pair with a TV and inspect third-party package metadata and selected system roles. Role visibility depends on Android version and vendor firmware; undetected roles are not evidence that an app is safe. NOVA does not yet disable, uninstall, clear data/cache, or change settings on remote devices. Reliable per-app storage usage is not yet collected. NOVA Home is an early launcher preview and still needs physical-device testing, directional-navigation review, APK-provider compatibility checks, and broader device compatibility work. This is a development build, not a finished maintenance utility or a full operating system.
 
 ## Install on a phone or TV
 
