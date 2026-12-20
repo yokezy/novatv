@@ -6,6 +6,7 @@ import android.net.nsd.NsdServiceInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -53,6 +54,7 @@ private fun NovaMobileScreen(context: Context) {
     val scope = rememberCoroutineScope()
 
     DisposableEffect(Unit) { onDispose { scanner.stop() } }
+    BackHandler(enabled = selectedSection != 0) { selectedSection = 0 }
 
     MaterialTheme(colorScheme = darkColorScheme(
         background = Night, surface = Panel, primary = Glow, onPrimary = Night,
@@ -190,6 +192,19 @@ private fun NovaMobileScreen(context: Context) {
                 }
                 }
                 if (selectedSection == 1) {
+                if (packageInventory.isEmpty()) {
+                    item {
+                        Column(
+                            Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp))
+                                .border(1.dp, PanelBorder, RoundedCornerShape(12.dp)).padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text("ПРИЛОЖЕНИЯ", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
+                            Text("Пока нет данных", fontSize = 20.sp, fontWeight = FontWeight.Medium)
+                            Text("Вернитесь на главную, найдите телевизор и установите защищённое подключение. После этого здесь появится список приложений телевизора.", color = Muted, fontSize = 13.sp)
+                        }
+                    }
+                }
                 if (packageInventory.isNotEmpty()) {
                     item {
                         Column(
