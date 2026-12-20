@@ -2,7 +2,7 @@
 
 NOVA TV is an Android companion and TV experience for understanding, maintaining, and managing Android TV / Google TV devices. The TV target now includes an early NOVA Home launcher preview.
 
-## Current development build: 0.8.0
+## Current development build: 0.9.0
 
 ### Implemented
 - Separate Android mobile companion and Android TV application targets.
@@ -14,7 +14,7 @@ NOVA TV is an Android companion and TV experience for understanding, maintaining
 - Read-only detection of active launcher/home activities, the current keyboard, enabled accessibility services, device administrators, and permission-controller activity when exposed by firmware.
 - Special roles are marked in the inventory so critical apps are not mistaken for ordinary user apps.
 - TV-side local read-only device facts.
-- NOVA Home preview: Android HOME intent support, installed-app discovery and launching, real application icons, visible remote-control focus states, profile-scoped favorites, profile creation/switching/deletion, shortcuts to device Wi-Fi/display/sound/storage/app settings, and APK selection handed off to Android's package installer.
+- NOVA Home preview: Android HOME intent support, installed-app discovery and launching, real application icons, visible remote-control focus states, profile-scoped favorites and compact-card preference, profile creation/switching/deletion, shortcuts to device Wi-Fi/display/sound/storage/app settings, and APK selection handed off to Android's package installer.
 - Conservative shared package-safety policy and parser tests.
 
 ### NOVA Home preview boundaries
