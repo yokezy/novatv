@@ -190,6 +190,14 @@ private fun NovaMobileScreen(context: Context) {
                                     verticalArrangement = Arrangement.spacedBy(3.dp)
                                 ) {
                                     Text(app.packageName, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                    if (app.specialRoles.isNotEmpty()) {
+                                        Text(
+                                            "ЗАЩИЩЁННАЯ РОЛЬ: " + app.specialRoles.joinToString(" · ") { it.displayName },
+                                            color = Color(0xFFFFC078),
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
                                     Text(
                                         buildString {
                                             append("Версия: ${app.versionName ?: "неизвестна"}")
@@ -203,7 +211,7 @@ private fun NovaMobileScreen(context: Context) {
                                 }
                             }
                             if (packageInventory.size > 30) Text("И ещё ${packageInventory.size - 30} приложений", color = Muted, fontSize = 12.sp)
-                            Text("Показаны имя пакета, версия, целевой уровень Android, дата обновления и путь APK. Это только чтение — ничего не отключалось и не удалялось.", color = Glow, fontSize = 12.sp)
+                            Text("Показаны имя пакета, версия, целевой уровень Android, дата обновления и путь APK. Специальные роли отмечены отдельно. Это только чтение — ничего не отключалось и не удалялось.", color = Glow, fontSize = 12.sp)
                         }
                     }
                 }
