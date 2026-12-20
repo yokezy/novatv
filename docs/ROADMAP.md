@@ -1,7 +1,7 @@
 # Roadmap
 
 ## Foundation — implemented
-- [x] Mobile and TV Android application targets
+- [x] Android TV application target
 - [x] Shared domain contracts
 - [x] Initial visual direction and TV navigation
 - [x] NSD discovery of advertised ADB services
@@ -59,16 +59,6 @@
 - [x] Keep system apps out of NOVA's uninstall action
 - [x] Handle the remote Back button by returning from inner sections to Home
 - [ ] Add real device capability reporting and manufacturer-specific settings hand-offs
-
-## NOVA Mobile — companion experience
-- [x] Align mobile palette, typography and surface treatment with NOVA Home
-- [x] Add the same four-section top-level navigation on mobile
-- [x] Keep authenticated wireless ADB discovery, pairing and read-only inventory
-- [x] Add an explicit empty state before a TV inventory is available
-- [x] Return to Home with the Android Back action
-- [ ] Extract shared Compose design tokens and navigation components into a common UI module
-- [ ] Add persistent connected-TV selection and reconnect state
-- [ ] Validate responsive layouts on small phones and tablets
 
 ## NOVA OS — AOSP platform track
 - [ ] Select and acquire a development TV box/reference board with unlockable bootloader and maintained BSP
