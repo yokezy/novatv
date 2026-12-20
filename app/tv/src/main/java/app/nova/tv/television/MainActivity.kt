@@ -60,7 +60,8 @@ private data class HomeProfile(
     val id: String,
     val name: String,
     val avatar: String,
-    val favorites: Set<String>
+    val favorites: Set<String>,
+    val compactCards: Boolean = false
 )
 
 private data class HomeApp(
@@ -112,7 +113,8 @@ private fun loadProfiles(context: Context): List<HomeProfile> {
                 item.getString("id"),
                 item.getString("name"),
                 item.optString("avatar", item.getString("name").take(1).uppercase()),
-                (0 until favorites.length()).map { favorites.getString(it) }.toSet()
+                (0 until favorites.length()).map { favorites.getString(it) }.toSet(),
+                item.optBoolean("compactCards", false)
             )
         }.ifEmpty { listOf(HomeProfile("default", "Основной", "N", emptySet())) }
     }.getOrElse { listOf(HomeProfile("default", "Основной", "N", emptySet())) }
@@ -129,6 +131,7 @@ private fun saveProfiles(context: Context, profiles: List<HomeProfile>) {
                 .put("name", profile.name)
                 .put("avatar", profile.avatar)
                 .put("favorites", favorites)
+                .put("compactCards", profile.compactCards)
         )
     }
     context.getSharedPreferences("nova_home", Context.MODE_PRIVATE)
@@ -267,7 +270,7 @@ private fun NovaHome(context: Context) {
                         if (favorites.isEmpty()) {
                             EmptyPanel("Здесь появятся ваши избранные приложения.", "Откройте раздел «Приложения» и добавьте нужные.")
                         } else {
-                            AppGrid(favorites, activeProfile.favorites, onLaunch = { launchApp(context, it, { status = "Не удалось открыть приложение: $it" }) }, onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
+                            AppGrid(favorites, activeProfile.favorites, activeProfile.compactCards, onLaunch = { launchApp(context, it, { status = "Не удалось открыть приложение: $it" }) }, onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
                         }
                     }
                     1 -> {
@@ -287,6 +290,7 @@ private fun NovaHome(context: Context) {
                         AppGrid(
                             visibleApps,
                             activeProfile.favorites,
+                            activeProfile.compactCards,
                             onLaunch = { launchApp(context, it) { status = "Не удалось открыть приложение: $it" } },
                             onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } }
                         )
@@ -297,6 +301,25 @@ private fun NovaHome(context: Context) {
                             Button(onClick = { newProfileName = ""; showCreateProfile = true }) { Text("Добавить профиль") }
                         }
                         Text("Профили NOVA хранят собственное избранное и настройки оболочки. Это не отдельные системные пользователи Android.", color = Subtle, fontSize = 13.sp)
+                        Surface(
+                            onClick = {
+                                val updated = activeProfile.copy(compactCards = !activeProfile.compactCards)
+                                persistProfiles(profiles.map { if (it.id == updated.id) updated else it })
+                                status = if (updated.compactCards) "Для профиля включены компактные карточки." else "Для профиля включены обычные карточки."
+                            },
+                            modifier = Modifier.fillMaxWidth().focusable(),
+                            shape = RoundedCornerShape(16.dp),
+                            color = Steel,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, PanelBorder)
+                        ) {
+                            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("Плотность карточек", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("Настройка сохраняется отдельно для каждого профиля", color = Subtle, fontSize = 11.sp)
+                                }
+                                Text(if (activeProfile.compactCards) "КОМПАКТНАЯ" else "ОБЫЧНАЯ", color = Accent, fontSize = 10.sp)
+                            }
+                        }
                         profiles.forEach { profile ->
                             Surface(
                                 onClick = { switchProfile(profile) },
@@ -442,6 +465,7 @@ private fun ProfileAvatar(text: String, size: Int) {
 private fun AppGrid(
     apps: List<HomeApp>,
     favorites: Set<String>,
+    compactCards: Boolean,
     onLaunch: (HomeApp) -> Unit,
     onFavorite: (HomeApp) -> Unit
 ) {
@@ -458,20 +482,20 @@ private fun AppGrid(
                 var focused by remember(app.packageName) { mutableStateOf(false) }
                 Surface(
                     onClick = { onLaunch(app) },
-                    modifier = Modifier.height(108.dp).onFocusChanged { focused = it.isFocused }.focusable(),
+                    modifier = Modifier.height(if (compactCards) 82.dp else 108.dp).onFocusChanged { focused = it.isFocused }.focusable(),
                     shape = RoundedCornerShape(18.dp),
                     color = if (focused) Color(0xFF293653) else Steel,
                     border = androidx.compose.foundation.BorderStroke(2.dp, if (focused) Accent else PanelBorder)
                 ) {
                     Row(
-                        Modifier.fillMaxSize().padding(14.dp),
+                        Modifier.fillMaxSize().padding(if (compactCards) 10.dp else 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Image(
                             bitmap = app.icon.asImageBitmap(),
                             contentDescription = app.label,
-                            modifier = Modifier.size(46.dp)
+                            modifier = Modifier.size(if (compactCards) 36.dp else 46.dp)
                         )
                         Column(Modifier.weight(1f)) {
                             Text(app.label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
