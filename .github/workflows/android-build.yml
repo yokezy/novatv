@@ -34,7 +34,7 @@ jobs:
           gradle-version: '8.13'
 
       - name: Build debug APKs
-        run: gradle --no-daemon :core:model:testDebugUnitTest :app:mobile:assembleDebug :app:tv:assembleDebug
+        run: gradle --no-daemon :core:model:testDebugUnitTest :app:mobile:testDebugUnitTest :app:mobile:assembleDebug :app:tv:assembleDebug
 
       - name: Upload installable APKs
         uses: actions/upload-artifact@v4
