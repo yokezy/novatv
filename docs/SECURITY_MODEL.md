@@ -1,7 +1,8 @@
 # Security model
 
 - ADB access is powerful. Pair only after a clear user action and display the target device identity.
-- Do not sweep private address ranges. Use advertised discovery services and user-entered endpoints only where appropriate.
+- Discovery uses advertised NSD services. No private IP range sweep is performed.
+- Discovery is not authentication: finding an ADB endpoint does not authorize commands.
 - Default to read-only diagnostics.
 - Every mutation must be visible in a plan with package, reason, risk, and reversibility.
 - Maintain a conservative protected-package policy. Protect Android framework, System UI, Settings, package installer, permission controller, accessibility, input/remote services, networking, Bluetooth, Google services, and vendor-critical components.
