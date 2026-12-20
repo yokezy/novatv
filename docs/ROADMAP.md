@@ -1,19 +1,19 @@
 # Roadmap
 
-## Foundation (current)
-- [x] Separate mobile and TV application targets
+## Foundation — implemented
+- [x] Mobile and TV Android application targets
 - [x] Shared domain contracts
-- [x] Initial dark editorial NOVA visual direction
+- [x] Initial visual direction and TV navigation
+- [x] NSD discovery of advertised ADB services
+- [x] Read-only local TV device facts
 - [x] Architecture and safety notes
 
-## Connectivity
-- [ ] Android NSD/mDNS discovery of advertised TV services
-- [ ] Explicit ADB pairing flow, including pairing-code workflow where supported
-- [ ] Serialized ADB session, reconnect handling, and identity checks
-- [ ] Connection diagnostics and clear permission guidance
+## Authenticated connectivity
+- [ ] ADB TLS pairing flow and key management
+- [ ] ADB transport/session with reconnect and device identity checks
+- [ ] Remote read-only probe and package inventory
 
-## Inspection and planning
-- [ ] Read-only device probe and snapshot
+## Planning
 - [ ] Conservative protected-package policy
 - [ ] Verified model/build capability profiles
 - [ ] Human-readable proposed plan and risk explanation
@@ -24,8 +24,8 @@
 - [ ] Restore point and recovery instructions
 - [ ] Automated tests for policy and planner
 
-## Product polish
-- [ ] TV remote navigation and focus states
+## Product release
+- [ ] Full remote navigation and focus-state audit
 - [ ] Motion and accessibility review
-- [ ] Localization and device compatibility testing
+- [ ] Localization and compatibility testing
 - [ ] Release signing, privacy review, and store preparation
