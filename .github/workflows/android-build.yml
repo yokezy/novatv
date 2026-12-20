@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    name: Build mobile and TV APKs
+    name: Build NOVA TV APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -34,14 +34,13 @@ jobs:
           gradle-version: '8.13'
 
       - name: Build debug APKs
-        run: gradle --no-daemon :core:model:testDebugUnitTest :app:mobile:testDebugUnitTest :app:mobile:assembleDebug :app:tv:assembleDebug
+        run: gradle --no-daemon :core:model:testDebugUnitTest :app:tv:assembleDebug
 
       - name: Upload installable APKs
         uses: actions/upload-artifact@v4
         with:
           name: nova-tv-debug-apks
           path: |
-            app/mobile/build/outputs/apk/debug/*.apk
             app/tv/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
