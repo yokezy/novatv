@@ -216,7 +216,7 @@ private fun NovaMobileScreen(context: Context) {
                     }
                 }
                 item {
-                    Column(Modifier.fillMaxWidth().background(Panel), RoundedCornerShape(20.dp)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp)).border(1.dp, PanelBorder, RoundedCornerShape(12.dp)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("БЕЗОПАСНОСТЬ", color = Glow, fontSize = 10.sp, letterSpacing = 2.sp)
                         Text("Сначала анализ — затем действия.", fontSize = 18.sp, fontWeight = FontWeight.Medium)
                         Text("NOVA использует настоящее ADB-сопряжение Android 11+ и сохраняет ключ телефона в зашифрованном виде через Android Keystore. На этом этапе доступна только диагностика чтением; отключение приложений ещё не включено.", color = Muted, fontSize = 12.sp)
