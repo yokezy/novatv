@@ -21,6 +21,13 @@
 - APK file selection handed off to Android's package installer; installation remains subject to Android's own user confirmation and install-source policy.
 - NOVA OS AOSP product boundary, profile-isolation model, APK trust flow, hardware requirements and delivery gates documented in `docs/NOVA_OS_VISION.md`.
 
+## Mobile companion — visual alignment in progress
+- Mobile navigation now mirrors NOVA Home's four top-level sections: Home, Apps, Profiles and Settings, using the same monochrome palette, restrained surfaces and typography.
+- The mobile Apps section presents the remote read-only package inventory; an explicit empty state guides the user to pair a TV first.
+- Android Back returns from an inner mobile section to Home. Wireless ADB discovery, pairing, TLS connection and package inventory remain in place.
+- The mobile Profiles section currently explains the device identity boundary; profile synchronization is not implemented and is not represented as available.
+- NOVA 0.15.0 compilation and APK artifact validation are pending GitHub Actions.
+
 ## Not implemented yet
 - Complete app metadata extraction and reliable per-application storage usage.
 - Profile-specific settings beyond favorites.
@@ -35,7 +42,7 @@
 
 ## Validation
 Version 0.5.0 passed GitHub Actions run [50665514821](https://github.com/yokezy/novatv/actions/runs/50665514821): mobile and TV debug APK build and artifact upload succeeded.
-Version 0.6.0 introduced the first NOVA Home launcher/profile/APK-installer hand-off implementation. Version 0.7.0 added application icons and visible focus feedback. Version 0.8.0 adds device-settings hand-off shortcuts. Version 0.9.0 adds a profile-specific compact-card preference. Version 0.10.0 introduced a restrained monochrome visual system. Version 0.11.0 replaces the fixed left rail with a horizontal top navigation, adds an editorial split hero with live device facts, and presents favorites in a horizontal app rail. Version 0.12.0 adds Back-button navigation from inner sections to Home and passed GitHub Actions run [50671021817](https://github.com/yokezy/novatv/actions/runs/50671021817). Version 0.13.0 refreshes the installed-app catalog and device facts on activity resume; its CI build is pending. Physical Android TV / Google TV testing is still required, especially for default-home selection, directional navigation, package visibility and APK installer behavior.
+Version 0.6.0 introduced the first NOVA Home launcher/profile/APK-installer hand-off implementation. Version 0.7.0 added application icons and visible focus feedback. Version 0.8.0 adds device-settings hand-off shortcuts. Version 0.9.0 adds a profile-specific compact-card preference. Version 0.10.0 introduced a restrained monochrome visual system. Version 0.11.0 replaces the fixed left rail with a horizontal top navigation, adds an editorial split hero with live device facts, and presents favorites in a horizontal app rail. Version 0.12.0 adds Back-button navigation from inner sections to Home and passed GitHub Actions run [50671021817](https://github.com/yokezy/novatv/actions/runs/50671021817). Version 0.13.0 refreshes the installed-app catalog and device facts on activity resume; its CI build is pending. The mobile visual-alignment work is being built as NOVA 0.15.0; earlier 0.14.0 build attempts failed during Kotlin compilation and were superseded by corrective commits. The latest 0.15.0 CI run must pass before APKs are distributed. Physical Android TV / Google TV and phone testing is still required, especially for default-home selection, directional navigation, package visibility, ADB pairing and APK installer behavior.
 
 ## Platform boundary
 An ordinary Android TV application cannot silently acquire system privileges or clear another app's private cache. ADB commands require an explicitly paired host identity and an authenticated session. The current remote maintenance operation remains read-only.
