@@ -48,6 +48,7 @@
 - [ ] Persist profile-specific settings beyond favorites
 - [ ] Validate default-home selection and directional focus on physical TV devices
 - [ ] Add APK package/signature metadata review before installer hand-off
+- [x] Add standard Android settings hand-offs for Wi-Fi, display, sound, storage, apps and general settings
 - [ ] Add real device capability reporting and manufacturer-specific settings hand-offs
 
 ## NOVA OS — AOSP platform track
