@@ -47,6 +47,7 @@ private fun NovaMobileScreen(context: Context) {
     var pairingCode by remember { mutableStateOf("") }
     var identityAvailable by remember { mutableStateOf(WirelessAdbSession.restoreIdentity(context)) }
     var packageInventory by remember { mutableStateOf<List<RemotePackageInfo>>(emptyList()) }
+    var selectedSection by remember { mutableIntStateOf(0) }
     val endpoints = remember { mutableStateListOf<FoundEndpoint>() }
     val scanner = remember { AdbServiceScanner(context) }
     val scope = rememberCoroutineScope()
@@ -63,19 +64,29 @@ private fun NovaMobileScreen(context: Context) {
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 item {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("NOVA", fontSize = 17.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
-                        Spacer(Modifier.weight(1f))
-                        Text("HOME  /  DEVICE CONTROL", color = Muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column {
+                                Text("NOVA", fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
+                                Text("HOME", color = Muted, fontSize = 8.sp, letterSpacing = 3.sp)
+                            }
+                            Spacer(Modifier.weight(1f))
+                            Text("DEVICE CONTROL", color = Muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            listOf("Главная", "Приложения", "Профили", "Настройки").forEachIndexed { index, label ->
+                                MobileNavigationItem(label, selectedSection == index, Modifier.weight(1f)) { selectedSection = index }
+                            }
+                        }
                     }
                 }
-                item {
+                if (selectedSection == 0) item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Техника.\nПод контролем.", fontSize = 39.sp, lineHeight = 43.sp, fontWeight = FontWeight.Medium, letterSpacing = (-1.2).sp)
-                        Text("Сопряжение и безопасная диагностика Android TV по защищённому ADB.", color = Muted, fontSize = 14.sp)
+                        Text("Всё\nна своих местах.", fontSize = 39.sp, lineHeight = 43.sp, fontWeight = FontWeight.Medium, letterSpacing = (-1.2).sp)
+                        Text("Подключение телевизора и управление устройствами в едином пространстве NOVA.", color = Muted, fontSize = 14.sp)
                     }
                 }
-                item {
+                if (selectedSection == 0) item {
                     Column(
                         Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp))
                             .border(1.dp, PanelBorder), RoundedCornerShape(24.dp)).padding(20.dp),
@@ -105,6 +116,7 @@ private fun NovaMobileScreen(context: Context) {
                         OutlinedButton(onClick = { scanner.stop(); scanning = false; message = "Поиск остановлен." }, enabled = scanning, modifier = Modifier.fillMaxWidth()) { Text("Остановить поиск") }
                     }
                 }
+                if (selectedSection == 0 || selectedSection == 1) {
                 if (endpoints.isNotEmpty()) {
                     item { Text("ОБНАРУЖЕННЫЕ СЛУЖБЫ", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp) }
                     items(endpoints, key = { "${it.host}:${it.port}:${it.type}" }) { endpoint ->
@@ -176,6 +188,8 @@ private fun NovaMobileScreen(context: Context) {
                         }
                     }
                 }
+                }
+                if (selectedSection == 1) {
                 if (packageInventory.isNotEmpty()) {
                     item {
                         Column(
@@ -215,14 +229,23 @@ private fun NovaMobileScreen(context: Context) {
                         }
                     }
                 }
-                item {
+                }
+                if (selectedSection == 2) item {
+                    Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp)).border(1.dp, PanelBorder, RoundedCornerShape(12.dp)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("ПРОФИЛИ", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
+                        Text("Ваше пространство NOVA", fontSize = 21.sp, fontWeight = FontWeight.Medium)
+                        Text("Мобильное приложение использует защищённую идентичность устройства для сопряжения с телевизорами. Отдельные пользовательские профили будут синхронизированы с NOVA Home на следующем этапе.", color = Muted, fontSize = 13.sp)
+                        Text(if (identityAvailable) "УСТРОЙСТВО СОПРЯЖЕНО РАНЕЕ" else "УСТРОЙСТВО ЕЩЁ НЕ СОПРЯЖЕНО", color = Glow, fontSize = 10.sp, letterSpacing = 1.2.sp)
+                    }
+                }
+                if (selectedSection == 3) item {
                     Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp)).border(1.dp, PanelBorder, RoundedCornerShape(12.dp)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("БЕЗОПАСНОСТЬ", color = Glow, fontSize = 10.sp, letterSpacing = 2.sp)
                         Text("Сначала анализ — затем действия.", fontSize = 18.sp, fontWeight = FontWeight.Medium)
                         Text("NOVA использует настоящее ADB-сопряжение Android 11+ и сохраняет ключ телефона в зашифрованном виде через Android Keystore. На этом этапе доступна только диагностика чтением; отключение приложений ещё не включено.", color = Muted, fontSize = 12.sp)
                     }
                 }
-                item { Text("NOVA TV  ·  WIRELESS ADB FOUNDATION", color = Muted, fontSize = 9.sp, letterSpacing = 2.sp) }
+                if (selectedSection == 3) item { Text("NOVA HOME  ·  WIRELESS ADB", color = Muted, fontSize = 9.sp, letterSpacing = 2.sp) }
             }
         }
     }
