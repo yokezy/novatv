@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.StatFs
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -326,6 +327,17 @@ private fun NovaHome(context: Context) {
                         SettingPanel("ОБОЛОЧКА", "NOVA Home", "Версия предварительного запуска")
                         SettingPanel("АКТИВНЫЙ ПРОФИЛЬ", activeProfile.name, "Избранное хранится отдельно для каждого профиля")
                         SettingPanel("УСТРОЙСТВО", "${facts.brand} ${facts.model}", "Android ${facts.android} · API ${facts.api}")
+                        Text("БЫСТРЫЙ ДОСТУП К НАСТРОЙКАМ УСТРОЙСТВА", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            SettingsShortcut("Wi-Fi", Settings.ACTION_WIFI_SETTINGS, Modifier.weight(1f), context) { status = it }
+                            SettingsShortcut("Экран", Settings.ACTION_DISPLAY_SETTINGS, Modifier.weight(1f), context) { status = it }
+                            SettingsShortcut("Звук", Settings.ACTION_SOUND_SETTINGS, Modifier.weight(1f), context) { status = it }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            SettingsShortcut("Память", Settings.ACTION_INTERNAL_STORAGE_SETTINGS, Modifier.weight(1f), context) { status = it }
+                            SettingsShortcut("Приложения", Settings.ACTION_APPLICATION_SETTINGS, Modifier.weight(1f), context) { status = it }
+                            SettingsShortcut("Все настройки", Settings.ACTION_SETTINGS, Modifier.weight(1f), context) { status = it }
+                        }
                         SettingPanel("ПРИЛОЖЕНИЯ", "${apps.size} доступно для запуска", "Список формируется из приложений с доступной точкой запуска")
                         Column(
                             Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(18.dp)).padding(18.dp),
@@ -486,6 +498,29 @@ private fun MetricCard(label: String, value: String, detail: String, modifier: M
         Text(label, color = Subtle, fontSize = 9.sp, letterSpacing = 2.sp)
         Text(value, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
         Text(detail, color = Subtle, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun SettingsShortcut(
+    label: String,
+    action: String,
+    modifier: Modifier,
+    context: Context,
+    onStatus: (String) -> Unit
+) {
+    OutlinedButton(
+        onClick = {
+            runCatching {
+                context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                onStatus("Открыты системные настройки: $label.")
+            }.onFailure {
+                onStatus("Раздел «$label» не поддерживается этой прошивкой.")
+            }
+        },
+        modifier = modifier.heightIn(min = 52.dp)
+    ) {
+        Text(label, fontSize = 11.sp, maxLines = 1)
     }
 }
 
