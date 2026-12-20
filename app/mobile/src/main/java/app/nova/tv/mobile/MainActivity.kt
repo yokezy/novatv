@@ -17,7 +17,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -25,10 +24,11 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import java.net.InetAddress
 
-private val Night = Color(0xFF080A10)
-private val Panel = Color(0xFF141A27)
-private val Muted = Color(0xFF9BA7BC)
-private val Glow = Color(0xFF9CB2FF)
+private val Night = Color(0xFF09090B)
+private val Panel = Color(0xFF171719)
+private val Muted = Color(0xFF98989F)
+private val Glow = Color(0xFFF2F2F4)
+private val PanelBorder = Color(0xFF343438)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,10 +54,10 @@ private fun NovaMobileScreen(context: Context) {
     DisposableEffect(Unit) { onDispose { scanner.stop() } }
 
     MaterialTheme(colorScheme = darkColorScheme(
-        background = Night, surface = Panel, primary = Glow,
+        background = Night, surface = Panel, primary = Glow, onPrimary = Night,
         onBackground = Color.White, onSurface = Color.White
     )) {
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF19223A), Night)))) {
+        Box(Modifier.fillMaxSize().background(Night)) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp)
@@ -66,19 +66,19 @@ private fun NovaMobileScreen(context: Context) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("NOVA", fontSize = 17.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
                         Spacer(Modifier.weight(1f))
-                        Text("DEVICE CONTROL  /  03", color = Muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                        Text("HOME  /  DEVICE CONTROL", color = Muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
                     }
                 }
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Техника.\nПод контролем.", fontSize = 39.sp, lineHeight = 43.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Техника.\nПод контролем.", fontSize = 39.sp, lineHeight = 43.sp, fontWeight = FontWeight.Medium, letterSpacing = (-1.2).sp)
                         Text("Сопряжение и безопасная диагностика Android TV по защищённому ADB.", color = Muted, fontSize = 14.sp)
                     }
                 }
                 item {
                     Column(
-                        Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(24.dp))
-                            .border(1.dp, Color(0xFF293248), RoundedCornerShape(24.dp)).padding(20.dp),
+                        Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp))
+                            .border(1.dp, PanelBorder), RoundedCornerShape(24.dp)).padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -179,7 +179,7 @@ private fun NovaMobileScreen(context: Context) {
                 if (packageInventory.isNotEmpty()) {
                     item {
                         Column(
-                            Modifier.fillMaxWidth().background(Color(0xFF101521), RoundedCornerShape(20.dp)).padding(18.dp),
+                            Modifier.fillMaxWidth().background(Panel), RoundedCornerShape(12.dp)).padding(18.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text("ПОЛЬЗОВАТЕЛЬСКИЕ ПРИЛОЖЕНИЯ", color = Glow, fontSize = 10.sp, letterSpacing = 2.sp)
@@ -193,7 +193,7 @@ private fun NovaMobileScreen(context: Context) {
                                     if (app.specialRoles.isNotEmpty()) {
                                         Text(
                                             "ЗАЩИЩЁННАЯ РОЛЬ: " + app.specialRoles.joinToString(" · ") { it.displayName },
-                                            color = Color(0xFFFFC078),
+                                            color = Color(0xFFF2F2F4),
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.SemiBold
                                         )
@@ -207,7 +207,7 @@ private fun NovaMobileScreen(context: Context) {
                                         color = Muted, fontSize = 11.sp
                                     )
                                     app.lastUpdateTime?.let { Text("Обновлено: $it", color = Muted, fontSize = 10.sp) }
-                                    app.apkPath?.let { Text(it, color = Color(0xFF74829B), fontSize = 9.sp) }
+                                    app.apkPath?.let { Text(it, color = Muted, fontSize = 9.sp) }
                                 }
                             }
                             if (packageInventory.size > 30) Text("И ещё ${packageInventory.size - 30} приложений", color = Muted, fontSize = 12.sp)
@@ -216,13 +216,13 @@ private fun NovaMobileScreen(context: Context) {
                     }
                 }
                 item {
-                    Column(Modifier.fillMaxWidth().background(Color(0xFF101521), RoundedCornerShape(20.dp)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.fillMaxWidth().background(Panel), RoundedCornerShape(20.dp)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("БЕЗОПАСНОСТЬ", color = Glow, fontSize = 10.sp, letterSpacing = 2.sp)
                         Text("Сначала анализ — затем действия.", fontSize = 18.sp, fontWeight = FontWeight.Medium)
                         Text("NOVA использует настоящее ADB-сопряжение Android 11+ и сохраняет ключ телефона в зашифрованном виде через Android Keystore. На этом этапе доступна только диагностика чтением; отключение приложений ещё не включено.", color = Muted, fontSize = 12.sp)
                     }
                 }
-                item { Text("NOVA TV  ·  WIRELESS ADB FOUNDATION", color = Color(0xFF64718A), fontSize = 9.sp, letterSpacing = 2.sp) }
+                item { Text("NOVA TV  ·  WIRELESS ADB FOUNDATION", color = Muted, fontSize = 9.sp, letterSpacing = 2.sp) }
             }
         }
     }
