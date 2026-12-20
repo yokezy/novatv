@@ -45,7 +45,8 @@
 - [x] Extract and render actual application icons
 - [x] Add visible focus-state feedback to app cards for TV remote navigation
 - [ ] Refine app metadata and directional focus behavior across physical devices
-- [ ] Persist profile-specific settings beyond favorites
+- [x] Persist a profile-specific compact/standard app-card density preference
+- [ ] Persist additional profile-specific appearance and behavior settings
 - [ ] Validate default-home selection and directional focus on physical TV devices
 - [ ] Add APK package/signature metadata review before installer hand-off
 - [x] Add standard Android settings hand-offs for Wi-Fi, display, sound, storage, apps and general settings
