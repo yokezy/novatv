@@ -11,7 +11,8 @@ data class RemotePackageInfo(
     val targetSdk: Int?,
     val firstInstallTime: String?,
     val lastUpdateTime: String?,
-    val apkPath: String?
+    val apkPath: String?,
+    val specialRoles: Set<PackageSpecialRole> = emptySet()
 )
 
 object RemotePackageParser {
@@ -32,7 +33,11 @@ object RemotePackageParser {
         }.toMap()
     }
 
-    fun parseDumpsys(output: String, apkPaths: Map<String, String?>): List<RemotePackageInfo> {
+    fun parseDumpsys(
+        output: String,
+        apkPaths: Map<String, String?>,
+        rolesByPackage: Map<String, Set<PackageSpecialRole>> = emptyMap()
+    ): List<RemotePackageInfo> {
         val blocks = linkedMapOf<String, StringBuilder>()
         var current: String? = null
         output.lineSequence().forEach { line ->
@@ -56,7 +61,8 @@ object RemotePackageParser {
                 targetSdk = targetSdkPattern.find(block)?.groupValues?.getOrNull(1)?.toIntOrNull(),
                 firstInstallTime = lineValue("firstInstallTime"),
                 lastUpdateTime = lineValue("lastUpdateTime"),
-                apkPath = apkPaths[packageName]
+                apkPath = apkPaths[packageName],
+                specialRoles = rolesByPackage[packageName].orEmpty()
             )
         }
     }
