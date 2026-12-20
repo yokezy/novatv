@@ -46,7 +46,7 @@ private fun NovaMobileScreen(context: Context) {
     var message by remember { mutableStateOf("Телевизоры в локальной сети пока не искали.") }
     var pairingCode by remember { mutableStateOf("") }
     var identityAvailable by remember { mutableStateOf(WirelessAdbSession.restoreIdentity(context)) }
-    var packageInventory by remember { mutableStateOf<List<String>>(emptyList()) }
+    var packageInventory by remember { mutableStateOf<List<RemotePackageInfo>>(emptyList()) }
     val endpoints = remember { mutableStateListOf<FoundEndpoint>() }
     val scanner = remember { AdbServiceScanner(context) }
     val scope = rememberCoroutineScope()
@@ -184,9 +184,26 @@ private fun NovaMobileScreen(context: Context) {
                         ) {
                             Text("ПОЛЬЗОВАТЕЛЬСКИЕ ПРИЛОЖЕНИЯ", color = Glow, fontSize = 10.sp, letterSpacing = 2.sp)
                             Text("Найдено: ${packageInventory.size}", fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                            packageInventory.take(30).forEach { Text(it, color = Muted, fontSize = 12.sp) }
+                            packageInventory.take(30).forEach { app ->
+                                Column(
+                                    Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Text(app.packageName, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                    Text(
+                                        buildString {
+                                            append("Версия: ${app.versionName ?: "неизвестна"}")
+                                            app.versionCode?.let { append("  ·  код ${it}") }
+                                            app.targetSdk?.let { append("  ·  Android API ${it}") }
+                                        },
+                                        color = Muted, fontSize = 11.sp
+                                    )
+                                    app.lastUpdateTime?.let { Text("Обновлено: $it", color = Muted, fontSize = 10.sp) }
+                                    app.apkPath?.let { Text(it, color = Color(0xFF74829B), fontSize = 9.sp) }
+                                }
+                            }
                             if (packageInventory.size > 30) Text("И ещё ${packageInventory.size - 30} приложений", color = Muted, fontSize = 12.sp)
-                            Text("Это только чтение списка пакетов. Ничего не отключалось и не удалялось.", color = Glow, fontSize = 12.sp)
+                            Text("Показаны имя пакета, версия, целевой уровень Android, дата обновления и путь APK. Это только чтение — ничего не отключалось и не удалялось.", color = Glow, fontSize = 12.sp)
                         }
                     }
                 }
