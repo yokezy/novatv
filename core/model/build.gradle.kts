@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "app.nova.tv.core.model"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 26
