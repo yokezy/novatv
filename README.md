@@ -2,18 +2,19 @@
 
 NOVA TV is an Android companion and TV experience for understanding, maintaining, and managing Android TV / Google TV devices.
 
-## Current build: 0.2.0
+## Current development build: 0.3.0
 
 ### Implemented
-- Android mobile companion and Android TV application targets.
-- Mobile discovery of advertised ADB services over local network service discovery (NSD/mDNS).
-- TV-side read-only device facts: manufacturer, model, Android version/API, installed package count, and app data partition storage.
-- Remote-friendly TV navigation and a dark editorial visual language.
-- Shared Kotlin domain models and architecture/security documentation.
-- Conservative read-only package safety gate with unit tests; it never executes changes.
+- Separate Android mobile companion and Android TV application targets.
+- NSD/mDNS discovery of ADB pairing and connection services.
+- Real Android 11+ wireless ADB pairing through the Kadb protocol client.
+- ADB host identity encrypted with AES-GCM and protected by Android Keystore.
+- Authenticated ADB TLS connection and read-only inventory of third-party packages (pm list packages -3).
+- TV-side local read-only facts: manufacturer, model, Android version/API, installed package count, and app data partition storage.
+- Conservative shared package-safety policy with unit tests.
 
-### Important limitations
-Discovery is not ADB pairing. This version does not yet authenticate an ADB session, execute shell commands, disable packages, clear caches, or restore changes. The TV app is an ordinary application and does not have system privileges. Treat this as an early test build, not a finished maintenance utility.
+### Current limitations
+The mobile companion can pair with a TV and read its third-party package list. It does not yet disable, uninstall, clear data/cache, or change settings on remote devices. The TV app remains an ordinary application without system privileges. This is a development build, not a finished maintenance utility.
 
 ## Install on a phone
 
@@ -21,27 +22,40 @@ A debug APK is built automatically by GitHub Actions after each push.
 
 1. Open the repository's **Actions** tab.
 2. Open the latest successful **Android APK build** run.
-3. Download the `nova-tv-debug-apks` artifact.
-4. Extract the ZIP and install `app-mobile-debug.apk` on an Android phone. Android may ask you to allow installation from the browser or file manager.
+3. Download the nova-tv-debug-apks artifact.
+4. Extract the ZIP and install app-mobile-debug.apk on an Android phone. Android may ask you to allow installation from the browser or file manager.
 
-The same artifact contains `app-tv-debug.apk` for Android TV / Google TV.
+The same artifact contains app-tv-debug.apk for Android TV / Google TV.
+
+## First wireless connection
+
+This feature requires Android 11+ on the TV and Wireless debugging support from its manufacturer.
+
+1. Connect the phone and TV to the same local network.
+2. On the TV, open Developer options and enable **Wireless debugging**.
+3. Choose **Pair device with pairing code** on the TV.
+4. In NOVA, search for devices. Enter the six-digit code in the pairing service card and press **Сопрячь устройство**.
+5. After pairing, use the TLS connection service card and press **Подключить и проверить приложения**.
+
+The pairing port and connection port are different; NOVA discovers them as separate services. NOVA does not use the legacy unencrypted ADB TCP endpoint for remote commands. The ADB identity is encrypted locally with AES-GCM; its encryption key is held by Android Keystore.
 
 ## Modules
-- `app/mobile` — companion and ADB service discovery.
-- `app/tv` — TV dashboard and local read-only diagnostics.
-- `core/model` — shared device and maintenance contracts.
+- app/mobile — companion, NSD discovery, ADB TLS pairing, encrypted host identity, read-only remote package inventory.
+- app/tv — TV dashboard and local read-only diagnostics.
+- core/model — shared device and maintenance contracts.
 
 ## Local build
-Requirements: JDK 17, Android SDK 35, Gradle 8.9.
+Requirements: JDK 17, Android SDK 36, Gradle 8.13.
 
 ```bash
-gradle wrapper --gradle-version 8.9
+gradle wrapper --gradle-version 8.13
+./gradlew :core:model:testDebugUnitTest
 ./gradlew :app:mobile:assembleDebug
 ./gradlew :app:tv:assembleDebug
 ```
 
 ## Safety
-NOVA follows a read-only-first approach. It must show a proposed plan before any mutation, protect critical system packages, verify device identity, journal changes, and provide recovery. See `docs/SECURITY_MODEL.md`.
+NOVA follows a read-only-first approach. It must show a proposed plan before any mutation, protect critical system packages, verify device identity, journal changes, and provide recovery. The current ADB integration only reads the third-party package list. See docs/SECURITY_MODEL.md and docs/ADB_INTEGRATION.md.
 
 ## License
 No license has been assigned yet. Third-party code, assets, fonts, and trademarks must be reviewed before reuse.
