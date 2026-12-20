@@ -121,8 +121,8 @@ private fun NovaMobileScreen(context: Context) {
                     item { Text("ОБНАРУЖЕННЫЕ СЛУЖБЫ", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp) }
                     items(endpoints, key = { "${it.host}:${it.port}:${it.type}" }) { endpoint ->
                         Column(
-                            Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(18.dp))
-                                .border(1.dp, Color(0xFF293248), RoundedCornerShape(18.dp)).padding(16.dp),
+                            Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp))
+                                .border(1.dp, PanelBorder, RoundedCornerShape(12.dp)).padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Text(endpoint.name, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
@@ -193,7 +193,7 @@ private fun NovaMobileScreen(context: Context) {
                 if (packageInventory.isNotEmpty()) {
                     item {
                         Column(
-                            Modifier.fillMaxWidth().background(Panel), RoundedCornerShape(12.dp)).padding(18.dp),
+                            Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp)).border(1.dp, PanelBorder, RoundedCornerShape(12.dp)).padding(18.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text("ПОЛЬЗОВАТЕЛЬСКИЕ ПРИЛОЖЕНИЯ", color = Glow, fontSize = 10.sp, letterSpacing = 2.sp)
