@@ -46,6 +46,7 @@
 - [x] Add visible focus-state feedback to app cards for TV remote navigation
 - [ ] Refine app metadata and directional focus behavior across physical devices
 - [x] Persist a profile-specific compact/standard app-card density preference
+- [x] Introduce a restrained monochrome visual system with neutral surfaces and precise focus states
 - [ ] Persist additional profile-specific appearance and behavior settings
 - [ ] Validate default-home selection and directional focus on physical TV devices
 - [ ] Add APK package/signature metadata review before installer hand-off
