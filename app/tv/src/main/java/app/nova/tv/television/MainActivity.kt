@@ -12,6 +12,7 @@ import android.os.StatFs
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -179,6 +180,12 @@ private fun NovaHome(context: Context) {
     var search by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("NOVA Home готова к работе.") }
     var apps by remember { mutableStateOf(emptyList<HomeApp>()) }
+
+    BackHandler(enabled = selectedSection != 0) {
+        selectedSection = 0
+        search = ""
+        status = "Открыта главная страница NOVA Home."
+    }
 
     val activeProfile = profiles.firstOrNull { it.id == activeId } ?: profiles.first()
     val openApk = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
