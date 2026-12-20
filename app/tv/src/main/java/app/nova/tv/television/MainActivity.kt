@@ -3,6 +3,8 @@ package app.nova.tv.television
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -11,6 +13,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -23,8 +26,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -59,7 +64,8 @@ private data class HomeProfile(
 
 private data class HomeApp(
     val packageName: String,
-    val label: String
+    val label: String,
+    val icon: Bitmap
 )
 
 class MainActivity : ComponentActivity() {
@@ -137,8 +143,22 @@ private fun discoverApps(context: Context): List<HomeApp> {
         val launchIntent = pm.getLaunchIntentForPackage(info.packageName) ?: return@mapNotNull null
         val label = runCatching { pm.getApplicationLabel(info).toString() }
             .getOrDefault(info.packageName)
-        if (launchIntent.component == null) null else HomeApp(info.packageName, label)
+        if (launchIntent.component == null) null else {
+            val icon = runCatching { info.loadIcon(pm).toBitmap() }
+                .getOrElse { Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888) }
+            HomeApp(info.packageName, label, icon)
+        }
     }.distinctBy { it.packageName }.sortedBy { it.label.lowercase() }
+}
+
+private fun android.graphics.drawable.Drawable.toBitmap(): Bitmap {
+    val width = intrinsicWidth.coerceIn(1, 128)
+    val height = intrinsicHeight.coerceIn(1, 128)
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    setBounds(0, 0, width, height)
+    draw(canvas)
+    return bitmap
 }
 
 @Composable
@@ -421,24 +441,24 @@ private fun AppGrid(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(apps, key = { it.packageName }) { app ->
+                var focused by remember(app.packageName) { mutableStateOf(false) }
                 Surface(
                     onClick = { onLaunch(app) },
-                    modifier = Modifier.height(108.dp).focusable(),
+                    modifier = Modifier.height(108.dp).onFocusChanged { focused = it.isFocused }.focusable(),
                     shape = RoundedCornerShape(18.dp),
-                    color = Steel,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, PanelBorder)
+                    color = if (focused) Color(0xFF293653) else Steel,
+                    border = androidx.compose.foundation.BorderStroke(2.dp, if (focused) Accent else PanelBorder)
                 ) {
                     Row(
                         Modifier.fillMaxSize().padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Box(
-                            Modifier.size(46.dp).background(Color(0xFF293653), RoundedCornerShape(13.dp)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(app.label.take(1).uppercase(), color = Accent, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                        }
+                        Image(
+                            bitmap = app.icon.asImageBitmap(),
+                            contentDescription = app.label,
+                            modifier = Modifier.size(46.dp)
+                        )
                         Column(Modifier.weight(1f)) {
                             Text(app.label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
                             Text(app.packageName, color = Subtle, fontSize = 8.sp, maxLines = 1)
