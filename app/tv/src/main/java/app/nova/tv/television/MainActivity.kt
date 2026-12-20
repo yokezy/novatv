@@ -258,7 +258,7 @@ private fun NovaHome(context: Context) {
 
                 when (selectedSection) {
                     0 -> {
-                        Text("Ваш экран.\nВаши правила.", fontSize = 46.sp, lineHeight = 50.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Ваш экран.\nВаши правила.", fontSize = 42.sp, lineHeight = 46.sp, fontWeight = FontWeight.Medium, letterSpacing = (-1).sp)
                         Text("Пространство для приложений, настроек и ваших профилей.", color = Subtle, fontSize = 16.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             MetricCard("УСТРОЙСТВО", facts.brand, facts.model, Modifier.weight(1f))
@@ -325,7 +325,7 @@ private fun NovaHome(context: Context) {
                                 onClick = { switchProfile(profile) },
                                 modifier = Modifier.fillMaxWidth().focusable(),
                                 shape = RoundedCornerShape(18.dp),
-                                color = if (profile.id == activeId) Color(0xFF293653) else Steel,
+                                color = if (profile.id == activeId) Color(0xFF29292D) else Steel,
                                 border = androidx.compose.foundation.BorderStroke(1.dp, if (profile.id == activeId) Accent else PanelBorder)
                             ) {
                                 Row(
@@ -437,8 +437,8 @@ private fun NavigationItem(label: String, selected: Boolean, onClick: () -> Unit
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.focusable(),
-        shape = RoundedCornerShape(14.dp),
-        color = if (selected || focused) Color(0xFF293653) else Color.Transparent,
+        shape = RoundedCornerShape(10.dp),
+        color = if (selected || focused) Color(0xFF29292D) else Color.Transparent,
         border = if (focused) androidx.compose.foundation.BorderStroke(2.dp, Accent) else null
     ) {
         Text(
@@ -483,9 +483,9 @@ private fun AppGrid(
                 Surface(
                     onClick = { onLaunch(app) },
                     modifier = Modifier.height(if (compactCards) 82.dp else 108.dp).onFocusChanged { focused = it.isFocused }.focusable(),
-                    shape = RoundedCornerShape(18.dp),
-                    color = if (focused) Color(0xFF293653) else Steel,
-                    border = androidx.compose.foundation.BorderStroke(2.dp, if (focused) Accent else PanelBorder)
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (focused) Color(0xFF29292D) else Steel,
+                    border = androidx.compose.foundation.BorderStroke(if (focused) 2.dp else 1.dp, if (focused) Color.White else PanelBorder)
                 ) {
                     Row(
                         Modifier.fillMaxSize().padding(if (compactCards) 10.dp else 14.dp),
@@ -514,8 +514,8 @@ private fun AppGrid(
 @Composable
 private fun MetricCard(label: String, value: String, detail: String, modifier: Modifier = Modifier) {
     Column(
-        modifier.background(Steel, RoundedCornerShape(20.dp))
-            .border(1.dp, PanelBorder, RoundedCornerShape(20.dp))
+        modifier.background(Steel, RoundedCornerShape(14.dp))
+            .border(1.dp, PanelBorder, RoundedCornerShape(14.dp))
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -551,8 +551,8 @@ private fun SettingsShortcut(
 @Composable
 private fun SettingPanel(label: String, value: String, detail: String) {
     Column(
-        Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(16.dp))
-            .border(1.dp, PanelBorder, RoundedCornerShape(16.dp)).padding(16.dp),
+        Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(12.dp))
+            .border(1.dp, PanelBorder, RoundedCornerShape(12.dp)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
         Text(label, color = Accent, fontSize = 9.sp, letterSpacing = 1.5.sp)
@@ -564,8 +564,8 @@ private fun SettingPanel(label: String, value: String, detail: String) {
 @Composable
 private fun EmptyPanel(title: String, detail: String) {
     Column(
-        Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(18.dp))
-            .border(1.dp, PanelBorder, RoundedCornerShape(18.dp)).padding(20.dp),
+        Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(12.dp))
+            .border(1.dp, PanelBorder, RoundedCornerShape(12.dp)).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         Text(title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
