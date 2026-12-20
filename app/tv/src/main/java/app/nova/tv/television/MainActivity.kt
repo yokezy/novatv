@@ -15,6 +15,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -169,7 +171,7 @@ private fun android.graphics.drawable.Drawable.toBitmap(): Bitmap {
 
 @Composable
 private fun NovaHome(context: Context) {
-    val facts = remember { collectFacts(context) }
+    var facts by remember { mutableStateOf(collectFacts(context)) }
     var profiles by remember { mutableStateOf(loadProfiles(context)) }
     val prefs = remember { context.getSharedPreferences("nova_home", Context.MODE_PRIVATE) }
     var activeId by remember { mutableStateOf(prefs.getString("active_profile", profiles.first().id) ?: profiles.first().id) }
@@ -205,6 +207,22 @@ private fun NovaHome(context: Context) {
 
     LaunchedEffect(Unit) {
         apps = discoverApps(context)
+    }
+
+    val activityLifecycle = (context as? ComponentActivity)?.lifecycle
+    DisposableEffect(activityLifecycle) {
+        if (activityLifecycle == null) {
+            onDispose { }
+        } else {
+            val observer = LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    apps = discoverApps(context)
+                    facts = collectFacts(context)
+                }
+            }
+            activityLifecycle.addObserver(observer)
+            onDispose { activityLifecycle.removeObserver(observer) }
+        }
     }
 
     fun persistProfiles(updated: List<HomeProfile>) {
