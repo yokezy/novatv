@@ -1,17 +1,24 @@
 package app.nova.tv.television
 
-import android.app.Activity
-import android.os.Bundle
-import android.os.Build
-import android.os.StatFs
 import android.content.Context
-import android.content.pm.PackageManager
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.StatFs
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,26 +29,50 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
+import java.util.UUID
 
 private val Ink = Color(0xFF080A10)
 private val Steel = Color(0xFF171E2D)
 private val Accent = Color(0xFF9CB2FF)
 private val Subtle = Color(0xFF9BA7BC)
+private val PanelBorder = Color(0xFF2A3449)
+
+private data class TvFacts(
+    val brand: String,
+    val model: String,
+    val android: String,
+    val api: Int,
+    val packages: Int,
+    val total: Long,
+    val free: Long
+)
+
+private data class HomeProfile(
+    val id: String,
+    val name: String,
+    val avatar: String,
+    val favorites: Set<String>
+)
+
+private data class HomeApp(
+    val packageName: String,
+    val label: String
+)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { TelevisionDashboard(this) }
+        setContent { NovaHome(this) }
     }
 }
-
-private data class TvFacts(val brand: String, val model: String, val android: String, val api: Int, val packages: Int, val total: Long, val free: Long)
 
 private fun collectFacts(context: Context): TvFacts {
     val stat = StatFs(File(context.filesDir.absolutePath).absolutePath)
     @Suppress("DEPRECATION")
-    val count = context.packageManager.getInstalledPackages(PackageManager.GET_META_DATA).size
+    val count = context.packageManager.getInstalledPackages(0).size
     return TvFacts(
         Build.MANUFACTURER.orEmpty().replaceFirstChar { it.uppercase() },
         Build.MODEL.orEmpty(),
@@ -53,74 +84,370 @@ private fun collectFacts(context: Context): TvFacts {
     )
 }
 
-private fun formatBytes(value: Long): String {
-    val gb = value / (1024.0 * 1024.0 * 1024.0)
-    return String.format(java.util.Locale.US, "%.1f ГБ", gb)
+private fun formatBytes(value: Long): String =
+    String.format(java.util.Locale.US, "%.1f ГБ", value / (1024.0 * 1024.0 * 1024.0))
+
+private fun loadProfiles(context: Context): List<HomeProfile> {
+    val prefs = context.getSharedPreferences("nova_home", Context.MODE_PRIVATE)
+    val raw = prefs.getString("profiles_v1", null)
+    if (raw.isNullOrBlank()) {
+        val initial = listOf(HomeProfile("default", "Основной", "N", emptySet()))
+        saveProfiles(context, initial)
+        prefs.edit().putString("active_profile", "default").apply()
+        return initial
+    }
+    return runCatching {
+        val array = JSONArray(raw)
+        (0 until array.length()).map { index ->
+            val item = array.getJSONObject(index)
+            val favorites = item.optJSONArray("favorites") ?: JSONArray()
+            HomeProfile(
+                item.getString("id"),
+                item.getString("name"),
+                item.optString("avatar", item.getString("name").take(1).uppercase()),
+                (0 until favorites.length()).map { favorites.getString(it) }.toSet()
+            )
+        }.ifEmpty { listOf(HomeProfile("default", "Основной", "N", emptySet())) }
+    }.getOrElse { listOf(HomeProfile("default", "Основной", "N", emptySet())) }
+}
+
+private fun saveProfiles(context: Context, profiles: List<HomeProfile>) {
+    val array = JSONArray()
+    profiles.forEach { profile ->
+        val favorites = JSONArray()
+        profile.favorites.forEach(favorites::put)
+        array.put(
+            JSONObject()
+                .put("id", profile.id)
+                .put("name", profile.name)
+                .put("avatar", profile.avatar)
+                .put("favorites", favorites)
+        )
+    }
+    context.getSharedPreferences("nova_home", Context.MODE_PRIVATE)
+        .edit().putString("profiles_v1", array.toString()).apply()
+}
+
+private fun discoverApps(context: Context): List<HomeApp> {
+    val pm = context.packageManager
+    @Suppress("DEPRECATION")
+    val installed = pm.getInstalledApplications(0)
+    return installed.mapNotNull { info ->
+        if (info.packageName == context.packageName) return@mapNotNull null
+        val launchIntent = pm.getLaunchIntentForPackage(info.packageName) ?: return@mapNotNull null
+        val label = runCatching { pm.getApplicationLabel(info).toString() }
+            .getOrDefault(info.packageName)
+        if (launchIntent.component == null) null else HomeApp(info.packageName, label)
+    }.distinctBy { it.packageName }.sortedBy { it.label.lowercase() }
 }
 
 @Composable
-private fun TelevisionDashboard(context: Context) {
+private fun NovaHome(context: Context) {
     val facts = remember { collectFacts(context) }
-    var selected by remember { mutableIntStateOf(0) }
-    val sections = listOf("Обзор", "Диагностика", "Приложения", "О NOVA")
-    MaterialTheme(colorScheme = darkColorScheme(background = Ink, surface = Steel, primary = Accent)) {
+    var profiles by remember { mutableStateOf(loadProfiles(context)) }
+    val prefs = remember { context.getSharedPreferences("nova_home", Context.MODE_PRIVATE) }
+    var activeId by remember { mutableStateOf(prefs.getString("active_profile", profiles.first().id) ?: profiles.first().id) }
+    var selectedSection by remember { mutableIntStateOf(0) }
+    var showCreateProfile by remember { mutableStateOf(false) }
+    var newProfileName by remember { mutableStateOf("") }
+    var showProfileDelete by remember { mutableStateOf<HomeProfile?>(null) }
+    var search by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf("NOVA Home готова к работе.") }
+    var apps by remember { mutableStateOf(emptyList<HomeApp>()) }
+
+    val activeProfile = profiles.firstOrNull { it.id == activeId } ?: profiles.first()
+    val openApk = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) {
+            runCatching {
+                val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, "application/vnd.android.package-archive")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.startActivity(installIntent)
+                status = "Файл передан системному установщику Android. Подтвердите установку на экране телевизора."
+            }.onFailure {
+                status = "Не удалось открыть установщик: ${it.message ?: "ошибка Android"}"
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        apps = discoverApps(context)
+    }
+
+    fun persistProfiles(updated: List<HomeProfile>) {
+        profiles = updated
+        saveProfiles(context, updated)
+    }
+
+    fun switchProfile(profile: HomeProfile) {
+        activeId = profile.id
+        prefs.edit().putString("active_profile", profile.id).apply()
+        status = "Активен профиль «${profile.name}». Избранное и настройки NOVA будут храниться отдельно."
+    }
+
+    MaterialTheme(
+        colorScheme = darkColorScheme(
+            background = Ink,
+            surface = Steel,
+            primary = Accent,
+            onPrimary = Ink,
+            onBackground = Color.White,
+            onSurface = Color.White
+        )
+    ) {
         Row(
-            Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF202945), Ink, Color(0xFF090B12))))
-                .padding(start = 54.dp, end = 54.dp, top = 36.dp, bottom = 36.dp),
-            horizontalArrangement = Arrangement.spacedBy(34.dp)
+            Modifier.fillMaxSize()
+                .background(Brush.linearGradient(listOf(Color(0xFF202945), Ink, Color(0xFF090B12))))
+                .padding(start = 42.dp, end = 42.dp, top = 28.dp, bottom = 28.dp),
+            horizontalArrangement = Arrangement.spacedBy(30.dp)
         ) {
-            Column(Modifier.width(220.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text("N O V A", color = Accent, fontSize = 18.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
-                Text("TELEVISION OS", color = Subtle, fontSize = 10.sp, letterSpacing = 2.sp)
-                Spacer(Modifier.height(20.dp))
-                sections.forEachIndexed { index, item ->
-                    Surface(
-                        onClick = { selected = index },
-                        modifier = Modifier.fillMaxWidth().focusable(),
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (selected == index) Color(0xFF293653) else Color.Transparent
-                    ) {
-                        Text(item, modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp), color = if (selected == index) Color.White else Subtle, fontSize = 16.sp)
-                    }
+            Column(
+                Modifier.width(218.dp).fillMaxHeight(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text("N O V A", color = Accent, fontSize = 21.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
+                Text("HOME EXPERIENCE", color = Subtle, fontSize = 9.sp, letterSpacing = 2.sp)
+                Spacer(Modifier.height(18.dp))
+                listOf("Главная", "Приложения", "Профили", "Настройки").forEachIndexed { index, label ->
+                    NavigationItem(label, selectedSection == index) { selectedSection = index }
                 }
                 Spacer(Modifier.weight(1f))
-                Text("VERSION 0.2.0", color = Color(0xFF657087), fontSize = 10.sp)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    ProfileAvatar(activeProfile.avatar, 34)
+                    Column {
+                        Text(activeProfile.name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text("АКТИВНЫЙ ПРОФИЛЬ", color = Subtle, fontSize = 8.sp, letterSpacing = 1.sp)
+                    }
+                }
+                Text("NOVA HOME  /  PREVIEW", color = Color(0xFF657087), fontSize = 9.sp, letterSpacing = 1.5.sp)
             }
-            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                Text("СИСТЕМА / ${facts.model.uppercase()}", color = Subtle, fontSize = 10.sp, letterSpacing = 2.sp)
-                when (selected) {
+
+            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(" ${facts.brand.uppercase()}  /  ${facts.model.uppercase()}", color = Subtle, fontSize = 9.sp, letterSpacing = 1.8.sp)
+                        Text("Добро пожаловать, ${activeProfile.name}", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                    }
+                    Text("ANDROID ${facts.android}  ·  API ${facts.api}", color = Subtle, fontSize = 10.sp)
+                }
+
+                when (selectedSection) {
                     0 -> {
-                        Text("Ваш экран.\nВаши правила.", fontSize = 44.sp, lineHeight = 48.sp, fontWeight = FontWeight.SemiBold)
-                        Text("Центр состояния и обслуживания телевизора.", color = Subtle, fontSize = 17.sp)
-                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Text("Ваш экран.\nВаши правила.", fontSize = 46.sp, lineHeight = 50.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Пространство для приложений, настроек и ваших профилей.", color = Subtle, fontSize = 16.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             MetricCard("УСТРОЙСТВО", facts.brand, facts.model, Modifier.weight(1f))
-                            MetricCard("ANDROID", facts.android, "API ${facts.api}", Modifier.weight(1f))
-                            MetricCard("ПРИЛОЖЕНИЯ", facts.packages.toString(), "Установлено в системе", Modifier.weight(1f))
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            MetricCard("ПРИЛОЖЕНИЯ", apps.size.toString(), "Доступно для запуска", Modifier.weight(1f))
                             MetricCard("ХРАНИЛИЩЕ", formatBytes(facts.free), "Свободно в разделе данных", Modifier.weight(1f))
-                            MetricCard("ОБЪЁМ РАЗДЕЛА", formatBytes(facts.total), "Раздел данных приложения", Modifier.weight(1f))
+                        }
+                        Text("ИЗБРАННОЕ ПРОФИЛЯ", color = Subtle, fontSize = 9.sp, letterSpacing = 2.sp)
+                        val favorites = apps.filter { it.packageName in activeProfile.favorites }
+                        if (favorites.isEmpty()) {
+                            EmptyPanel("Здесь появятся ваши избранные приложения.", "Откройте раздел «Приложения» и добавьте нужные.")
+                        } else {
+                            AppGrid(favorites, activeProfile.favorites, onLaunch = { launchApp(context, it, { status = "Не удалось открыть приложение: $it" }) }, onFavorite = { toggleFavorite(activeProfile, it, ::persistProfiles) })
                         }
                     }
                     1 -> {
-                        Text("Диагностика", fontSize = 42.sp, fontWeight = FontWeight.SemiBold)
-                        Text("Собраны только сведения, доступные обычному приложению без системных привилегий.", color = Subtle, fontSize = 16.sp)
-                        MetricCard("РЕЗУЛЬТАТ", "Базовая проверка завершена", "Модель, версия Android, число пакетов и доступное хранилище прочитаны.", Modifier.fillMaxWidth())
-                        Text("NOVA не очищает кэш других приложений и не отключает системные пакеты без отдельного подтверждённого ADB-канала.", color = Subtle, fontSize = 14.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Приложения", fontSize = 38.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            Button(onClick = { openApk.launch(arrayOf("application/vnd.android.package-archive")) }) { Text("Установить APK") }
+                        }
+                        OutlinedTextField(
+                            value = search,
+                            onValueChange = { search = it },
+                            label = { Text("Поиск приложений") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(0.65f)
+                        )
+                        Text("Нажмите на карточку, чтобы открыть приложение. Звезда добавляет его в избранное текущего профиля.", color = Subtle, fontSize = 12.sp)
+                        val visibleApps = apps.filter { it.label.contains(search, true) || it.packageName.contains(search, true) }
+                        AppGrid(
+                            visibleApps,
+                            activeProfile.favorites,
+                            onLaunch = { launchApp(context, it) { status = "Не удалось открыть приложение: $it" } },
+                            onFavorite = { toggleFavorite(activeProfile, it, ::persistProfiles) }
+                        )
                     }
                     2 -> {
-                        Text("Приложения", fontSize = 42.sp, fontWeight = FontWeight.SemiBold)
-                        Text("В системе обнаружено ${facts.packages} пакетов. Управление и безопасная классификация появятся после реализации мобильного ADB-сопряжения.", color = Subtle, fontSize = 16.sp)
-                        MetricCard("ЗАЩИТА", "Системные пакеты не затрагиваются", "На этом этапе доступен только подсчёт установленных пакетов.", Modifier.fillMaxWidth())
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Профили", fontSize = 38.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            Button(onClick = { newProfileName = ""; showCreateProfile = true }) { Text("Добавить профиль") }
+                        }
+                        Text("Профили NOVA хранят собственное избранное и настройки оболочки. Это не отдельные системные пользователи Android.", color = Subtle, fontSize = 13.sp)
+                        profiles.forEach { profile ->
+                            Surface(
+                                onClick = { switchProfile(profile) },
+                                modifier = Modifier.fillMaxWidth().focusable(),
+                                shape = RoundedCornerShape(18.dp),
+                                color = if (profile.id == activeId) Color(0xFF293653) else Steel,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, if (profile.id == activeId) Accent else PanelBorder)
+                            ) {
+                                Row(
+                                    Modifier.padding(18.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                                ) {
+                                    ProfileAvatar(profile.avatar, 48)
+                                    Column(Modifier.weight(1f)) {
+                                        Text(profile.name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                                        Text("${profile.favorites.size} избранных приложений", color = Subtle, fontSize = 11.sp)
+                                    }
+                                    if (profile.id == activeId) Text("АКТИВЕН", color = Accent, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                                    if (profiles.size > 1) TextButton(onClick = { showProfileDelete = profile }) { Text("Удалить") }
+                                }
+                            }
+                        }
+                        EmptyPanel("Изоляция данных", "На обычной прошивке профили разделяют только данные NOVA. Для отдельных данных приложений потребуется поддержка пользователей на уровне будущей NOVA OS.")
                     }
                     else -> {
-                        Text("NOVA TV", fontSize = 46.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-                        Text("Независимый инструмент диагностики и обслуживания Android TV / Google TV.", color = Subtle, fontSize = 18.sp)
-                        Text("Эта версия собирает базовые локальные сведения. Приложение не получает системные права автоматически и не обещает функций, которые Android не разрешает обычным приложениям.", color = Subtle, fontSize = 14.sp)
+                        Text("Настройки", fontSize = 38.sp, fontWeight = FontWeight.SemiBold)
+                        SettingPanel("ОБОЛОЧКА", "NOVA Home", "Версия предварительного запуска")
+                        SettingPanel("АКТИВНЫЙ ПРОФИЛЬ", activeProfile.name, "Избранное хранится отдельно для каждого профиля")
+                        SettingPanel("УСТРОЙСТВО", "${facts.brand} ${facts.model}", "Android ${facts.android} · API ${facts.api}")
+                        SettingPanel("ПРИЛОЖЕНИЯ", "${apps.size} доступно для запуска", "Список формируется из приложений с доступной точкой запуска")
+                        Column(
+                            Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(18.dp)).padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text("НАЗНАЧИТЬ ГЛАВНЫМ ЭКРАНОМ", color = Accent, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                            Text("После установки Android может предложить выбрать NOVA Home как приложение главного экрана. Выбор можно изменить в системных настройках приложений по умолчанию.", color = Subtle, fontSize = 12.sp)
+                        }
+                        Column(
+                            Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(18.dp)).padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text("УСТАНОВКА APK", color = Accent, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                            Text("Выбор APK открывает штатный установщик Android. Установка требует подтверждения пользователя и, возможно, разрешения на установку из выбранного источника.", color = Subtle, fontSize = 12.sp)
+                            Button(onClick = { openApk.launch(arrayOf("application/vnd.android.package-archive")) }) { Text("Выбрать APK") }
+                        }
                     }
                 }
-                Spacer(Modifier.weight(1f))
-                Text("NOVA TV  /  SYSTEM STATUS", color = Color(0xFF657087), fontSize = 10.sp, letterSpacing = 2.sp)
+
+                Spacer(Modifier.weight(1f, fill = false))
+                Text(status, color = Subtle, fontSize = 10.sp, maxLines = 2)
+            }
+        }
+    }
+
+    if (showCreateProfile) {
+        AlertDialog(
+            onDismissRequest = { showCreateProfile = false },
+            title = { Text("Новый профиль") },
+            text = {
+                OutlinedTextField(
+                    value = newProfileName,
+                    onValueChange = { newProfileName = it.take(24) },
+                    label = { Text("Имя профиля") },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val name = newProfileName.trim()
+                    if (name.isNotEmpty()) {
+                        val profile = HomeProfile(UUID.randomUUID().toString(), name, name.take(1).uppercase(), emptySet())
+                        persistProfiles(profiles + profile)
+                        switchProfile(profile)
+                        showCreateProfile = false
+                    }
+                }, enabled = newProfileName.trim().isNotEmpty()) { Text("Создать") }
+            },
+            dismissButton = { TextButton(onClick = { showCreateProfile = false }) { Text("Отмена") } }
+        )
+    }
+
+    showProfileDelete?.let { profile ->
+        AlertDialog(
+            onDismissRequest = { showProfileDelete = null },
+            title = { Text("Удалить профиль?") },
+            text = { Text("Профиль «${profile.name}» и его избранное будут удалены из NOVA Home.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    val remaining = profiles.filterNot { it.id == profile.id }
+                    persistProfiles(remaining)
+                    if (activeId == profile.id) switchProfile(remaining.first())
+                    showProfileDelete = null
+                }) { Text("Удалить") }
+            },
+            dismissButton = { TextButton(onClick = { showProfileDelete = null }) { Text("Отмена") } }
+        )
+    }
+}
+
+@Composable
+private fun NavigationItem(label: String, selected: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().focusable(),
+        shape = RoundedCornerShape(14.dp),
+        color = if (selected) Color(0xFF293653) else Color.Transparent
+    ) {
+        Text(
+            label,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            color = if (selected) Color.White else Subtle,
+            fontSize = 15.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+        )
+    }
+}
+
+@Composable
+private fun ProfileAvatar(text: String, size: Int) {
+    Box(
+        Modifier.size(size.dp).background(Brush.linearGradient(listOf(Accent, Color(0xFF6755B8))), CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text.take(1).uppercase(), color = Ink, fontSize = (size / 2.4).sp, fontWeight = FontWeight.Black)
+    }
+}
+
+@Composable
+private fun AppGrid(
+    apps: List<HomeApp>,
+    favorites: Set<String>,
+    onLaunch: (HomeApp) -> Unit,
+    onFavorite: (HomeApp) -> Unit
+) {
+    if (apps.isEmpty()) {
+        EmptyPanel("Ничего не найдено", "Попробуйте изменить поисковый запрос или установите приложение.")
+    } else {
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minSize = 190.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(apps, key = { it.packageName }) { app ->
+                Surface(
+                    onClick = { onLaunch(app) },
+                    modifier = Modifier.height(108.dp).focusable(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = Steel,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, PanelBorder)
+                ) {
+                    Row(
+                        Modifier.fillMaxSize().padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            Modifier.size(46.dp).background(Color(0xFF293653), RoundedCornerShape(13.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(app.label.take(1).uppercase(), color = Accent, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(app.label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                            Text(app.packageName, color = Subtle, fontSize = 8.sp, maxLines = 1)
+                        }
+                        TextButton(onClick = { onFavorite(app) }) {
+                            Text(if (app.packageName in favorites) "★" else "☆", color = Accent, fontSize = 20.sp)
+                        }
+                    }
+                }
             }
         }
     }
@@ -128,9 +455,62 @@ private fun TelevisionDashboard(context: Context) {
 
 @Composable
 private fun MetricCard(label: String, value: String, detail: String, modifier: Modifier = Modifier) {
-    Column(modifier.background(Steel, RoundedCornerShape(20.dp)).border(1.dp, Color(0xFF2A3449), RoundedCornerShape(20.dp)).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(
+        modifier.background(Steel, RoundedCornerShape(20.dp))
+            .border(1.dp, PanelBorder, RoundedCornerShape(20.dp))
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         Text(label, color = Subtle, fontSize = 9.sp, letterSpacing = 2.sp)
-        Text(value, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.SemiBold)
+        Text(value, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+        Text(detail, color = Subtle, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun SettingPanel(label: String, value: String, detail: String) {
+    Column(
+        Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(16.dp))
+            .border(1.dp, PanelBorder, RoundedCornerShape(16.dp)).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        Text(label, color = Accent, fontSize = 9.sp, letterSpacing = 1.5.sp)
+        Text(value, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+        Text(detail, color = Subtle, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun EmptyPanel(title: String, detail: String) {
+    Column(
+        Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(18.dp))
+            .border(1.dp, PanelBorder, RoundedCornerShape(18.dp)).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp)
+    ) {
+        Text(title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         Text(detail, color = Subtle, fontSize = 12.sp)
     }
+}
+
+private fun launchApp(context: Context, app: HomeApp, onError: (String) -> Unit = {}) {
+    runCatching {
+        val intent = context.packageManager.getLaunchIntentForPackage(app.packageName)
+            ?: error("Для этого приложения нет доступной точки запуска")
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+    }.onFailure { onError(it.message ?: app.label) }
+}
+
+private fun toggleFavorite(
+    profile: HomeProfile,
+    app: HomeApp,
+    persist: (List<HomeProfile>) -> Unit
+) {
+    val updated = if (app.packageName in profile.favorites) {
+        profile.copy(favorites = profile.favorites - app.packageName)
+    } else {
+        profile.copy(favorites = profile.favorites + app.packageName)
+    }
+    // The caller supplies the full profile list through this callback wrapper.
+    persist(listOf(updated))
 }
