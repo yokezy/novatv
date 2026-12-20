@@ -398,18 +398,20 @@ private fun NovaHome(context: Context) {
 
 @Composable
 private fun NavigationItem(label: String, selected: Boolean, onClick: () -> Unit) {
+    var focused by remember(label) { mutableStateOf(false) }
     Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().focusable(),
+        modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.focusable(),
         shape = RoundedCornerShape(14.dp),
-        color = if (selected) Color(0xFF293653) else Color.Transparent
+        color = if (selected || focused) Color(0xFF293653) else Color.Transparent,
+        border = if (focused) androidx.compose.foundation.BorderStroke(2.dp, Accent) else null
     ) {
         Text(
             label,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            color = if (selected) Color.White else Subtle,
+            color = if (selected || focused) Color.White else Subtle,
             fontSize = 15.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+            fontWeight = if (selected || focused) FontWeight.SemiBold else FontWeight.Normal
         )
     }
 }
