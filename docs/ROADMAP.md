@@ -34,13 +34,19 @@
 - [ ] Restore point and recovery instructions
 - [ ] Automated tests for policy and planner
 
-## NOVA Home — planned on stock Android TV
-- [ ] Extract reusable app, device-capability, profile and settings contracts
-- [ ] Build launcher home screen with remote-first focus/navigation
-- [ ] Discover and launch installed apps with friendly labels and icons
-- [ ] Add app-scoped NOVA profiles with explicit isolation disclosure
-- [ ] Add settings entry points and supported Android settings hand-offs
-- [ ] Add safe APK selection and Package Installer hand-off with package/signature review
+## NOVA Home — preview implemented; device validation pending
+- [x] Register a standard Android HOME entry point alongside TV launcher entry points
+- [x] Build a dark, remote-oriented home shell with Home, Apps, Profiles and Settings sections
+- [x] Discover installed launchable apps and launch them
+- [x] Add profile creation, switching and deletion
+- [x] Store profile-scoped favorites separately
+- [x] Disclose that stock-firmware profiles do not isolate other apps' data
+- [x] Select an APK and hand it to Android's system package installer for user-confirmed installation
+- [ ] Extract actual application icons and refine app metadata
+- [ ] Persist profile-specific settings beyond favorites
+- [ ] Validate default-home selection and directional focus on physical TV devices
+- [ ] Add APK package/signature metadata review before installer hand-off
+- [ ] Add real device capability reporting and manufacturer-specific settings hand-offs
 
 ## NOVA OS — AOSP platform track
 - [ ] Select and acquire a development TV box/reference board with unlockable bootloader and maintained BSP
