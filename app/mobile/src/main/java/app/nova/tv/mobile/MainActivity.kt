@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import java.net.InetAddress
 
 private val Night = Color(0xFF080A10)
@@ -41,9 +42,14 @@ private data class FoundEndpoint(val name: String, val host: String, val port: I
 @Composable
 private fun NovaMobileScreen(context: Context) {
     var scanning by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("Телевизоры в локальной сети пока не искали.") }
+    var pairingCode by remember { mutableStateOf("") }
+    var identityAvailable by remember { mutableStateOf(WirelessAdbSession.restoreIdentity(context)) }
+    var packageInventory by remember { mutableStateOf<List<String>>(emptyList()) }
     val endpoints = remember { mutableStateListOf<FoundEndpoint>() }
     val scanner = remember { AdbServiceScanner(context) }
+    val scope = rememberCoroutineScope()
 
     DisposableEffect(Unit) { onDispose { scanner.stop() } }
 
@@ -60,13 +66,13 @@ private fun NovaMobileScreen(context: Context) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("NOVA", fontSize = 17.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
                         Spacer(Modifier.weight(1f))
-                        Text("DEVICE CONTROL  /  02", color = Muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                        Text("DEVICE CONTROL  /  03", color = Muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
                     }
                 }
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Техника.\nПод контролем.", fontSize = 39.sp, lineHeight = 43.sp, fontWeight = FontWeight.SemiBold)
-                        Text("Обнаружение и диагностика устройств Android TV в вашей сети.", color = Muted, fontSize = 14.sp)
+                        Text("Сопряжение и безопасная диагностика Android TV по защищённому ADB.", color = Muted, fontSize = 14.sp)
                     }
                 }
                 item {
@@ -86,13 +92,13 @@ private fun NovaMobileScreen(context: Context) {
                             onClick = {
                                 endpoints.clear()
                                 scanning = true
-                                message = "Ищем опубликованные ADB-службы в локальной сети. Это не сканирование диапазона IP."
+                                message = "Ищем службы сопряжения и защищённого ADB-подключения в локальной сети."
                                 scanner.start(
                                     onFound = { endpoint -> if (endpoints.none { it.host == endpoint.host && it.port == endpoint.port }) endpoints.add(endpoint) },
-                                    onFinished = { scanning = false; if (endpoints.isEmpty()) message = "Службы ADB не обнаружены. Проверьте, что телевизор и телефон подключены к одной сети, а отладка включена." }
+                                    onFinished = { scanning = false; if (endpoints.isEmpty()) message = "Службы ADB не обнаружены. Проверьте беспроводную отладку и одну сеть для телефона и телевизора." }
                                 )
                             },
-                            enabled = !scanning,
+                            enabled = !scanning && !busy,
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(containerColor = Glow, contentColor = Night)
                         ) { Text(if (scanning) "Поиск..." else "Найти телевизор") }
@@ -101,12 +107,86 @@ private fun NovaMobileScreen(context: Context) {
                 }
                 if (endpoints.isNotEmpty()) {
                     item { Text("ОБНАРУЖЕННЫЕ СЛУЖБЫ", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp) }
-                    items(endpoints) { endpoint ->
-                        Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(18.dp)).padding(16.dp)) {
+                    items(endpoints, key = { "${it.host}:${it.port}:${it.type}" }) { endpoint ->
+                        Column(
+                            Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(18.dp))
+                                .border(1.dp, Color(0xFF293248), RoundedCornerShape(18.dp)).padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
                             Text(endpoint.name, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                             Text("${endpoint.host}:${endpoint.port}", color = Glow, fontSize = 13.sp)
                             Text(endpoint.type, color = Muted, fontSize = 11.sp)
-                            Text("Служба обнаружена. Для управления потребуется отдельное ADB-сопряжение с подтверждением на телевизоре.", color = Muted, fontSize = 12.sp)
+                            if (endpoint.type.contains("pairing")) {
+                                Text("На телевизоре откройте «Для разработчиков → Беспроводная отладка → Сопряжение по коду».", color = Muted, fontSize = 12.sp)
+                                OutlinedTextField(
+                                    value = pairingCode,
+                                    onValueChange = { pairingCode = it.filter(Char::isDigit).take(6) },
+                                    label = { Text("Шестизначный код с телевизора") },
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Button(
+                                    onClick = {
+                                        scope.launch {
+                                            busy = true
+                                            message = "Выполняем настоящее ADB-сопряжение. Подтвердите его на телевизоре, если появится запрос."
+                                            val result = runCatching { WirelessAdbSession.pair(context, endpoint.host, endpoint.port, pairingCode) }
+                                            result.onSuccess {
+                                                identityAvailable = true
+                                                pairingCode = ""
+                                                message = "Сопряжение завершено. Теперь выберите службу защищённого подключения ниже."
+                                            }.onFailure {
+                                                message = "Не удалось выполнить сопряжение: ${it.message ?: "проверьте код и порт"}"
+                                            }
+                                            busy = false
+                                        }
+                                    },
+                                    enabled = pairingCode.length == 6 && !busy,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Glow, contentColor = Night)
+                                ) { Text(if (busy) "Подождите..." else "Сопрячь устройство") }
+                            } else if (endpoint.type.contains("tls-connect")) {
+                                Text(
+                                    if (identityAvailable) "Защищённая служба ADB. Можно получить перечень пользовательских приложений без изменения настроек телевизора."
+                                    else "Служба найдена. Сначала выполните сопряжение через службу _adb-tls-pairing.",
+                                    color = Muted, fontSize = 12.sp
+                                )
+                                Button(
+                                    onClick = {
+                                        scope.launch {
+                                            busy = true
+                                            message = "Устанавливаем аутентифицированное TLS-соединение и читаем список пользовательских приложений."
+                                            val result = runCatching { WirelessAdbSession.readThirdPartyPackages(endpoint.host, endpoint.port) }
+                                            result.onSuccess {
+                                                packageInventory = it
+                                                message = "Защищённое подключение установлено. Получено пользовательских пакетов: ${it.size}."
+                                            }.onFailure {
+                                                message = "Подключение не выполнено: ${it.message ?: "устройство недоступно"}"
+                                            }
+                                            busy = false
+                                        }
+                                    },
+                                    enabled = identityAvailable && !busy,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Glow, contentColor = Night)
+                                ) { Text(if (busy) "Подключаемся..." else "Подключить и проверить приложения") }
+                            } else {
+                                Text("Обнаружена служба ADB. Для сопряжения используйте отдельную службу с типом _adb-tls-pairing.", color = Muted, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                }
+                if (packageInventory.isNotEmpty()) {
+                    item {
+                        Column(
+                            Modifier.fillMaxWidth().background(Color(0xFF101521), RoundedCornerShape(20.dp)).padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text("ПОЛЬЗОВАТЕЛЬСКИЕ ПРИЛОЖЕНИЯ", color = Glow, fontSize = 10.sp, letterSpacing = 2.sp)
+                            Text("Найдено: ${packageInventory.size}", fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                            packageInventory.take(30).forEach { Text(it, color = Muted, fontSize = 12.sp) }
+                            if (packageInventory.size > 30) Text("И ещё ${packageInventory.size - 30} приложений", color = Muted, fontSize = 12.sp)
+                            Text("Это только чтение списка пакетов. Ничего не отключалось и не удалялось.", color = Glow, fontSize = 12.sp)
                         }
                     }
                 }
@@ -114,10 +194,10 @@ private fun NovaMobileScreen(context: Context) {
                     Column(Modifier.fillMaxWidth().background(Color(0xFF101521), RoundedCornerShape(20.dp)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("БЕЗОПАСНОСТЬ", color = Glow, fontSize = 10.sp, letterSpacing = 2.sp)
                         Text("Сначала анализ — затем действия.", fontSize = 18.sp, fontWeight = FontWeight.Medium)
-                        Text("NOVA пока не меняет системные приложения и не выполняет очистку удалённо. На этом этапе доступно безопасное обнаружение ADB-служб.", color = Muted, fontSize = 12.sp)
+                        Text("NOVA использует настоящее ADB-сопряжение Android 11+ и сохраняет ключ телефона в зашифрованном виде через Android Keystore. На этом этапе доступна только диагностика чтением; отключение приложений ещё не включено.", color = Muted, fontSize = 12.sp)
                     }
                 }
-                item { Text("NOVA TV  ·  FOUNDATION BUILD", color = Color(0xFF64718A), fontSize = 9.sp, letterSpacing = 2.sp) }
+                item { Text("NOVA TV  ·  WIRELESS ADB FOUNDATION", color = Color(0xFF64718A), fontSize = 9.sp, letterSpacing = 2.sp) }
             }
         }
     }
@@ -126,7 +206,7 @@ private fun NovaMobileScreen(context: Context) {
 private class AdbServiceScanner(context: Context) {
     private val manager = context.getSystemService(Context.NSD_SERVICE) as NsdManager
     private val listeners = mutableListOf<NsdManager.DiscoveryListener>()
-    private val serviceTypes = listOf("_adb-tls-connect._tcp.", "_adb._tcp.")
+    private val serviceTypes = listOf("_adb-tls-pairing._tcp.", "_adb-tls-connect._tcp.", "_adb._tcp.")
     private var stopped = false
 
     fun start(onFound: (FoundEndpoint) -> Unit, onFinished: () -> Unit) {
