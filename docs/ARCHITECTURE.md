@@ -18,3 +18,17 @@ NOVA uses an editorial digital aesthetic: oversized but restrained typography, d
 
 ## Planned core modules
 As the product grows, split discovery, ADB transport, probing, policy, planning, execution, and restore into independently testable modules. Keep Android framework dependencies at the platform boundary.
+
+## Long-term NOVA OS architecture
+The stock-firmware product and the future system image are separate delivery levels:
+- NOVA Home runs as an ordinary launcher/application on supported existing Android TV firmware. Profiles at this level are app-scoped unless the host OS explicitly supports real Android users.
+- NOVA OS is a future AOSP-based firmware target with system-level services, OS users/profiles, integrated settings, package management, OTA and recovery. It requires a device-specific BSP and a verified boot/recovery path.
+
+The detailed product boundary, security rules, profile model, APK trust flow, hardware requirements and delivery gates are defined in [NOVA OS Vision](NOVA_OS_VISION.md).
+
+## Architecture rules for future work
+- Keep product/domain contracts independent from Android framework classes and device-board details.
+- Route platform operations through explicit interfaces; UI must not issue shell commands or perform privileged actions.
+- Represent device capabilities and profile isolation levels explicitly rather than assuming every vendor firmware behaves alike.
+- Treat app-scoped profiles and OS-level Android users as different security guarantees.
+- Do not add system-image flashing, privileged package operations, or OTA execution until exact-device identity, signature verification, recovery and rollback are implemented and tested.
