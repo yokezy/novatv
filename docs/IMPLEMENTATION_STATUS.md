@@ -1,4 +1,4 @@
-# Implementation status — 0.5.0
+# Implementation status — 0.6.0
 
 ## Implemented
 - Separate Android application targets for mobile and Android TV.
@@ -12,26 +12,31 @@
 - Read-only detection of default home/launcher activities, current input method, enabled accessibility services, active device-admin components, and permission-controller activity where exposed by the firmware.
 - Detected special roles are visibly marked in the mobile inventory; detection is advisory and never authorizes a package action.
 - TV-side local read-only facts: manufacturer, model, Android release/API, installed package count, and app data partition capacity/availability.
-- Remote-friendly TV navigation and a dark editorial visual foundation.
-- Mobile parser and special-role detection unit tests are part of the CI build.
-- Initial NOVA OS product boundary, AOSP direction, profile-isolation model, APK trust flow, hardware requirements and delivery gates documented in `docs/NOVA_OS_VISION.md`.
+- NOVA Home launcher preview registered for standard Android HOME and Android TV launcher entry points.
+- Installed launchable app discovery and launch from the Apps section.
+- NOVA app-scoped profiles with creation, switching, deletion, and separately stored favorites.
+- APK file selection handed off to Android's package installer; installation remains subject to Android's own user confirmation and install-source policy.
+- NOVA OS AOSP product boundary, profile-isolation model, APK trust flow, hardware requirements and delivery gates documented in `docs/NOVA_OS_VISION.md`.
 
 ## Not implemented yet
-- Friendly application labels and icons from APK resources.
+- Friendly application icons and complete app metadata extraction.
+- Profile-specific settings beyond favorites.
+- APK signing-certificate/package metadata inspection before installer hand-off.
 - Reliable per-application storage usage and cache breakdown.
 - Device identity verification against a trusted per-device profile and build fingerprint.
 - Complete vendor-independent special-role detection; some firmware hides or formats role data differently.
 - Safe disable/enable execution, operation journal, post-action verification, and restore.
 - Vendor-specific protected package profiles and maintenance planner.
 - Automated device-farm testing, release signing, and Play distribution.
-- NOVA Home launcher, NOVA Settings, APK management UI, and profile experience.
 - AOSP device build, privileged NOVA services, OS-level profiles, signed OTA and recovery.
 
 ## Validation
-Version 0.4.0 built both APKs and passed its configured GitHub Actions build and unit tests. Version 0.5.0 (commit `58e2cf4815304a13c00b09657fb1d88bdb06bcb1`) passed GitHub Actions run [50665514821](https://github.com/yokezy/novatv/actions/runs/50665514821): the mobile and TV debug APK build and artifact upload steps both succeeded. The `nova-tv-debug-apks` artifact was created successfully.
-A real Android TV / Google TV session is still required to validate pairing and role output across vendor firmware.
+Version 0.5.0 passed GitHub Actions run [50665514821](https://github.com/yokezy/novatv/actions/runs/50665514821): mobile and TV debug APK build and artifact upload succeeded.
+Version 0.6.0 adds the first NOVA Home launcher/profile/APK-installer hand-off implementation. Its CI build and tests must pass before this revision is considered build-verified. Physical Android TV / Google TV testing is still required, especially for default-home selection, focus navigation, package visibility and APK installer behavior.
 
 ## Platform boundary
-An ordinary Android TV application cannot silently acquire system privileges or clear another app's private cache. ADB commands require an explicitly paired host identity and an authenticated session. The current remote operation remains read-only.
+An ordinary Android TV application cannot silently acquire system privileges or clear another app's private cache. ADB commands require an explicitly paired host identity and an authenticated session. The current remote maintenance operation remains read-only.
 
-NOVA OS is a future AOSP-based firmware target, not a feature that can be enabled inside the current app. The stock-firmware launcher is planned separately as NOVA Home. See `docs/NOVA_OS_VISION.md` and `docs/ROADMAP.md`.
+NOVA Home profiles on stock firmware separate only NOVA's own preferences; they do not create separate Android users or isolate installed apps' private data. APK installation is delegated to the Android system installer and requires user confirmation.
+
+NOVA OS is a future AOSP-based firmware target, not a feature that can be enabled inside the current app. See `docs/NOVA_OS_VISION.md` and `docs/ROADMAP.md`.
