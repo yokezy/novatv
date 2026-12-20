@@ -3,6 +3,7 @@
 ## Implemented in this repository
 - Separate Android application targets for mobile and Android TV.
 - Shared device and maintenance-plan domain models.
+- Conservative, read-only package safety policy with unit tests. It only assesses whether an action may be proposed; it does not execute package changes.
 - Mobile NSD discovery for advertised ADB TCP services (`_adb-tls-connect._tcp` and legacy `_adb._tcp`).
 - TV-side local read-only facts: manufacturer, model, Android release/API, installed package count, and app data partition capacity/availability.
 - Remote-friendly TV navigation and a dark editorial visual foundation.
