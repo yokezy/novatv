@@ -59,17 +59,20 @@ object WirelessAdbSession {
         }
     }
 
-    suspend fun readThirdPartyPackages(host: String, port: Int): List<String> =
+    suspend fun readThirdPartyPackages(host: String, port: Int): List<RemotePackageInfo> =
         withContext(Dispatchers.IO) {
             Kadb.create(host, port, connectTimeout = 12_000, socketTimeout = 12_000).use { adb ->
-                val response = adb.shell("pm list packages -3")
-                check(response.exitCode == 0) { "Телевизор отклонил запрос: ${response.allOutput.take(240)}" }
-                response.allOutput.lineSequence()
-                    .map { it.trim().removePrefix("package:") }
-                    .filter { it.isNotBlank() && it.contains('.') }
-                    .distinct()
-                    .sorted()
-                    .toList()
+                val packageResponse = adb.shell("pm list packages -3 -f")
+                check(packageResponse.exitCode == 0) {
+                    "Не удалось получить список приложений: ${packageResponse.allOutput.take(240)}"
+                }
+                val paths = RemotePackageParser.parsePackageList(packageResponse.allOutput)
+                if (paths.isEmpty()) return@use emptyList()
+                val dumpResponse = adb.shell("dumpsys package")
+                check(dumpResponse.exitCode == 0) {
+                    "Не удалось получить сведения о приложениях: ${dumpResponse.allOutput.take(240)}"
+                }
+                RemotePackageParser.parseDumpsys(dumpResponse.allOutput, paths)
             }
         }
 
