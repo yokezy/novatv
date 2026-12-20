@@ -10,6 +10,7 @@ NOVA TV is an Android companion and TV experience for understanding, maintaining
 - TV-side read-only device facts: manufacturer, model, Android version/API, installed package count, and app data partition storage.
 - Remote-friendly TV navigation and a dark editorial visual language.
 - Shared Kotlin domain models and architecture/security documentation.
+- Conservative read-only package safety gate with unit tests; it never executes changes.
 
 ### Important limitations
 Discovery is not ADB pairing. This version does not yet authenticate an ADB session, execute shell commands, disable packages, clear caches, or restore changes. The TV app is an ordinary application and does not have system privileges. Treat this as an early test build, not a finished maintenance utility.
