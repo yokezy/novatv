@@ -28,5 +28,12 @@ A quiet, precise interface informed by Apple's platform design principles and co
 - Profiles: neutral avatar treatment; profile state is communicated by typography and surface contrast.
 - Dialogs and fields: standard Material 3 semantics, restyled to match NOVA tokens.
 
+## Platform composition
+- TV and mobile share the same four-section information architecture and order: Home, Apps, Profiles, Settings.
+- The mobile companion keeps the TV's top navigation and monochrome visual language, adapting card width, spacing and text scale for touch.
+- The TV launcher retains its larger focus targets, remote-first focus states and horizontal favorites rail.
+- Mobile Apps is a remote, read-only inventory reached after authenticated ADB pairing; it must never imply that the phone can launch or modify TV packages.
+- Profile and security screens must disclose the real capability boundary. Do not display controls for features that are not implemented.
+
 ## Platform note
 Use official Apple Human Interface Guidelines as design research, not as a source of proprietary assets for Android. Implement NOVA components natively with Jetpack Compose and Material 3 foundations.
