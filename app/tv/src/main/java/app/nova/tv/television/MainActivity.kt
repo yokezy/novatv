@@ -71,7 +71,8 @@ private data class HomeProfile(
 private data class HomeApp(
     val packageName: String,
     val label: String,
-    val icon: Bitmap
+    val icon: Bitmap,
+    val isSystem: Boolean
 )
 
 class MainActivity : ComponentActivity() {
@@ -154,7 +155,7 @@ private fun discoverApps(context: Context): List<HomeApp> {
         if (launchIntent.component == null) null else {
             val icon = runCatching { info.loadIcon(pm).toBitmap() }
                 .getOrElse { Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888) }
-            HomeApp(info.packageName, label, icon)
+            HomeApp(info.packageName, label, icon, info.flags and ApplicationInfo.FLAG_SYSTEM != 0)
         }
     }.distinctBy { it.packageName }.sortedBy { it.label.lowercase() }
 }
@@ -179,6 +180,7 @@ private fun NovaHome(context: Context) {
     var showCreateProfile by remember { mutableStateOf(false) }
     var newProfileName by remember { mutableStateOf("") }
     var showProfileDelete by remember { mutableStateOf<HomeProfile?>(null) }
+    var manageApp by remember { mutableStateOf<HomeApp?>(null) }
     var search by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("NOVA Home готова к работе.") }
     var apps by remember { mutableStateOf(emptyList<HomeApp>()) }
@@ -320,14 +322,15 @@ private fun NovaHome(context: Context) {
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(0.65f)
                         )
-                        Text("Нажмите на карточку, чтобы открыть приложение. Звезда добавляет его в избранное текущего профиля.", color = Subtle, fontSize = 12.sp)
+                        Text("Откройте приложение, добавьте его в избранное или вызовите управление. Системные действия всегда подтверждаются Android.", color = Subtle, fontSize = 12.sp)
                         val visibleApps = apps.filter { it.label.contains(search, true) || it.packageName.contains(search, true) }
                         AppGrid(
                             visibleApps,
                             activeProfile.favorites,
                             activeProfile.compactCards,
                             onLaunch = { launchApp(context, it) { status = "Не удалось открыть приложение: $it" } },
-                            onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } }
+                            onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } },
+                            onManage = { manageApp = it }
                         )
                     }
                     2 -> {
@@ -448,6 +451,38 @@ private fun NovaHome(context: Context) {
         )
     }
 
+    manageApp?.let { app ->
+        AlertDialog(
+            onDismissRequest = { manageApp = null },
+            title = { Text(app.label) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(app.packageName, color = Subtle, fontSize = 12.sp)
+                    Text(
+                        if (app.isSystem) "Системное приложение. NOVA не предлагает удаление системных компонентов."
+                        else "Управление передаётся системным настройкам Android. Удаление потребует отдельного подтверждения.",
+                        fontSize = 13.sp
+                    )
+                }
+            },
+            confirmButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = {
+                        openAppDetails(context, app) { status = it }
+                        manageApp = null
+                    }) { Text("Сведения") }
+                    if (!app.isSystem) {
+                        TextButton(onClick = {
+                            requestAppUninstall(context, app) { status = it }
+                            manageApp = null
+                        }) { Text("Удалить") }
+                    }
+                }
+            },
+            dismissButton = { TextButton(onClick = { manageApp = null }) { Text("Закрыть") } }
+        )
+    }
+
     showProfileDelete?.let { profile ->
         AlertDialog(
             onDismissRequest = { showProfileDelete = null },
@@ -539,7 +574,8 @@ private fun AppGrid(
     favorites: Set<String>,
     compactCards: Boolean,
     onLaunch: (HomeApp) -> Unit,
-    onFavorite: (HomeApp) -> Unit
+    onFavorite: (HomeApp) -> Unit,
+    onManage: (HomeApp) -> Unit
 ) {
     if (apps.isEmpty()) {
         EmptyPanel("Ничего не найдено", "Попробуйте изменить поисковый запрос или установите приложение.")
@@ -575,6 +611,9 @@ private fun AppGrid(
                         }
                         TextButton(onClick = { onFavorite(app) }) {
                             Text(if (app.packageName in favorites) "★" else "☆", color = Accent, fontSize = 20.sp)
+                        }
+                        TextButton(onClick = { onManage(app) }) {
+                            Text("···", color = Accent, fontSize = 18.sp)
                         }
                     }
                 }
@@ -643,6 +682,26 @@ private fun EmptyPanel(title: String, detail: String) {
         Text(title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         Text(detail, color = Subtle, fontSize = 12.sp)
     }
+}
+
+private fun openAppDetails(context: Context, app: HomeApp, onStatus: (String) -> Unit) {
+    runCatching {
+        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${app.packageName}"))
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        onStatus("Открыты сведения о приложении «${app.label}».")
+    }.onFailure { onStatus("Не удалось открыть сведения: ${it.message ?: "ошибка Android"}") }
+}
+
+private fun requestAppUninstall(context: Context, app: HomeApp, onStatus: (String) -> Unit) {
+    if (app.isSystem) {
+        onStatus("Удаление системных приложений через NOVA заблокировано.")
+        return
+    }
+    runCatching {
+        val intent = Intent(Intent.ACTION_DELETE, Uri.parse("package:${app.packageName}"))
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        onStatus("Запрошено удаление «${app.label}». Подтвердите действие в системном окне Android.")
+    }.onFailure { onStatus("Android не разрешил открыть удаление: ${it.message ?: "ошибка"}") }
 }
 
 private fun launchApp(context: Context, app: HomeApp, onError: (String) -> Unit = {}) {
