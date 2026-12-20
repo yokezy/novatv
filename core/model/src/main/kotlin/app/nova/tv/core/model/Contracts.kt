@@ -17,20 +17,12 @@ data class MaintenancePlan(
     val actions: List<PlannedAction>
 )
 
-interface DeviceDiscovery {
-    suspend fun discover(): List<TvDevice>
-}
-
-interface DeviceInspector {
-    suspend fun inspect(device: TvDevice): DeviceSnapshot
-}
-
-interface PlanExecutor {
-    suspend fun execute(plan: MaintenancePlan): ExecutionReport
-}
-
 data class ExecutionReport(
     val completedActionIds: List<String>,
     val failedActionId: String? = null,
     val message: String? = null
 )
+
+interface DeviceDiscovery { suspend fun discover(): List<TvDevice> }
+interface DeviceInspector { suspend fun inspect(device: TvDevice): DeviceSnapshot }
+interface PlanExecutor { suspend fun execute(plan: MaintenancePlan): ExecutionReport }
