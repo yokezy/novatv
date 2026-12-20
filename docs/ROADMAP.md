@@ -34,8 +34,29 @@
 - [ ] Restore point and recovery instructions
 - [ ] Automated tests for policy and planner
 
+## NOVA Home — planned on stock Android TV
+- [ ] Extract reusable app, device-capability, profile and settings contracts
+- [ ] Build launcher home screen with remote-first focus/navigation
+- [ ] Discover and launch installed apps with friendly labels and icons
+- [ ] Add app-scoped NOVA profiles with explicit isolation disclosure
+- [ ] Add settings entry points and supported Android settings hand-offs
+- [ ] Add safe APK selection and Package Installer hand-off with package/signature review
+
+## NOVA OS — AOSP platform track
+- [ ] Select and acquire a development TV box/reference board with unlockable bootloader and maintained BSP
+- [ ] Document exact board revision, boot chain, kernel and vendor components
+- [ ] Produce a repeatable AOSP engineering build for the selected target
+- [ ] Validate remote, display, audio, network, codecs, sleep/wake and recovery
+- [ ] Implement system-level settings and privileged NOVA services
+- [ ] Implement true Android OS users/profiles and verify data separation
+- [ ] Implement signed OTA updates, integrity checks and rollback
+- [ ] Complete device-specific security and compatibility validation
+
 ## Product release
 - [ ] Full remote navigation and focus-state audit
 - [ ] Motion and accessibility review
 - [ ] Localization and compatibility testing
 - [ ] Release signing, privacy review, and store preparation
+
+## NOVA OS release gate
+NOVA OS must not be described as a complete operating system until a named physical target has a repeatable AOSP build, verified boot and recovery, working core hardware/media functions, true OS-level profile separation, trusted APK installation, and a signed update/rollback path. See [NOVA OS Vision](NOVA_OS_VISION.md).
