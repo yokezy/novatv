@@ -14,6 +14,7 @@
 - TV-side local read-only facts: manufacturer, model, Android release/API, installed package count, and app data partition capacity/availability.
 - Remote-friendly TV navigation and a dark editorial visual foundation.
 - Mobile parser and special-role detection unit tests are part of the CI build.
+- Initial NOVA OS product boundary, AOSP direction, profile-isolation model, APK trust flow, hardware requirements and delivery gates documented in `docs/NOVA_OS_VISION.md`.
 
 ## Not implemented yet
 - Friendly application labels and icons from APK resources.
@@ -23,9 +24,14 @@
 - Safe disable/enable execution, operation journal, post-action verification, and restore.
 - Vendor-specific protected package profiles and maintenance planner.
 - Automated device-farm testing, release signing, and Play distribution.
+- NOVA Home launcher, NOVA Settings, APK management UI, and profile experience.
+- AOSP device build, privileged NOVA services, OS-level profiles, signed OTA and recovery.
 
 ## Validation
-Version 0.4.0 built both APKs and passed its configured GitHub Actions build and unit tests. Version 0.5.0 adds fixed, read-only role probes and parser tests; its CI result must pass before this revision is considered build-verified. A real Android TV / Google TV session is still required to validate role output across vendor firmware.
+Version 0.4.0 built both APKs and passed its configured GitHub Actions build and unit tests. Version 0.5.0 (commit `58e2cf4815304a13c00b09657fb1d88bdb06bcb1`) passed GitHub Actions run [50665514821](https://github.com/yokezy/novatv/actions/runs/50665514821): the mobile and TV debug APK build and artifact upload steps both succeeded. The `nova-tv-debug-apks` artifact was created successfully.
+A real Android TV / Google TV session is still required to validate pairing and role output across vendor firmware.
 
 ## Platform boundary
 An ordinary Android TV application cannot silently acquire system privileges or clear another app's private cache. ADB commands require an explicitly paired host identity and an authenticated session. The current remote operation remains read-only.
+
+NOVA OS is a future AOSP-based firmware target, not a feature that can be enabled inside the current app. The stock-firmware launcher is planned separately as NOVA Home. See `docs/NOVA_OS_VISION.md` and `docs/ROADMAP.md`.
