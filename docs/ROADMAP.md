@@ -54,6 +54,9 @@
 - [ ] Add APK package/signature metadata review before installer hand-off
 - [x] Add standard Android settings hand-offs for Wi-Fi, display, sound, storage, apps and general settings
 - [x] Refresh installed-app inventory and device facts when NOVA Home returns to the foreground
+- [x] Open Android's application-details screen from an app card
+- [x] Request uninstall for non-system apps through Android's confirmation flow
+- [x] Keep system apps out of NOVA's uninstall action
 - [x] Handle the remote Back button by returning from inner sections to Home
 - [ ] Add real device capability reporting and manufacturer-specific settings hand-offs
 
