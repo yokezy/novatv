@@ -40,11 +40,11 @@ import org.json.JSONObject
 import java.io.File
 import java.util.UUID
 
-private val Ink = Color(0xFF080A10)
-private val Steel = Color(0xFF171E2D)
-private val Accent = Color(0xFF9CB2FF)
-private val Subtle = Color(0xFF9BA7BC)
-private val PanelBorder = Color(0xFF2A3449)
+private val Ink = Color(0xFF09090B)
+private val Steel = Color(0xFF171719)
+private val Accent = Color(0xFFF2F2F4)
+private val Subtle = Color(0xFF98989F)
+private val PanelBorder = Color(0xFF343438)
 
 private data class TvFacts(
     val brand: String,
@@ -222,12 +222,12 @@ private fun NovaHome(context: Context) {
     ) {
         Row(
             Modifier.fillMaxSize()
-                .background(Brush.linearGradient(listOf(Color(0xFF202945), Ink, Color(0xFF090B12))))
+                .background(Ink)
                 .padding(start = 42.dp, end = 42.dp, top = 28.dp, bottom = 28.dp),
-            horizontalArrangement = Arrangement.spacedBy(30.dp)
+            horizontalArrangement = Arrangement.spacedBy(38.dp)
         ) {
             Column(
-                Modifier.width(218.dp).fillMaxHeight(),
+                Modifier.width(188.dp).fillMaxHeight(),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text("N O V A", color = Accent, fontSize = 21.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
@@ -363,14 +363,14 @@ private fun NovaHome(context: Context) {
                         }
                         SettingPanel("ПРИЛОЖЕНИЯ", "${apps.size} доступно для запуска", "Список формируется из приложений с доступной точкой запуска")
                         Column(
-                            Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(18.dp)).padding(18.dp),
+                            Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(12.dp)).padding(18.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text("НАЗНАЧИТЬ ГЛАВНЫМ ЭКРАНОМ", color = Accent, fontSize = 9.sp, letterSpacing = 1.5.sp)
                             Text("После установки Android может предложить выбрать NOVA Home как приложение главного экрана. Выбор можно изменить в системных настройках приложений по умолчанию.", color = Subtle, fontSize = 12.sp)
                         }
                         Column(
-                            Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(18.dp)).padding(18.dp),
+                            Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(12.dp)).padding(18.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text("УСТАНОВКА APK", color = Accent, fontSize = 9.sp, letterSpacing = 1.5.sp)
@@ -454,7 +454,7 @@ private fun NavigationItem(label: String, selected: Boolean, onClick: () -> Unit
 @Composable
 private fun ProfileAvatar(text: String, size: Int) {
     Box(
-        Modifier.size(size.dp).background(Brush.linearGradient(listOf(Accent, Color(0xFF6755B8))), CircleShape),
+        Modifier.size(size.dp).background(Color(0xFF303035), CircleShape),
         contentAlignment = Alignment.Center
     ) {
         Text(text.take(1).uppercase(), color = Ink, fontSize = (size / 2.4).sp, fontWeight = FontWeight.Black)
