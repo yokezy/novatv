@@ -251,6 +251,32 @@ private fun NovaMobileScreen(context: Context) {
     }
 }
 
+@Composable
+private fun MobileNavigationItem(
+    label: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(8.dp),
+        color = if (selected) Color(0xFF29292D) else Color.Transparent,
+        border = if (selected) androidx.compose.foundation.BorderStroke(1.dp, Glow) else null
+    ) {
+        Box(Modifier.padding(horizontal = 3.dp, vertical = 11.dp), contentAlignment = Alignment.Center) {
+            Text(
+                label,
+                color = if (selected) Color.White else Muted,
+                fontSize = 10.sp,
+                fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
+                maxLines = 1
+            )
+        }
+    }
+}
+
 private class AdbServiceScanner(context: Context) {
     private val manager = context.getSystemService(Context.NSD_SERVICE) as NsdManager
     private val listeners = mutableListOf<NsdManager.DiscoveryListener>()
