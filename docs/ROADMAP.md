@@ -20,7 +20,7 @@
 - [x] Detect permission-controller activity when exposed by firmware
 - [x] Surface detected special roles in the mobile inventory
 - [ ] Verify device identity against a trusted per-device profile and build fingerprint
-- [ ] Collect friendly application labels and icons
+- [x] Collect friendly application labels and render application icons in NOVA Home
 - [ ] Validate role detection across major TV vendors and Android versions
 
 ## Planning
@@ -42,7 +42,9 @@
 - [x] Store profile-scoped favorites separately
 - [x] Disclose that stock-firmware profiles do not isolate other apps' data
 - [x] Select an APK and hand it to Android's system package installer for user-confirmed installation
-- [ ] Extract actual application icons and refine app metadata
+- [x] Extract and render actual application icons
+- [x] Add visible focus-state feedback to app cards for TV remote navigation
+- [ ] Refine app metadata and directional focus behavior across physical devices
 - [ ] Persist profile-specific settings beyond favorites
 - [ ] Validate default-home selection and directional focus on physical TV devices
 - [ ] Add APK package/signature metadata review before installer hand-off
