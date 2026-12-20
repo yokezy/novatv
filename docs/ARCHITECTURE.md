@@ -1,15 +1,20 @@
 # Architecture
 
-## Targets
-- `app:mobile`: primary companion, network discovery, ADB pairing and connection, read-only inspection, planning, user approval, execution, and recovery.
-- `app:tv`: remote-first TV surface. It must not imply it has system privileges merely because it runs on the television.
-- `core:model`: platform-independent device, snapshot, plan, and execution contracts.
+## Application targets
+- `app:mobile`: companion application. The current version discovers advertised ADB services on the local network; authenticated ADB pairing and transport are not implemented yet.
+- `app:tv`: remote-first TV dashboard with local read-only device facts. It has no automatic system privileges.
+- `core:model`: shared Kotlin device, snapshot, plan, and execution contracts.
 
-## Planned core modules
-Introduce `core:discovery`, `core:adb`, `core:probe`, `core:policy`, `core:planner`, `core:executor`, and `core:restore` as independently testable modules. Keep Android framework dependencies at the platform boundary.
+## Current data flow
+Mobile: NSD/mDNS discovery -> show the advertised service and endpoint -> user follows the TV's developer-settings pairing process (pairing UI/transport is a future milestone).
+
+TV: Android framework read-only APIs -> collect manufacturer/model/Android version, package count, and data partition storage -> render dashboard.
+
+## Target maintenance data flow
+Discovery -> explicit authenticated ADB pairing -> verify device identity -> read-only probe -> policy evaluation -> preview plan -> user approval -> reversible operation -> post-operation verification -> journal and recovery.
 
 ## Design system
-NOVA's visual language takes cues from award-winning digital editorial design: oversized but restrained typography, dark atmospheric surfaces, deliberate asymmetry, fine metadata labels, and a cool luminous accent. On TV, preserve large focus targets, clear focus indication, readable contrast, and directional navigation. Motion must communicate state, not delay tasks.
+NOVA uses an editorial digital aesthetic: oversized but restrained typography, dark atmospheric surfaces, deliberate asymmetry, fine metadata labels, and a cool luminous accent. On TV, preserve large focus targets, visible focus indication, readable contrast, and directional navigation. Motion must communicate state, not delay tasks.
 
-## Data flow
-Discovery -> explicit pairing/connection -> read-only probe -> device identity verification -> policy evaluation -> preview plan -> user approval -> reversible operation -> post-operation verification -> journal and recovery.
+## Planned core modules
+As the product grows, split discovery, ADB transport, probing, policy, planning, execution, and restore into independently testable modules. Keep Android framework dependencies at the platform boundary.
