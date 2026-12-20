@@ -5,13 +5,13 @@ plugins {
 }
 android {
     namespace = "app.nova.tv.mobile"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "app.nova.tv.mobile"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
     buildFeatures { compose = true }
     compileOptions {
@@ -22,6 +22,7 @@ android {
 kotlin { jvmToolchain(17) }
 dependencies {
     implementation(project(":core:model"))
+    implementation("com.flyfishxu:kadb-android:1.3.0")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
