@@ -1,8 +1,6 @@
 package app.nova.tv.core.model
 
-enum class ConnectionState {
-    DISCONNECTED, DISCOVERED, PAIRING, CONNECTING, CONNECTED, ERROR
-}
+enum class ConnectionState { DISCONNECTED, DISCOVERED, PAIRING, CONNECTING, CONNECTED, ERROR }
 
 data class TvDevice(
     val id: String,
