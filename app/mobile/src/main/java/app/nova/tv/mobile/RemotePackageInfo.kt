@@ -41,7 +41,7 @@ object RemotePackageParser {
                 current = match.groupValues[1].takeIf { packageNamePattern.matches(it) }
                 current?.let { blocks[it] = StringBuilder() }
             } else {
-                current?.let { blocks[it]?.append(line)?.append('\\n') }
+                current?.let { blocks[it]?.append(line)?.append('\n') }
             }
         }
         return apkPaths.keys.sorted().map { packageName ->
