@@ -89,7 +89,7 @@ private fun NovaMobileScreen(context: Context) {
                 if (selectedSection == 0) item {
                     Column(
                         Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp))
-                            .border(1.dp, PanelBorder), RoundedCornerShape(24.dp)).padding(20.dp),
+                            .border(1.dp, PanelBorder, RoundedCornerShape(12.dp)).padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
