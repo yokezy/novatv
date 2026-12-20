@@ -10,4 +10,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "NOVA-TV"
-include(":app:mobile", ":app:tv", ":core:model")
+include(":app:tv", ":core:model")
