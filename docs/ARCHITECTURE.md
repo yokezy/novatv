@@ -1,12 +1,12 @@
 # Architecture
 
 ## Application targets
-- `app:mobile`: companion application. The current version discovers advertised ADB services on the local network; authenticated ADB pairing and transport are not implemented yet.
-- `app:tv`: remote-first TV dashboard with local read-only device facts. It has no automatic system privileges.
-- `core:model`: shared Kotlin device, snapshot, plan, and execution contracts.
+- app:mobile: companion application. Discovers ADB services, performs Android 11+ wireless pairing, stores the host identity encrypted with Android Keystore, opens authenticated ADB TLS sessions, and reads third-party package inventory.
+- app:tv: remote-first TV dashboard with local read-only device facts. It has no automatic system privileges.
+- core:model: shared Kotlin device, snapshot, plan, and execution contracts plus package-safety policy.
 
 ## Current data flow
-Mobile: NSD/mDNS discovery -> show the advertised service and endpoint -> user follows the TV's developer-settings pairing process (pairing UI/transport is a future milestone).
+Mobile: NSD/mDNS discovery -> user enters pairing code from TV settings -> ADB SPAKE2/TLS pairing -> encrypted host identity persisted locally -> authenticated TLS ADB transport -> fixed read-only package inventory command.
 
 TV: Android framework read-only APIs -> collect manufacturer/model/Android version, package count, and data partition storage -> render dashboard.
 
