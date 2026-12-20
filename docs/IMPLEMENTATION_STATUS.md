@@ -1,4 +1,4 @@
-# Implementation status — 0.6.0
+# Implementation status — 0.7.0
 
 ## Implemented
 - Separate Android application targets for mobile and Android TV.
@@ -13,13 +13,14 @@
 - Detected special roles are visibly marked in the mobile inventory; detection is advisory and never authorizes a package action.
 - TV-side local read-only facts: manufacturer, model, Android release/API, installed package count, and app data partition capacity/availability.
 - NOVA Home launcher preview registered for standard Android HOME and Android TV launcher entry points.
-- Installed launchable app discovery and launch from the Apps section.
+- Installed launchable app discovery, real application-icon rendering, and launch from the Apps section.
+- Visible focus-state feedback on TV app cards for directional remote navigation.
 - NOVA app-scoped profiles with creation, switching, deletion, and separately stored favorites.
 - APK file selection handed off to Android's package installer; installation remains subject to Android's own user confirmation and install-source policy.
 - NOVA OS AOSP product boundary, profile-isolation model, APK trust flow, hardware requirements and delivery gates documented in `docs/NOVA_OS_VISION.md`.
 
 ## Not implemented yet
-- Friendly application icons and complete app metadata extraction.
+- Complete app metadata extraction and reliable per-application storage usage.
 - Profile-specific settings beyond favorites.
 - APK signing-certificate/package metadata inspection before installer hand-off.
 - Reliable per-application storage usage and cache breakdown.
@@ -32,7 +33,7 @@
 
 ## Validation
 Version 0.5.0 passed GitHub Actions run [50665514821](https://github.com/yokezy/novatv/actions/runs/50665514821): mobile and TV debug APK build and artifact upload succeeded.
-Version 0.6.0 adds the first NOVA Home launcher/profile/APK-installer hand-off implementation. Its CI build and tests must pass before this revision is considered build-verified. Physical Android TV / Google TV testing is still required, especially for default-home selection, focus navigation, package visibility and APK installer behavior.
+Version 0.6.0 introduced the first NOVA Home launcher/profile/APK-installer hand-off implementation. Version 0.7.0 adds application icons and visible focus feedback. The 0.7.0 CI build and tests must pass before this revision is considered build-verified. Physical Android TV / Google TV testing is still required, especially for default-home selection, directional navigation, package visibility and APK installer behavior.
 
 ## Platform boundary
 An ordinary Android TV application cannot silently acquire system privileges or clear another app's private cache. ADB commands require an explicitly paired host identity and an authenticated session. The current remote maintenance operation remains read-only.
