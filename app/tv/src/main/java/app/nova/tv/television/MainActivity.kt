@@ -3,6 +3,7 @@ package app.nova.tv.television
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.net.Uri
@@ -55,6 +56,8 @@ private data class TvFacts(
     val model: String,
     val android: String,
     val api: Int,
+    val platform: String,
+    val abis: String,
     val packages: Int,
     val total: Long,
     val free: Long
@@ -100,10 +103,32 @@ private fun collectFacts(context: Context): TvFacts {
         Build.MODEL.orEmpty(),
         Build.VERSION.RELEASE.orEmpty(),
         Build.VERSION.SDK_INT,
+        detectTvPlatform(context),
+        Build.SUPPORTED_ABIS.joinToString(" · ").ifBlank { "не определено" },
         count,
         stat.totalBytes,
         stat.availableBytes
     )
+}
+
+
+private fun detectTvPlatform(context: Context): String {
+    val vendorIdentity = listOf(
+        Build.MANUFACTURER,
+        Build.BRAND,
+        Build.MODEL,
+        Build.PRODUCT,
+        Build.DEVICE,
+        Build.FINGERPRINT
+    ).joinToString(" ").lowercase()
+
+    return when {
+        "sber" in vendorIdentity || "salut" in vendorIdentity ->
+            "Салют ТВ / Sber (Android-совместимая платформа)"
+        context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ->
+            "Android TV / Google TV"
+        else -> "Android"
+    }
 }
 
 private fun formatBytes(value: Long): String =
@@ -440,6 +465,7 @@ private fun NovaHome(context: Context) {
                         SettingPanel("ОБОЛОЧКА", "NOVA Home", "Версия предварительного запуска")
                         SettingPanel("АКТИВНЫЙ ПРОФИЛЬ", activeProfile.name, "Избранное хранится отдельно для каждого профиля")
                         SettingPanel("УСТРОЙСТВО", "${facts.brand} ${facts.model}", "Android ${facts.android} · API ${facts.api}")
+                        SettingPanel("ПЛАТФОРМА", facts.platform, "Поддерживаемые ABI: ${facts.abis}. NOVA не содержит нативных библиотек, поэтому одна сборка подходит для 32- и 64-разрядных Android-устройств.")
                         Text("БЫСТРЫЙ ДОСТУП К НАСТРОЙКАМ УСТРОЙСТВА", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             SettingsShortcut("Wi-Fi", Settings.ACTION_WIFI_SETTINGS, Modifier.weight(1f), context) { status = it }
