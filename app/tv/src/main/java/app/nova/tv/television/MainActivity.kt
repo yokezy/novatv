@@ -273,6 +273,7 @@ private fun NovaHome(context: Context) {
     val prefs = remember { context.getSharedPreferences("nova_home", Context.MODE_PRIVATE) }
     var activeId by remember { mutableStateOf(prefs.getString("active_profile", profiles.first().id) ?: profiles.first().id) }
     var selectedSection by remember { mutableIntStateOf(0) }
+    var homeBackdrop by remember { mutableIntStateOf(prefs.getInt("home_backdrop", 0).coerceIn(0, 3)) }
     var showCreateProfile by remember { mutableStateOf(false) }
     var newProfileName by remember { mutableStateOf("") }
     var newProfileIsChild by remember { mutableStateOf(false) }
@@ -405,7 +406,14 @@ private fun NovaHome(context: Context) {
                             Canvas(Modifier.fillMaxSize()) {
                                 val w = size.width
                                 val h = size.height
-                                drawRect(Brush.horizontalGradient(listOf(Color(0xFF08090C), Color(0xFF272B33), Color(0xFF111318))))
+                                val palettes = listOf(
+                                    listOf(Color(0xFF08090C), Color(0xFF272B33), Color(0xFF111318)),
+                                    listOf(Color(0xFF15131B), Color(0xFF59434B), Color(0xFF17151B)),
+                                    listOf(Color(0xFF101820), Color(0xFF34434B), Color(0xFF101419)),
+                                    listOf(Color(0xFF05070D), Color(0xFF18243A), Color(0xFF080B13))
+                                )
+                                val palette = palettes[homeBackdrop]
+                                drawRect(Brush.horizontalGradient(palette))
                                 val distant = androidx.compose.ui.graphics.Path().apply {
                                     moveTo(w * 0.30f, h)
                                     lineTo(w * 0.48f, h * 0.54f)
@@ -416,7 +424,7 @@ private fun NovaHome(context: Context) {
                                     lineTo(w, h)
                                     close()
                                 }
-                                drawPath(distant, Brush.verticalGradient(listOf(Color(0xFF747B86), Color(0xFF252A33), Color(0xFF101216))))
+                                drawPath(distant, Brush.verticalGradient(listOf(palette[1], palette[2], palette[0])))
                                 val peak = androidx.compose.ui.graphics.Path().apply {
                                     moveTo(w * 0.42f, h)
                                     lineTo(w * 0.69f, h * 0.08f)
@@ -425,7 +433,7 @@ private fun NovaHome(context: Context) {
                                     lineTo(w, h)
                                     close()
                                 }
-                                drawPath(peak, Brush.verticalGradient(listOf(Color(0xFFD2D5DA), Color(0xFF525A66), Color(0xFF15181E))))
+                                drawPath(peak, Brush.verticalGradient(listOf(Color(0xFFD2D5DA), palette[1], palette[2])))
                                 drawRect(Brush.horizontalGradient(listOf(Color(0xFF08090C), Color(0xAA08090C), Color.Transparent)), size = size)
                                 drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0x6608090C))), size = size)
                             }
@@ -590,6 +598,26 @@ private fun NovaHome(context: Context) {
                     }
                     else -> {
                         Text("Настройки", fontSize = 38.sp, fontWeight = FontWeight.SemiBold)
+                        Text("ВНЕШНИЙ ВИД ГЛАВНОГО ЭКРАНА", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            listOf("Графит", "Рассвет", "Туман", "Ночь").forEachIndexed { index, title ->
+                                Surface(
+                                    onClick = {
+                                        homeBackdrop = index
+                                        prefs.edit().putInt("home_backdrop", index).apply()
+                                        status = "Оформление главного экрана изменено: $title."
+                                    },
+                                    modifier = Modifier.weight(1f).height(54.dp).focusable(),
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (homeBackdrop == index) Color(0xFF343943) else Steel,
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, if (homeBackdrop == index) Accent else PanelBorder)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(title, color = Color.White, fontSize = 12.sp, fontWeight = if (homeBackdrop == index) FontWeight.SemiBold else FontWeight.Normal)
+                                    }
+                                }
+                            }
+                        }
                         SettingPanel("ОБОЛОЧКА", "NOVA Home", "Версия предварительного запуска")
                         SettingPanel("АКТИВНЫЙ ПРОФИЛЬ", activeProfile.name, "Избранное хранится отдельно для каждого профиля")
                         SettingPanel("УСТРОЙСТВО", "NOVA", "${facts.brand} ${facts.model}")
