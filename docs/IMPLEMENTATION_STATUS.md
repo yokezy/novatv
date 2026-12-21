@@ -1,4 +1,4 @@
-# Implementation status — NOVA TV 0.18.0 (validation pending)
+# Implementation status — NOVA TV 0.19.0 (CI validation pending)
 
 ## Implemented
 - Android TV application target with a shared domain-model module.
@@ -11,6 +11,8 @@
 - NOVA Home app-library filters for all launchable apps, profile favorites, user-installed apps, launchable system apps and hidden apps; alphabetical sorting in both directions and search by label or package name.
 - Profile-scoped app hiding and restoration without uninstalling the app from Android; the app-management panel also shows package name, app type and installed version.
 - Refresh the installed-app catalog and device facts whenever NOVA Home returns to the foreground, so newly installed or removed apps are reflected without restarting the launcher.
+- Detect the runtime platform family (Sber / Salute TV, Android TV / Google TV, or generic Android) from firmware identity and Leanback feature flags; show supported ABIs in Settings.
+- Keep one ABI-independent APK for 32-bit and 64-bit Android TV firmware; the current app has no bundled native `.so` libraries, so no architecture-specific build split is required.
 - Visible focus-state feedback on TV app cards for directional remote navigation.
 - System settings hand-off shortcuts for Wi-Fi, display, sound, internal storage, app settings and general settings; unsupported intents are reported without crashing.
 - NOVA app-scoped profiles with creation, switching, deletion, separately stored favorites, and a per-profile compact/standard app-card density preference.
@@ -33,6 +35,9 @@
 ## Validation
 Version 0.5.0 passed GitHub Actions run [50665514821](https://github.com/yokezy/novatv/actions/runs/50665514821): mobile and TV debug APK build and artifact upload succeeded.
 Version 0.6.0 introduced the first NOVA Home launcher/profile/APK-installer hand-off implementation. Version 0.7.0 added application icons and visible focus feedback. Version 0.8.0 adds device-settings hand-off shortcuts. Version 0.9.0 adds a profile-specific compact-card preference. Version 0.10.0 introduced a restrained monochrome visual system. Version 0.11.0 replaces the fixed left rail with a horizontal top navigation, adds an editorial split hero with live device facts, and presents favorites in a horizontal app rail. Version 0.12.0 adds Back-button navigation from inner sections to Home and passed GitHub Actions run [50671021817](https://github.com/yokezy/novatv/actions/runs/50671021817). Version 0.13.0 refreshes the installed-app catalog and device facts on activity resume; its CI build is pending. The mobile visual-alignment work is being built as NOVA 0.15.0; earlier 0.14.0 build attempts failed during Kotlin compilation and were superseded by corrective commits. NOVA 0.16.0 adds app details and system-confirmed uninstall hand-off. NOVA TV 0.17.0 adds app-library filters and sorting. NOVA TV 0.18.0 adds profile-scoped app hiding/restoration and version details; its TV-only CI build must pass before APKs are distributed. Physical Android TV / Google TV and TV-box testing is still required, especially for default-home selection, directional navigation, package visibility and APK installer behavior.
+
+## Sber / Salute TV compatibility
+The Sber developer help for Salute TV states that third-party APKs must be Android TV / Smart TV adapted and identifies `armeabi-v7a` as the device architecture requirement. NOVA Home currently bundles no native `.so` libraries, so its APK is architecture-independent and can be installed by Android package management on compatible 32-bit or 64-bit firmware. This does not by itself prove runtime compatibility: vendor firmware may restrict package visibility, HOME-role selection, system settings intents or file-picker availability. Sber's official app cabinet (`apps.sber.ru/my`) or USB route is the fallback installation path. Physical testing on each supported device generation remains a release gate.
 
 ## Platform boundary
 An ordinary Android TV application cannot silently acquire system privileges or clear another app's private cache. ADB commands require an explicitly paired host identity and an authenticated session. The current maintenance engine does not perform privileged system mutations; app management is delegated to Android's own settings and confirmation screens.
