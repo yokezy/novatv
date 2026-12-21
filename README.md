@@ -2,20 +2,20 @@
 
 NOVA TV is a television-first project focused on building **NOVA Home**, a premium Android TV / Google TV launcher and, later, the foundation for NOVA OS.
 
-## Current development build: 0.19.1
+## Current development build: 0.20.0
 
 ### Implemented in NOVA Home
 - Android TV launcher and standard Android HOME entry points.
-- Installed app discovery through both standard Android and TV-specific launch activities, real application icons and app launching.
+- Installed app discovery through both standard Android and TV-specific launch activities, higher-resolution launcher icons, larger app cards and one-press favorites.
 - Home, Apps, Profiles and Settings sections with remote-control navigation and visible focus states.
-- Profile creation, switching and deletion; per-profile favorites and compact-card preference.
+- Profile creation, switching and deletion; primary/child profile types, per-profile favorites, age, gender, custom photo and compact-card preference.
 - Monochrome NOVA visual system, editorial home screen and horizontal favorites rail.
-- TV device information: manufacturer, model, Android release/API, installed package count and available storage.
+- TV device information: NOVA identity, model, Android release/API, screen resolution, hardware platform, RAM and storage.
 - System settings shortcuts for Wi-Fi, display, sound, storage, apps and general settings.
 - APK selection handed off to Android's system installer; installation requires user confirmation.
 - App details hand-off and uninstall requests for non-system apps through Android's own confirmation UI. System apps are excluded from NOVA's uninstall action.
 - Refresh of app inventory and device facts when NOVA Home returns to the foreground.
-- Runtime platform identification for Sber / Salute TV, Android TV / Google TV and generic Android devices.
+- Runtime platform identification for Sber / Salute TV, Android TV / Google TV and generic Android devices; the user-facing device identity remains NOVA.
 - Discovery and launch of TV-only apps that expose `LEANBACK_LAUNCHER` instead of a standard Android launcher activity.
 - One shared APK target for Android TV platforms. The build pipeline inspects packaged native libraries and, if any are present, verifies that Sber's documented `armeabi-v7a` ABI is included.
 
