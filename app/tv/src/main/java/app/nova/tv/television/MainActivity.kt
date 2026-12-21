@@ -57,6 +57,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val Ink = Color(0xFF09090B)
 private val Steel = Color(0xFF171719)
@@ -360,9 +363,14 @@ private fun NovaHome(context: Context) {
     }
 
     LaunchedEffect(Unit) {
-        apps = discoverApps(context)
+        val snapshot = withContext(Dispatchers.IO) {
+            discoverApps(context) to collectFacts(context)
+        }
+        apps = snapshot.first
+        facts = snapshot.second
     }
 
+    val refreshScope = rememberCoroutineScope()
     val activityLifecycle = (context as? ComponentActivity)?.lifecycle
     DisposableEffect(activityLifecycle) {
         if (activityLifecycle == null) {
@@ -370,8 +378,13 @@ private fun NovaHome(context: Context) {
         } else {
             val observer = LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_RESUME) {
-                    apps = discoverApps(context)
-                    facts = collectFacts(context)
+                    refreshScope.launch {
+                        val snapshot = withContext(Dispatchers.IO) {
+                            discoverApps(context) to collectFacts(context)
+                        }
+                        apps = snapshot.first
+                        facts = snapshot.second
+                    }
                 }
             }
             activityLifecycle.addObserver(observer)
