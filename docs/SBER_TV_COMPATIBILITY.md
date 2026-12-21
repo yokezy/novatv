@@ -6,14 +6,14 @@ Keep the existing NOVA Home application and add support for Sber TVs running Sal
 
 ## Current package
 
-- App version: 0.19.1
+- App version: 0.25.0
 - Android application ID: `app.nova.tv.television`
 - Minimum Android API: 26
 - Package type: Android TV / Leanback-capable APK
-- APK size: approximately 9.2 MiB
+- APK size: size is verified in the matching CI artifact
 - Architectures included in the CI artifact: `armeabi-v7a`, `arm64-v8a`, `x86`, `x86_64`
 - Native library payload: AndroidX graphics path library is packaged for all four ABIs
-- Build: GitHub Actions run [50827318880](https://github.com/yokezy/novatv/actions/runs/50827318880), successful.
+- Build: see the latest successful Android APK build in the [Actions history](https://github.com/yokezy/novatv/actions).
 
 The package includes the `armeabi-v7a` ABI required by Sber's current Salute TV installation guidance, along with `arm64-v8a`, `x86` and `x86_64` variants for other Android devices. It also declares both standard Android launcher and Leanback TV launcher entry points. NOVA discovers installed apps using either `LAUNCHER` or `LEANBACK_LAUNCHER`, then starts the matching activity.
 
@@ -37,7 +37,7 @@ The package includes the `armeabi-v7a` ABI required by Sber's current Salute TV 
 
 Sber's support page documents APK installation through the app cabinet or USB, requires TV-adapted applications, and specifies the `armeabi-v7a` architecture. It also notes a 300 MB per-file limit; NOVA's current APK is far below that limit.
 
-## What should work in the current build
+## Device diagnostics in 0.25.0\n\nSettings now reports the Android feature flags exposed by the firmware (Leanback, touchscreen, Wi-Fi, Bluetooth and Ethernet) and lists HOME activity handlers visible to the app. This is diagnostic information only: a listed HOME handler does not prove that the firmware permits changing the default launcher.\n\n## What should work in the current build
 
 - Launching NOVA Home as an installed application.
 - Navigating the interface with a remote control.
