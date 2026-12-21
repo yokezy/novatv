@@ -511,11 +511,11 @@ private fun NovaHome(context: Context) {
                                 Text("${apps.size} ПРИЛОЖЕНИЙ  ·  ANDROID ${facts.android}", color = Color(0xFF777B85), fontSize = 8.sp, letterSpacing = 1.1.sp)
                             }
                         }
+                        val favorites = apps.filter { it.packageName in activeProfile.favorites && it.packageName !in activeProfile.hiddenApps }
                         if (showFavoritesWidget) Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("Избранное", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-                            Text("${activeProfile.favorites.size} ПРИЛОЖЕНИЙ", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                            Text("${favorites.size} ПРИЛОЖЕНИЙ", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
                         }
-                        val favorites = apps.filter { it.packageName in activeProfile.favorites && it.packageName !in activeProfile.hiddenApps }
                         if (showFavoritesWidget) {
                             if (favorites.isEmpty()) EmptyPanel("Пока ничего нет", "Добавьте приложения в избранное — они появятся здесь.")
                             else AppRail(favorites, activeProfile.favorites, onLaunch = { launchAndRemember(it) }, onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
@@ -565,10 +565,10 @@ private fun NovaHome(context: Context) {
                         ) {
                             AppLibraryFilter.values().forEach { filter ->
                                 val count = when (filter) {
-                                    AppLibraryFilter.ALL -> apps.size
-                                    AppLibraryFilter.FAVORITES -> apps.count { it.packageName in activeProfile.favorites }
-                                    AppLibraryFilter.USER -> apps.count { !it.isSystem }
-                                    AppLibraryFilter.SYSTEM -> apps.count { it.isSystem }
+                                    AppLibraryFilter.ALL -> apps.count { it.packageName !in activeProfile.hiddenApps }
+                                    AppLibraryFilter.FAVORITES -> apps.count { it.packageName in activeProfile.favorites && it.packageName !in activeProfile.hiddenApps }
+                                    AppLibraryFilter.USER -> apps.count { !it.isSystem && it.packageName !in activeProfile.hiddenApps }
+                                    AppLibraryFilter.SYSTEM -> apps.count { it.isSystem && it.packageName !in activeProfile.hiddenApps }
                                     AppLibraryFilter.HIDDEN -> apps.count { it.packageName in activeProfile.hiddenApps }
                                 }
                                 FilterChip(
@@ -600,12 +600,13 @@ private fun NovaHome(context: Context) {
                         }
                         val matchingApps = apps.filter { app ->
                             val matchesSearch = app.label.contains(search, true) || app.packageName.contains(search, true)
+                            val isHidden = app.packageName in activeProfile.hiddenApps
                             val matchesFilter = when (appLibraryFilter) {
-                                AppLibraryFilter.ALL -> true
-                                AppLibraryFilter.FAVORITES -> app.packageName in activeProfile.favorites
-                                AppLibraryFilter.USER -> !app.isSystem
-                                AppLibraryFilter.SYSTEM -> app.isSystem
-                                AppLibraryFilter.HIDDEN -> app.packageName in activeProfile.hiddenApps
+                                AppLibraryFilter.ALL -> !isHidden
+                                AppLibraryFilter.FAVORITES -> app.packageName in activeProfile.favorites && !isHidden
+                                AppLibraryFilter.USER -> !app.isSystem && !isHidden
+                                AppLibraryFilter.SYSTEM -> app.isSystem && !isHidden
+                                AppLibraryFilter.HIDDEN -> isHidden
                             }
                             matchesSearch && matchesFilter
                         }
