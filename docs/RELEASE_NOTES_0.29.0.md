@@ -5,6 +5,7 @@ This development release groups the first integrated slices of the approved 18-f
 ## Added
 
 - Maintenance Center: read-only storage and memory health assessment, app inventory count, refresh and links to Android's own storage/application settings.
+- Privacy Center: read-only inventory of granted dangerous permissions for installed apps, with direct hand-off to each app's Android permission settings. NOVA does not access private app data or revoke permissions.
 - Network diagnostics: active transport, validated-internet state, local interface addresses and metered-network state.
 - Device passport: device identity, Android/API level, display, hardware and ABI information.
 - Universal Search: installed apps, NOVA profiles and in-app destinations.
