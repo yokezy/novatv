@@ -69,3 +69,12 @@ NOVA OS is a future AOSP-based firmware target, not a feature that can be enable
 - Added live RAM and internal-storage summaries to the panel.
 - This panel cannot overlay other applications yet; global overlay/remote interception requires platform permissions or system-level integration and is not claimed.
 - Build and remote-key validation pending.
+
+
+## NOVA Home personalization update — 0.24.0
+- Added a launcher-wide search entry point for installed applications and package identifiers, with direct launch from results.
+- Added persisted Home widget visibility preferences for Favorites, Recent apps, Recently installed apps, and Device status.
+- Added live RAM and storage summary cards to the Home screen when the device widget is enabled.
+- Widget preferences are stored locally on the device; they are not isolated per NOVA profile in this release.
+- Search across streaming catalogues and inside third-party applications is not available until provider integrations exist.
+- Build, automated tests, and physical remote/focus validation pending.
