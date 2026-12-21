@@ -1,4 +1,4 @@
-# Implementation status — NOVA Home 0.28.1 (build queued; physical device validation pending)
+# Implementation status — NOVA Home 0.28.2 (build queued; physical device validation pending)
 
 ## Implemented
 - Android TV application target with a shared domain-model module.
@@ -121,4 +121,11 @@ NOVA OS is a future AOSP-based firmware target, not a feature that can be enable
 - Initial device facts now use a lightweight placeholder while installed-app inventory and device diagnostics load on `Dispatchers.IO`.
 - This avoids running the installed-package count query synchronously during initial Compose composition.
 - The foreground refresh remains asynchronous and continues to update the inventory when NOVA returns from another app.
+- CI validation is required before distributing this patch.
+
+
+## NOVA Home 0.28.2 — accurate recent-app history
+- `launchApp` now reports whether Android actually accepted the launch request.
+- Per-profile recent history is updated only after a successful `startActivity`; failed or stale launch targets no longer appear as recently used.
+- Launch failures remain visible through the existing status message.
 - CI validation is required before distributing this patch.
