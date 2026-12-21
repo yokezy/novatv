@@ -715,7 +715,7 @@ private fun NovaHome(context: Context) {
                                 }
                             }
                         }
-                        SettingPanel("ОБОЛОЧКА", "NOVA Home 0.27.0", "Диагностика платформы и доступности системных ролей")
+                        SettingPanel("ОБОЛОЧКА", "NOVA Home 0.28.0", "Диагностика платформы и доступности системных ролей")
                         SettingPanel("АКТИВНЫЙ ПРОФИЛЬ", activeProfile.name, "Избранное хранится отдельно для каждого профиля")
                         SettingPanel("УСТРОЙСТВО", "NOVA", "${facts.brand} ${facts.model}")
                         SettingPanel("СИСТЕМА", "Android ${facts.android} · API ${facts.api}", "Производитель: ${facts.brand} · платформа: ${facts.platform}")
