@@ -142,3 +142,4 @@ NOVA OS is a future AOSP-based firmware target, not a feature that can be enable
 - Read image bounds first and downsample large photos to a maximum 256-pixel edge before decoding the bitmap used by the profile avatar.
 - Keep the existing fallback initials visible while a photo is loading or if its URI cannot be decoded.
 - This reduces transient memory pressure and avoids synchronous image decoding during composition; physical validation on target TVs remains pending.
+- CI distribution filename for this release: `NOVA-Home-0.28.4-Universal.apk`.
