@@ -7,11 +7,12 @@
 - Android 11+ wireless ADB pairing using the Kadb Android client.
 - TV-side local read-only facts: manufacturer, model, Android release/API, installed package count, and app data partition capacity/availability.
 - NOVA Home launcher preview registered for standard Android HOME and Android TV launcher entry points.
-- Installed launchable app discovery, real application-icon rendering, and launch from the Apps section.
+- Installed app discovery through both standard Android `LAUNCHER` and TV-specific `LEANBACK_LAUNCHER` activities, with the matching activity used for launch; real application-icon rendering.
 - NOVA Home app-library filters for all launchable apps, profile favorites, user-installed apps, launchable system apps and hidden apps; alphabetical sorting in both directions and search by label or package name.
 - Profile-scoped app hiding and restoration without uninstalling the app from Android; the app-management panel also shows package name, app type and installed version.
 - Refresh the installed-app catalog and device facts whenever NOVA Home returns to the foreground, so newly installed or removed apps are reflected without restarting the launcher.
 - Detect the runtime platform family (Sber / Salute TV, Android TV / Google TV, or generic Android) from firmware identity and Leanback feature flags; show supported ABIs in Settings.
+- Discover and launch TV-only applications that expose `LEANBACK_LAUNCHER` without a standard `LAUNCHER` activity, in addition to regular Android apps.
 - Keep one ABI-independent APK for 32-bit and 64-bit Android TV firmware; the current app has no bundled native `.so` libraries, so no architecture-specific build split is required.
 - Visible focus-state feedback on TV app cards for directional remote navigation.
 - System settings hand-off shortcuts for Wi-Fi, display, sound, internal storage, app settings and general settings; unsupported intents are reported without crashing.
