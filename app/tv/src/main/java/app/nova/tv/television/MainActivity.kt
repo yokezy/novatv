@@ -160,6 +160,31 @@ private fun detectTvPlatform(context: Context): String {
     }
 }
 
+private fun deviceFeatureSummary(context: Context): String {
+    val pm = context.packageManager
+    fun supported(feature: String): String = if (pm.hasSystemFeature(feature)) "да" else "нет"
+    return listOf(
+        "Leanback: ${supported(PackageManager.FEATURE_LEANBACK)}",
+        "сенсорный экран: ${supported(PackageManager.FEATURE_TOUCHSCREEN)}",
+        "Wi-Fi: ${supported(PackageManager.FEATURE_WIFI)}",
+        "Bluetooth: ${supported(PackageManager.FEATURE_BLUETOOTH)}",
+        "Ethernet: ${supported(PackageManager.FEATURE_ETHERNET)}"
+    ).joinToString(" · ")
+}
+
+private fun homeRoleSummary(context: Context): String {
+    val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+    return runCatching {
+        @Suppress("DEPRECATION")
+        val candidates = context.packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+        val names = candidates.map { it.activityInfo.packageName }.distinct().take(4)
+        when {
+            names.isEmpty() -> "Система не раскрывает обработчики HOME"
+            else -> "Обработчики HOME: ${names.joinToString(" · ")}"
+        }
+    }.getOrElse { "Проверка HOME недоступна на этой прошивке" }
+}
+
 private fun formatBytes(value: Long): String =
     String.format(java.util.Locale.US, "%.1f ГБ", value / (1024.0 * 1024.0 * 1024.0))
 
@@ -655,7 +680,7 @@ private fun NovaHome(context: Context) {
                                 }
                             }
                         }
-                        SettingPanel("ОБОЛОЧКА", "NOVA Home", "Версия предварительного запуска")
+                        SettingPanel("ОБОЛОЧКА", "NOVA Home 0.25.0", "Диагностика платформы и доступности системных ролей")
                         SettingPanel("АКТИВНЫЙ ПРОФИЛЬ", activeProfile.name, "Избранное хранится отдельно для каждого профиля")
                         SettingPanel("УСТРОЙСТВО", "NOVA", "${facts.brand} ${facts.model}")
                         SettingPanel("СИСТЕМА", "Android ${facts.android} · API ${facts.api}", "Производитель: ${facts.brand} · платформа: ${facts.platform}")
@@ -664,6 +689,8 @@ private fun NovaHome(context: Context) {
                         SettingPanel("ОПЕРАТИВНАЯ ПАМЯТЬ", formatBytes(facts.ramAvailable) + " свободно", "${formatBytes(facts.ramTotal)} всего")
                         SettingPanel("ХРАНИЛИЩЕ", formatBytes(facts.free) + " доступно", "${formatBytes(facts.total)} общий объём раздела данных")
                         SettingPanel("ПЛАТФОРМА", facts.platform, "ABI устройства: ${facts.abis}. В APK включены armeabi-v7a, arm64-v8a, x86 и x86_64.")
+                        SettingPanel("ВОЗМОЖНОСТИ ТЕЛЕВИЗОРА", "Проверка функций Android", deviceFeatureSummary(context))
+                        SettingPanel("ГЛАВНЫЙ ЭКРАН ANDROID", "Проверка обработчиков HOME", homeRoleSummary(context))
                         Text("БЫСТРЫЙ ДОСТУП К НАСТРОЙКАМ УСТРОЙСТВА", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             SettingsShortcut("Wi-Fi", Settings.ACTION_WIFI_SETTINGS, Modifier.weight(1f), context) { status = it }
