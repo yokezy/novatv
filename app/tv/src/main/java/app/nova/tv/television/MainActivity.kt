@@ -81,7 +81,8 @@ private data class HomeProfile(
     val hiddenApps: Set<String> = emptySet(),
     val age: Int? = null,
     val gender: String = "",
-    val avatarUri: String = ""
+    val avatarUri: String = "",
+    val isChild: Boolean = false
 )
 
 private data class HomeApp(
@@ -175,7 +176,8 @@ private fun loadProfiles(context: Context): List<HomeProfile> {
                 (item.optJSONArray("hiddenApps") ?: JSONArray()).let { hidden -> (0 until hidden.length()).map { hidden.getString(it) }.toSet() },
                 item.optInt("age", -1).takeIf { it > 0 },
                 item.optString("gender", ""),
-                item.optString("avatarUri", "")
+                item.optString("avatarUri", ""),
+                item.optBoolean("isChild", false)
             )
         }.ifEmpty { listOf(HomeProfile("default", "Основной", "N", emptySet())) }
     }.getOrElse { listOf(HomeProfile("default", "Основной", "N", emptySet())) }
@@ -199,6 +201,7 @@ private fun saveProfiles(context: Context, profiles: List<HomeProfile>) {
                 .put("age", profile.age ?: 0)
                 .put("gender", profile.gender)
                 .put("avatarUri", profile.avatarUri)
+                .put("isChild", profile.isChild)
         )
     }
     context.getSharedPreferences("nova_home", Context.MODE_PRIVATE)
@@ -264,6 +267,7 @@ private fun NovaHome(context: Context) {
     var selectedSection by remember { mutableIntStateOf(0) }
     var showCreateProfile by remember { mutableStateOf(false) }
     var newProfileName by remember { mutableStateOf("") }
+    var newProfileIsChild by remember { mutableStateOf(false) }
     var showProfileDelete by remember { mutableStateOf<HomeProfile?>(null) }
     var editingProfile by remember { mutableStateOf<HomeProfile?>(null) }
     var profileAgeInput by remember { mutableStateOf("") }
@@ -512,7 +516,7 @@ private fun NovaHome(context: Context) {
                                     ProfileAvatar(profile.avatar, 48, profile.avatarUri)
                                     Column(Modifier.weight(1f)) {
                                         Text(profile.name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                                        Text("${profile.favorites.size} избранных приложений", color = Subtle, fontSize = 11.sp)
+                                        Text("${if (profile.isChild) "Детский профиль" else "Основной профиль"} · ${profile.favorites.size} избранных · ${profile.age?.let { "$it лет" } ?: "возраст не указан"}", color = Subtle, fontSize = 11.sp)
                                     }
                                     if (profile.id == activeId) Text("АКТИВЕН", color = Accent, fontSize = 9.sp, letterSpacing = 1.5.sp)
                                     TextButton(onClick = { editingProfile = profile; profileAgeInput = profile.age?.toString() ?: ""; profileGenderInput = profile.gender }) { Text("Изменить") }
@@ -605,14 +609,19 @@ private fun NovaHome(context: Context) {
                     label = { Text("Имя профиля") },
                     singleLine = true
                 )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = newProfileIsChild, onCheckedChange = { newProfileIsChild = it })
+                    Text("Детский профиль")
+                }
             },
             confirmButton = {
                 TextButton(onClick = {
                     val name = newProfileName.trim()
                     if (name.isNotEmpty()) {
-                        val profile = HomeProfile(UUID.randomUUID().toString(), name, name.take(1).uppercase(), emptySet())
+                        val profile = HomeProfile(UUID.randomUUID().toString(), name, name.take(1).uppercase(), emptySet(), isChild = newProfileIsChild)
                         persistProfiles(profiles + profile)
                         switchProfile(profile)
+                        newProfileIsChild = false
                         showCreateProfile = false
                     }
                 }, enabled = newProfileName.trim().isNotEmpty()) { Text("Создать") }
