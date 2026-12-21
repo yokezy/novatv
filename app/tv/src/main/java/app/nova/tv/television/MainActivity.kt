@@ -277,6 +277,7 @@ private fun NovaHome(context: Context) {
     var editingProfile by remember { mutableStateOf<HomeProfile?>(null) }
     var profileAgeInput by remember { mutableStateOf("") }
     var profileGenderInput by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf("NOVA Home готова к работе.") }
     val chooseProfilePhoto = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         val target = editingProfile
         if (uri != null && target != null) {
@@ -293,7 +294,6 @@ private fun NovaHome(context: Context) {
     var search by remember { mutableStateOf("") }
     var appLibraryFilter by remember { mutableStateOf(AppLibraryFilter.ALL) }
     var appSortDescending by remember { mutableStateOf(false) }
-    var status by remember { mutableStateOf("NOVA Home готова к работе.") }
     var apps by remember { mutableStateOf(emptyList<HomeApp>()) }
 
     BackHandler(enabled = selectedSection != 0) {
