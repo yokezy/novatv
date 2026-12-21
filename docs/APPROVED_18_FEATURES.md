@@ -41,6 +41,8 @@ The complete approved scope is retained. The goal is to deliver all 18 direction
 - Backups are schema-versioned, checksummed and previewed before restore; no overwrite without explicit confirmation.
 - NOVA OS requires a named target board, reproducible AOSP build, boot/recovery validation, signed updates and rollback.
 
-## Current baseline
+## Current baseline — NOVA Home 0.29.0 workstream
 
-The TV application already has a profile-aware Home, basic widget visibility, app/package search, device facts, basic profile management, app installation hand-off and a quick-control panel. These are foundations, not completion of the 18-feature scope. Physical-device validation remains required.
+The current feature branch adds a stock-Android capability matrix, read-only network diagnostics, a device passport view, conservative storage/RAM assessment in the Maintenance Center, expanded search across apps/profiles/sections, and versioned SHA-256-checked export/import of NOVA-owned preferences with an explicit restore confirmation. These are real initial slices, not completion of the 18-feature scope. Physical-device validation remains required.
+
+The companion source under app/mobile is not included in the active Gradle settings yet. NOVA Connect therefore remains a separate integration task; no paired-device control is claimed by this TV build.
