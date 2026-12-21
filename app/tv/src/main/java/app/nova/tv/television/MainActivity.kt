@@ -342,6 +342,8 @@ private fun NovaHome(context: Context) {
     var appSortDescending by remember { mutableStateOf(false) }
     var apps by remember { mutableStateOf(emptyList<HomeApp>()) }
     var initialLoadComplete by remember { mutableStateOf(false) }
+    var networkSnapshot by remember { mutableStateOf<NetworkSnapshot?>(null) }
+    var networkLoading by remember { mutableStateOf(false) }
 
     BackHandler(enabled = selectedSection != 0) {
         selectedSection = 0
@@ -728,6 +730,37 @@ private fun NovaHome(context: Context) {
                         SettingPanel("ОБОЛОЧКА", "NOVA Home 0.28.2", "Диагностика платформы и доступности системных ролей")
                         SettingPanel("АКТИВНЫЙ ПРОФИЛЬ", activeProfile.name, "Избранное хранится отдельно для каждого профиля")
                         SettingPanel("УСТРОЙСТВО", "NOVA", "${facts.brand} ${facts.model}")
+                        SettingPanel("ПАСПОРТ УСТРОЙСТВА", "${facts.brand} ${facts.model}", "Android ${facts.android} · API ${facts.api} · ${facts.resolution} · ${facts.abis}")
+                        Column(
+                            Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(14.dp)).border(1.dp, PanelBorder, RoundedCornerShape(14.dp)).padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(9.dp)
+                        ) {
+                            Text("ПРОВЕРКА СЕТИ", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                            Text(networkSnapshot?.summary ?: "Проверка ещё не запускалась", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                            Text(
+                                networkSnapshot?.let { "${it.transport} · ${if (it.metered) "лимитное подключение" else "без признака лимитного подключения"} · адреса: ${it.localAddresses.joinToString().ifBlank { "не предоставлены" }}" }
+                                    ?: "NOVA проверит активное подключение средствами Android без отправки тестового трафика.",
+                                color = Subtle, fontSize = 11.sp
+                            )
+                            Button(
+                                onClick = {
+                                    refreshScope.launch {
+                                        networkLoading = true
+                                        networkSnapshot = withContext(Dispatchers.IO) { inspectNetwork(context) }
+                                        networkLoading = false
+                                        status = networkSnapshot?.summary ?: "Проверка сети завершена."
+                                    }
+                                },
+                                enabled = !networkLoading
+                            ) { Text(if (networkLoading) "Проверяем…" else "Проверить подключение") }
+                        }
+                        val capabilityMatrix = app.nova.tv.core.model.NovaCapabilityMatrix.forStockAndroid(
+                            speechRecognitionAvailable = false,
+                            canInspectAppPermissions = false,
+                            localNetworkAvailable = networkSnapshot?.connected == true
+                        )
+                        val readyCapabilities = capabilityMatrix.values.count { it.state == app.nova.tv.core.model.CapabilityState.AVAILABLE }
+                        SettingPanel("ВОЗМОЖНОСТИ NOVA", "$readyCapabilities из 18 доступны", "Остальные зависят от прошивки, разрешений или будущей NOVA OS. Это оценка платформы, а не отметка о завершённой разработке.")
                         SettingPanel("СИСТЕМА", "Android ${facts.android} · API ${facts.api}", "Производитель: ${facts.brand} · платформа: ${facts.platform}")
                         SettingPanel("ЭКРАН", facts.resolution, "Текущее логическое разрешение экрана")
                         SettingPanel("ПРОЦЕССОР / ПЛАТФОРМА", facts.hardware, "Архитектуры устройства: ${facts.abis}")
