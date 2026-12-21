@@ -1,5 +1,6 @@
 package app.nova.tv.television
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -76,7 +77,9 @@ private data class HomeApp(
     val packageName: String,
     val label: String,
     val icon: Bitmap,
-    val isSystem: Boolean
+    val isSystem: Boolean,
+    val launchActivity: String,
+    val launchCategory: String
 )
 
 private enum class AppLibraryFilter(val title: String) {
@@ -187,14 +190,36 @@ private fun discoverApps(context: Context): List<HomeApp> {
     val installed = pm.getInstalledApplications(0)
     return installed.mapNotNull { info ->
         if (info.packageName == context.packageName) return@mapNotNull null
-        val launchIntent = pm.getLaunchIntentForPackage(info.packageName) ?: return@mapNotNull null
+        val standardLaunch = pm.getLaunchIntentForPackage(info.packageName)
+        val leanbackActivity = if (standardLaunch == null) {
+            runCatching {
+                pm.queryIntentActivities(
+                    Intent(Intent.ACTION_MAIN)
+                        .addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
+                        .setPackage(info.packageName),
+                    0
+                ).firstOrNull()?.activityInfo
+            }.getOrNull()
+        } else null
+        val launchActivity = standardLaunch?.component?.className ?: leanbackActivity?.name
+            ?: return@mapNotNull null
+        val launchCategory = if (standardLaunch != null) {
+            Intent.CATEGORY_LAUNCHER
+        } else {
+            Intent.CATEGORY_LEANBACK_LAUNCHER
+        }
         val label = runCatching { pm.getApplicationLabel(info).toString() }
             .getOrDefault(info.packageName)
-        if (launchIntent.component == null) null else {
-            val icon = runCatching { info.loadIcon(pm).toBitmap() }
-                .getOrElse { Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888) }
-            HomeApp(info.packageName, label, icon, info.flags and ApplicationInfo.FLAG_SYSTEM != 0)
-        }
+        val icon = runCatching { info.loadIcon(pm).toBitmap() }
+            .getOrElse { Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888) }
+        HomeApp(
+            info.packageName,
+            label,
+            icon,
+            info.flags and ApplicationInfo.FLAG_SYSTEM != 0,
+            launchActivity,
+            launchCategory
+        )
     }.distinctBy { it.packageName }.sortedBy { it.label.lowercase() }
 }
 
@@ -807,9 +832,10 @@ private fun requestAppUninstall(context: Context, app: HomeApp, onStatus: (Strin
 
 private fun launchApp(context: Context, app: HomeApp, onError: (String) -> Unit = {}) {
     runCatching {
-        val intent = context.packageManager.getLaunchIntentForPackage(app.packageName)
-            ?: error("Для этого приложения нет доступной точки запуска")
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val intent = Intent(Intent.ACTION_MAIN)
+            .addCategory(app.launchCategory)
+            .setComponent(ComponentName(app.packageName, app.launchActivity))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(intent)
     }.onFailure { onError(it.message ?: app.label) }
 }
