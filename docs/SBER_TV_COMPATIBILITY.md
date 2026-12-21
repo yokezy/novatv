@@ -13,7 +13,7 @@ Keep the existing NOVA Home application and add support for Sber TVs running Sal
 - APK size: approximately 9.2 MiB
 - Architectures included in the CI artifact: `armeabi-v7a`, `arm64-v8a`, `x86`, `x86_64`
 - Native library payload: AndroidX graphics path library is packaged for all four ABIs
-- Build: GitHub Actions run [50732180021](https://github.com/yokezy/novatv/actions/runs/50732180021), successful.
+- Build: GitHub Actions run [50827318880](https://github.com/yokezy/novatv/actions/runs/50827318880), successful.
 
 The package includes the `armeabi-v7a` ABI required by Sber's current Salute TV installation guidance, along with `arm64-v8a`, `x86` and `x86_64` variants for other Android devices. It also declares both standard Android launcher and Leanback TV launcher entry points. NOVA discovers installed apps using either `LAUNCHER` or `LEANBACK_LAUNCHER`, then starts the matching activity.
 
