@@ -280,6 +280,12 @@ private fun NovaHome(context: Context) {
     var selectedSection by remember { mutableIntStateOf(0) }
     var homeBackdrop by remember { mutableIntStateOf(prefs.getInt("home_backdrop", 0).coerceIn(0, 3)) }
     var showControlCenter by remember { mutableStateOf(false) }
+    var showGlobalSearch by remember { mutableStateOf(false) }
+    var globalSearch by remember { mutableStateOf("") }
+    var showFavoritesWidget by remember { mutableStateOf(prefs.getBoolean("widget_favorites", true)) }
+    var showRecentWidget by remember { mutableStateOf(prefs.getBoolean("widget_recent", true)) }
+    var showInstalledWidget by remember { mutableStateOf(prefs.getBoolean("widget_installed", true)) }
+    var showDeviceWidget by remember { mutableStateOf(prefs.getBoolean("widget_device", true)) }
     var showCreateProfile by remember { mutableStateOf(false) }
     var newProfileName by remember { mutableStateOf("") }
     var newProfileIsChild by remember { mutableStateOf(false) }
@@ -397,6 +403,7 @@ private fun NovaHome(context: Context) {
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    TextButton(onClick = { showGlobalSearch = true; globalSearch = "" }) { Text("⌕ Поиск", color = Accent, fontSize = 12.sp) }
                     ProfileAvatar(activeProfile.avatar, 34, activeProfile.avatarUri)
                     Column {
                         Text(activeProfile.name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
@@ -467,18 +474,17 @@ private fun NovaHome(context: Context) {
                                 Text("${apps.size} ПРИЛОЖЕНИЙ  ·  ANDROID ${facts.android}", color = Color(0xFF777B85), fontSize = 8.sp, letterSpacing = 1.1.sp)
                             }
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (showFavoritesWidget) Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("Избранное", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                             Text("${activeProfile.favorites.size} ПРИЛОЖЕНИЙ", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
                         }
                         val favorites = apps.filter { it.packageName in activeProfile.favorites && it.packageName !in activeProfile.hiddenApps }
-                        if (favorites.isEmpty()) {
-                            EmptyPanel("Пока ничего нет", "Добавьте приложения в избранное — они появятся здесь.")
-                        } else {
-                            AppRail(favorites, activeProfile.favorites, onLaunch = { launchAndRemember(it) }, onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
+                        if (showFavoritesWidget) {
+                            if (favorites.isEmpty()) EmptyPanel("Пока ничего нет", "Добавьте приложения в избранное — они появятся здесь.")
+                            else AppRail(favorites, activeProfile.favorites, onLaunch = { launchAndRemember(it) }, onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
                         }
                         val recentApps = activeProfile.recentPackages.mapNotNull { packageName -> apps.firstOrNull { it.packageName == packageName } }
-                        if (recentApps.isNotEmpty()) {
+                        if (showRecentWidget && recentApps.isNotEmpty()) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("Недавно открывали", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                                 Text("ИСТОРИЯ NOVA", color = Subtle, fontSize = 9.sp, letterSpacing = 1.4.sp)
@@ -486,15 +492,20 @@ private fun NovaHome(context: Context) {
                             AppRail(recentApps, activeProfile.favorites, onLaunch = { launchAndRemember(it) }, onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
                         }
                         val recentlyInstalled = apps.filter { it.firstInstalledAt > 0L }.sortedByDescending { it.firstInstalledAt }.take(8)
-                        if (recentlyInstalled.isNotEmpty()) {
+                        if (showInstalledWidget && recentlyInstalled.isNotEmpty()) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("Недавно установлены", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Medium)
                             }
                             AppRail(recentlyInstalled, activeProfile.favorites, onLaunch = { launchAndRemember(it) }, onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Новинки кино и сериалов", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Medium)
+                        if (showDeviceWidget) {
+                            Text("Состояние устройства", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Medium)
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                MetricCard("ОПЕРАТИВНАЯ ПАМЯТЬ", formatBytes(facts.ramAvailable), "Свободно", Modifier.weight(1f))
+                                MetricCard("ХРАНИЛИЩЕ", formatBytes(facts.free), "Свободно", Modifier.weight(1f))
+                            }
                         }
+                        Text("Новинки кино и сериалов", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Medium)
                         EmptyPanel("Каталог ещё не подключён", "Подключение источника новинок появится в настройках. NOVA не показывает вымышленные фильмы и не выдаёт чужую историю просмотра за вашу.")
                     }
                     1 -> {
@@ -610,6 +621,20 @@ private fun NovaHome(context: Context) {
                     }
                     else -> {
                         Text("Настройки", fontSize = 38.sp, fontWeight = FontWeight.SemiBold)
+                        Text("ВИДЖЕТЫ ГЛАВНОГО ЭКРАНА", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                        listOf(
+                            Triple("Избранное", showFavoritesWidget, { value: Boolean -> showFavoritesWidget = value; prefs.edit().putBoolean("widget_favorites", value).apply() }),
+                            Triple("Недавно открывали", showRecentWidget, { value: Boolean -> showRecentWidget = value; prefs.edit().putBoolean("widget_recent", value).apply() }),
+                            Triple("Недавно установлены", showInstalledWidget, { value: Boolean -> showInstalledWidget = value; prefs.edit().putBoolean("widget_installed", value).apply() }),
+                            Triple("Состояние устройства", showDeviceWidget, { value: Boolean -> showDeviceWidget = value; prefs.edit().putBoolean("widget_device", value).apply() })
+                        ).forEach { (label, checked, change) ->
+                            Surface(onClick = { change(!checked) }, modifier = Modifier.fillMaxWidth().focusable(), shape = RoundedCornerShape(10.dp), color = Steel, border = androidx.compose.foundation.BorderStroke(1.dp, if (checked) Accent else PanelBorder)) {
+                                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(label, color = Color.White, modifier = Modifier.weight(1f), fontSize = 13.sp)
+                                    Text(if (checked) "ВКЛЮЧЕНО" else "ВЫКЛЮЧЕНО", color = if (checked) Accent else Subtle, fontSize = 9.sp)
+                                }
+                            }
+                        }
                         Text("ВНЕШНИЙ ВИД ГЛАВНОГО ЭКРАНА", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             listOf("Графит", "Рассвет", "Туман", "Ночь").forEachIndexed { index, title ->
@@ -772,6 +797,27 @@ private fun NovaHome(context: Context) {
                 }
             },
             dismissButton = { TextButton(onClick = { manageApp = null }) { Text("Закрыть") } }
+        )
+    }
+
+    if (showGlobalSearch) {
+        AlertDialog(
+            onDismissRequest = { showGlobalSearch = false },
+            title = { Text("Поиск NOVA", fontSize = 22.sp, fontWeight = FontWeight.SemiBold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(value = globalSearch, onValueChange = { globalSearch = it }, singleLine = true, label = { Text("Приложения и пакеты") })
+                    val results = apps.filter { it.label.contains(globalSearch, true) || it.packageName.contains(globalSearch, true) }.take(8)
+                    if (globalSearch.isNotBlank()) {
+                        results.forEach { app -> TextButton(onClick = { showGlobalSearch = false; launchAndRemember(app) }) { Text(app.label, color = Color.White) } }
+                        if (results.isEmpty()) Text("Ничего не найдено", color = Subtle, fontSize = 12.sp)
+                    } else {
+                        Text("Поиск по установленным приложениям и их пакетам.", color = Subtle, fontSize = 12.sp)
+                        Text("Поиск по фильмам и содержимому сервисов появится после подключения каталогов.", color = Subtle, fontSize = 11.sp)
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showGlobalSearch = false }) { Text("Закрыть") } }
         )
     }
 
