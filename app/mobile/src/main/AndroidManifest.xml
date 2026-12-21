@@ -7,6 +7,8 @@
     <application
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:label="NOVA TV"
+        android:icon="@drawable/ic_nova_wordmark"
+        android:roundIcon="@drawable/ic_nova_wordmark"
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
         android:supportsRtl="true">
