@@ -64,9 +64,13 @@
 - [ ] Integrate supported media services for watch-progress / continue-watching data
 - [x] Add Home widget visibility preferences for Favorites, Recent apps, Recently installed apps, and Device status
 - [x] Add launcher-wide app/package search entry point
-- [ ] Move Home widget layout and visibility preferences into each individual NOVA profile
+- [x] Move Home widget visibility and backdrop preferences into each individual NOVA profile
 - [ ] Connect a real film/series catalogue provider for unified content search
+- [x] Persist profile-specific Home backdrop and widget visibility
 - [ ] Persist additional profile-specific appearance and behavior settings
+- [ ] Add user-created app categories with profile-specific membership and ordering
+- [ ] Implement PIN-protected child profile restrictions and app allow-lists
+- [x] Add settings shortcuts for Android HOME selection and default-app settings where exposed by firmware.
 - [ ] Validate default-home selection and directional focus on physical TV devices, including whether Sber firmware allows third-party HOME role selection.
 - [ ] Add APK package/signature metadata review before installer hand-off
 - [x] Add standard Android settings hand-offs for Wi-Fi, display, sound, storage, apps and general settings
@@ -95,3 +99,10 @@
 
 ## NOVA OS release gate
 NOVA OS must not be described as a complete operating system until a named physical target has a repeatable AOSP build, verified boot and recovery, working core hardware/media functions, true OS-level profile separation, trusted APK installation, and a signed update/rollback path. See [NOVA OS Vision](NOVA_OS_VISION.md).
+
+
+## NOVA Home 0.27.0
+- [x] Move Home widget visibility and backdrop preferences to the active NOVA profile, with migration fallback to existing global preferences.
+- [x] Add direct Android HOME/default-app settings shortcuts when exposed by firmware.
+- [x] Clarify child-profile limitations until PIN-based restrictions are implemented.
+- [ ] Validate the new profile switching behavior and HOME settings route on physical Sber/Android TV devices.
