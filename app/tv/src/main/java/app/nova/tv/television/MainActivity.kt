@@ -1004,15 +1004,44 @@ private fun NovaHome(context: Context) {
             onDismissRequest = { showGlobalSearch = false },
             title = { Text("Поиск NOVA", fontSize = 22.sp, fontWeight = FontWeight.SemiBold) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(value = globalSearch, onValueChange = { globalSearch = it }, singleLine = true, label = { Text("Приложения и пакеты") })
-                    val results = apps.filter { it.label.contains(globalSearch, true) || it.packageName.contains(globalSearch, true) }.take(8)
-                    if (globalSearch.isNotBlank()) {
-                        results.forEach { app -> TextButton(onClick = { showGlobalSearch = false; launchAndRemember(app) }) { Text(app.label, color = Color.White) } }
-                        if (results.isEmpty()) Text("Ничего не найдено", color = Subtle, fontSize = 12.sp)
-                    } else {
-                        Text("Поиск по установленным приложениям и их пакетам.", color = Subtle, fontSize = 12.sp)
-                        Text("Поиск по фильмам и содержимому сервисов появится после подключения каталогов.", color = Subtle, fontSize = 11.sp)
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    OutlinedTextField(value = globalSearch, onValueChange = { globalSearch = it }, singleLine = true, label = { Text("Приложения, профили и разделы") })
+                    val query = globalSearch.trim()
+                    val appResults = if (query.isBlank()) emptyList() else apps.filter { it.label.contains(query, true) || it.packageName.contains(query, true) }.take(6)
+                    val destinations = listOf(
+                        Triple("Главная", "дом избранное виджеты", 0),
+                        Triple("Приложения", "библиотека установленные программы apk", 1),
+                        Triple("Профили", "пользователи детский гостевой", 2),
+                        Triple("Настройки и центр обслуживания", "настройки обслуживание диагностика память хранилище устройство паспорт система", 3),
+                        Triple("Сеть и подключение", "сеть wifi интернет ethernet", 3),
+                        Triple("Резервная копия", "резерв копия восстановление backup", 3)
+                    )
+                    val destinationResults = if (query.isBlank()) destinations.take(4) else destinations.filter { it.first.contains(query, true) || it.second.contains(query, true) }
+                    val profileResults = if (query.isBlank()) emptyList() else profiles.filter { it.name.contains(query, true) }.take(3)
+                    if (appResults.isNotEmpty()) {
+                        Text("ПРИЛОЖЕНИЯ", color = Subtle, fontSize = 9.sp, letterSpacing = 1.4.sp)
+                        appResults.forEach { app -> TextButton(onClick = { showGlobalSearch = false; launchAndRemember(app) }) { Text(app.label, color = Color.White) } }
+                    }
+                    if (profileResults.isNotEmpty()) {
+                        Text("ПРОФИЛИ", color = Subtle, fontSize = 9.sp, letterSpacing = 1.4.sp)
+                        profileResults.forEach { profile ->
+                            TextButton(onClick = { switchProfile(profile); selectedSection = 2; showGlobalSearch = false }) {
+                                Text(profile.name, color = Color.White)
+                            }
+                        }
+                    }
+                    if (destinationResults.isNotEmpty()) {
+                        Text("РАЗДЕЛЫ И ДЕЙСТВИЯ", color = Subtle, fontSize = 9.sp, letterSpacing = 1.4.sp)
+                        destinationResults.forEach { destination ->
+                            TextButton(onClick = { selectedSection = destination.third; showGlobalSearch = false; globalSearch = "" }) {
+                                Text(destination.first, color = Color.White)
+                            }
+                        }
+                    }
+                    if (query.isNotBlank() && appResults.isEmpty() && profileResults.isEmpty() && destinationResults.isEmpty()) {
+                        Text("Ничего не найдено. Поиск по фильмам и содержимому сервисов появится после подключения каталогов.", color = Subtle, fontSize = 12.sp)
+                    } else if (query.isBlank()) {
+                        Text("Поиск охватывает установленные приложения, профили и разделы NOVA.", color = Subtle, fontSize = 11.sp)
                     }
                 }
             },
