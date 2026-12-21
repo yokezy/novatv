@@ -490,7 +490,7 @@ private fun NovaHome(context: Context) {
                         SettingPanel("ОБОЛОЧКА", "NOVA Home", "Версия предварительного запуска")
                         SettingPanel("АКТИВНЫЙ ПРОФИЛЬ", activeProfile.name, "Избранное хранится отдельно для каждого профиля")
                         SettingPanel("УСТРОЙСТВО", "${facts.brand} ${facts.model}", "Android ${facts.android} · API ${facts.api}")
-                        SettingPanel("ПЛАТФОРМА", facts.platform, "Поддерживаемые ABI: ${facts.abis}. NOVA не содержит нативных библиотек, поэтому одна сборка подходит для 32- и 64-разрядных Android-устройств.")
+                        SettingPanel("ПЛАТФОРМА", facts.platform, "ABI устройства: ${facts.abis}. В APK включены armeabi-v7a, arm64-v8a, x86 и x86_64.")
                         Text("БЫСТРЫЙ ДОСТУП К НАСТРОЙКАМ УСТРОЙСТВА", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             SettingsShortcut("Wi-Fi", Settings.ACTION_WIFI_SETTINGS, Modifier.weight(1f), context) { status = it }
