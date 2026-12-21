@@ -41,6 +41,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
@@ -274,6 +279,7 @@ private fun NovaHome(context: Context) {
     var activeId by remember { mutableStateOf(prefs.getString("active_profile", profiles.first().id) ?: profiles.first().id) }
     var selectedSection by remember { mutableIntStateOf(0) }
     var homeBackdrop by remember { mutableIntStateOf(prefs.getInt("home_backdrop", 0).coerceIn(0, 3)) }
+    var showControlCenter by remember { mutableStateOf(false) }
     var showCreateProfile by remember { mutableStateOf(false) }
     var newProfileName by remember { mutableStateOf("") }
     var newProfileIsChild by remember { mutableStateOf(false) }
@@ -371,6 +377,12 @@ private fun NovaHome(context: Context) {
     ) {
         Column(
             Modifier.fillMaxSize().background(Ink)
+                .onPreviewKeyEvent { event ->
+                    if (event.type == KeyEventType.KeyDown && (event.key == Key.Menu || event.key == Key.F1)) {
+                        showControlCenter = !showControlCenter
+                        true
+                    } else false
+                }
                 .padding(start = 54.dp, end = 54.dp, top = 30.dp, bottom = 30.dp),
             verticalArrangement = Arrangement.spacedBy(28.dp)
         ) {
@@ -760,6 +772,38 @@ private fun NovaHome(context: Context) {
                 }
             },
             dismissButton = { TextButton(onClick = { manageApp = null }) { Text("Закрыть") } }
+        )
+    }
+
+    if (showControlCenter) {
+        AlertDialog(
+            onDismissRequest = { showControlCenter = false },
+            title = {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("Центр управления", fontSize = 23.sp, fontWeight = FontWeight.SemiBold)
+                    Text("БЫСТРЫЕ ДЕЙСТВИЯ NOVA", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                }
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SettingsShortcut("Сеть", Settings.ACTION_WIFI_SETTINGS, Modifier.weight(1f), context) { status = it; showControlCenter = false }
+                        SettingsShortcut("Экран", Settings.ACTION_DISPLAY_SETTINGS, Modifier.weight(1f), context) { status = it; showControlCenter = false }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SettingsShortcut("Звук", Settings.ACTION_SOUND_SETTINGS, Modifier.weight(1f), context) { status = it; showControlCenter = false }
+                        SettingsShortcut("Все настройки", Settings.ACTION_SETTINGS, Modifier.weight(1f), context) { status = it; showControlCenter = false }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        MetricCard("ПАМЯТЬ", formatBytes(facts.ramAvailable), "Свободно из ${formatBytes(facts.ramTotal)}", Modifier.weight(1f))
+                        MetricCard("ХРАНИЛИЩЕ", formatBytes(facts.free), "Свободно из ${formatBytes(facts.total)}", Modifier.weight(1f))
+                    }
+                    Text("Устройство: NOVA · ${facts.platform}", color = Subtle, fontSize = 11.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showControlCenter = false }) { Text("Готово") }
+            }
         )
     }
 
