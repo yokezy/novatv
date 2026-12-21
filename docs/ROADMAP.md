@@ -44,6 +44,8 @@
 - [x] Select an APK and hand it to Android's system package installer for user-confirmed installation
 - [x] Extract and render actual application icons
 - [x] Add visible focus-state feedback to app cards for TV remote navigation
+- [x] Add app-library filters for all apps, favorites, user-installed apps and launchable system apps
+- [x] Add alphabetical app sorting in both directions and search by label/package
 - [ ] Refine app metadata and directional focus behavior across physical devices
 - [x] Persist a profile-specific compact/standard app-card density preference
 - [x] Introduce a restrained monochrome visual system with neutral surfaces and precise focus states
