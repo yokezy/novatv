@@ -810,7 +810,7 @@ private fun NovaHome(context: Context) {
                         }
                         val capabilityMatrix = app.nova.tv.core.model.NovaCapabilityMatrix.forStockAndroid(
                             speechRecognitionAvailable = false,
-                            canInspectAppPermissions = false,
+                            canInspectAppPermissions = true,
                             localNetworkAvailable = networkSnapshot?.connected == true
                         )
                         val readyCapabilities = capabilityMatrix.values.count { it.state == app.nova.tv.core.model.CapabilityState.AVAILABLE }
