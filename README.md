@@ -13,7 +13,7 @@ NOVA TV is a television-first project focused on building **NOVA Home**, a premi
 - Profile-specific recent-app launch history records only successful app launches; a recently-installed apps rail appears on Home.
 - A dedicated new-release discovery area that clearly reports when no catalogue provider is configured, rather than inventing titles or watch history.
 - TV device information: NOVA identity, model, Android release/API, screen resolution, hardware platform, RAM and storage.
-- Read-only Maintenance Center with conservative storage and memory health thresholds, launchable-app inventory, refresh action and hand-off to Android storage/app settings. It does not claim to clean RAM or delete protected caches.
+- Read-only Maintenance Center with conservative storage and memory health thresholds, launchable-app inventory, refresh action and hand-off to Android storage/app settings. It does not claim to clean RAM or delete protected caches. The integrated Privacy Center inventories granted dangerous Android permissions per installed app and links to that app's system permission screen; it does not read private data or revoke permissions itself.
 - Network diagnostics showing active transport, Android-validated internet connectivity, local interface addresses and metered-network state.
 - Settings backup export/import with schema versioning, SHA-256 integrity validation, typed preference preservation and an explicit restore preview/confirmation. The backup covers NOVA-owned preferences only, not Android or third-party app data.
 - Universal search across installed apps, NOVA profiles and in-app destinations, including direct navigation to settings and maintenance.
