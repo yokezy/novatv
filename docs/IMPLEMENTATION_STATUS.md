@@ -46,3 +46,11 @@ An ordinary Android TV application cannot silently acquire system privileges or 
 NOVA Home profiles on stock firmware separate only NOVA's own preferences; they do not create separate Android users or isolate installed apps' private data. APK installation is delegated to the Android system installer and requires user confirmation.
 
 NOVA OS is a future AOSP-based firmware target, not a feature that can be enabled inside the current app. See `docs/NOVA_OS_VISION.md` and `docs/ROADMAP.md`.
+
+
+## Home discovery update — 0.21.0
+- Added profile-scoped recent launch history (up to 12 apps) and a Home rail for recently opened apps.
+- Added a recently installed apps rail based on Android package first-install timestamps.
+- Added an explicit catalogue empty state for film/series releases; no fabricated content or third-party watch history is displayed without a provider integration.
+- Refreshed the welcome hero and favorite app tiles to match the approved NOVA visual direction.
+- CI build and physical TV validation are required before calling this release device-ready.
