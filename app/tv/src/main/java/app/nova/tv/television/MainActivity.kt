@@ -22,6 +22,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -394,12 +395,38 @@ private fun NovaHome(context: Context) {
                     0 -> {
                         Box(
                             Modifier.fillMaxWidth().height(276.dp)
-                                .background(Brush.horizontalGradient(listOf(Color(0xFF111216), Color(0xFF24262C), Color(0xFF101114))), RoundedCornerShape(22.dp))
+                                .clip(RoundedCornerShape(22.dp))
+                                .background(Color(0xFF08090C))
                                 .border(1.dp, Color(0xFF303238), RoundedCornerShape(22.dp))
                                 .padding(horizontal = 34.dp, vertical = 26.dp)
                         ) {
-                            Box(Modifier.align(Alignment.CenterEnd).size(width = 420.dp, height = 260.dp)
-                                .background(Brush.radialGradient(listOf(Color(0x553F4654), Color(0x22343A46), Color.Transparent))))
+                            Canvas(Modifier.fillMaxSize()) {
+                                val w = size.width
+                                val h = size.height
+                                drawRect(Brush.horizontalGradient(listOf(Color(0xFF08090C), Color(0xFF272B33), Color(0xFF111318))))
+                                val distant = androidx.compose.ui.graphics.Path().apply {
+                                    moveTo(w * 0.30f, h)
+                                    lineTo(w * 0.48f, h * 0.54f)
+                                    lineTo(w * 0.59f, h * 0.67f)
+                                    lineTo(w * 0.73f, h * 0.28f)
+                                    lineTo(w * 0.88f, h * 0.72f)
+                                    lineTo(w, h * 0.55f)
+                                    lineTo(w, h)
+                                    close()
+                                }
+                                drawPath(distant, Brush.verticalGradient(listOf(Color(0xFF747B86), Color(0xFF252A33), Color(0xFF101216))))
+                                val peak = androidx.compose.ui.graphics.Path().apply {
+                                    moveTo(w * 0.42f, h)
+                                    lineTo(w * 0.69f, h * 0.08f)
+                                    lineTo(w * 0.84f, h * 0.66f)
+                                    lineTo(w, h * 0.86f)
+                                    lineTo(w, h)
+                                    close()
+                                }
+                                drawPath(peak, Brush.verticalGradient(listOf(Color(0xFFD2D5DA), Color(0xFF525A66), Color(0xFF15181E))))
+                                drawRect(Brush.horizontalGradient(listOf(Color(0xFF08090C), Color(0xAA08090C), Color.Transparent)), size = size)
+                                drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0x6608090C))), size = size)
+                            }
                             Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(0.72f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Text("ДОБРО ПОЖАЛОВАТЬ", color = Subtle, fontSize = 11.sp, letterSpacing = 2.4.sp)
                                 Text(activeProfile.name, color = Color.White, fontSize = 54.sp, lineHeight = 58.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-1.8).sp, maxLines = 1)
