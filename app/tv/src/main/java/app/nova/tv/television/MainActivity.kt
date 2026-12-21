@@ -303,14 +303,14 @@ private fun NovaHome(context: Context) {
     val prefs = remember { context.getSharedPreferences("nova_home", Context.MODE_PRIVATE) }
     var activeId by remember { mutableStateOf(prefs.getString("active_profile", profiles.first().id) ?: profiles.first().id) }
     var selectedSection by remember { mutableIntStateOf(0) }
-    var homeBackdrop by remember { mutableIntStateOf(prefs.getInt("home_backdrop", 0).coerceIn(0, 3)) }
+    var homeBackdrop by remember(activeId) { mutableIntStateOf(prefs.getInt("home_backdrop_$activeId", prefs.getInt("home_backdrop", 0)).coerceIn(0, 3)) }
     var showControlCenter by remember { mutableStateOf(false) }
     var showGlobalSearch by remember { mutableStateOf(false) }
     var globalSearch by remember { mutableStateOf("") }
-    var showFavoritesWidget by remember { mutableStateOf(prefs.getBoolean("widget_favorites", true)) }
-    var showRecentWidget by remember { mutableStateOf(prefs.getBoolean("widget_recent", true)) }
-    var showInstalledWidget by remember { mutableStateOf(prefs.getBoolean("widget_installed", true)) }
-    var showDeviceWidget by remember { mutableStateOf(prefs.getBoolean("widget_device", true)) }
+    var showFavoritesWidget by remember(activeId) { mutableStateOf(prefs.getBoolean("widget_${activeId}_favorites", prefs.getBoolean("widget_favorites", true))) }
+    var showRecentWidget by remember(activeId) { mutableStateOf(prefs.getBoolean("widget_${activeId}_recent", prefs.getBoolean("widget_recent", true))) }
+    var showInstalledWidget by remember(activeId) { mutableStateOf(prefs.getBoolean("widget_${activeId}_installed", prefs.getBoolean("widget_installed", true))) }
+    var showDeviceWidget by remember(activeId) { mutableStateOf(prefs.getBoolean("widget_${activeId}_device", prefs.getBoolean("widget_device", true))) }
     var showCreateProfile by remember { mutableStateOf(false) }
     var newProfileName by remember { mutableStateOf("") }
     var newProfileIsChild by remember { mutableStateOf(false) }
@@ -617,7 +617,7 @@ private fun NovaHome(context: Context) {
                             Text("Профили", fontSize = 38.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                             Button(onClick = { newProfileName = ""; showCreateProfile = true }) { Text("Добавить профиль") }
                         }
-                        Text("Профили NOVA хранят собственное избранное и настройки оболочки. Это не отдельные системные пользователи Android.", color = Subtle, fontSize = 13.sp)
+                        Text("Профили NOVA хранят собственное избранное, историю, видимость блоков и оформление. Это не отдельные системные пользователи Android и пока не обеспечивают системную блокировку приложений.", color = Subtle, fontSize = 13.sp)
                         Surface(
                             onClick = {
                                 val updated = activeProfile.copy(compactCards = !activeProfile.compactCards)
@@ -667,10 +667,10 @@ private fun NovaHome(context: Context) {
                         Text("Настройки", fontSize = 38.sp, fontWeight = FontWeight.SemiBold)
                         Text("ВИДЖЕТЫ ГЛАВНОГО ЭКРАНА", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
                         listOf(
-                            Triple("Избранное", showFavoritesWidget, { value: Boolean -> showFavoritesWidget = value; prefs.edit().putBoolean("widget_favorites", value).apply() }),
-                            Triple("Недавно открывали", showRecentWidget, { value: Boolean -> showRecentWidget = value; prefs.edit().putBoolean("widget_recent", value).apply() }),
-                            Triple("Недавно установлены", showInstalledWidget, { value: Boolean -> showInstalledWidget = value; prefs.edit().putBoolean("widget_installed", value).apply() }),
-                            Triple("Состояние устройства", showDeviceWidget, { value: Boolean -> showDeviceWidget = value; prefs.edit().putBoolean("widget_device", value).apply() })
+                            Triple("Избранное", showFavoritesWidget, { value: Boolean -> showFavoritesWidget = value; prefs.edit().putBoolean("widget_${activeId}_favorites", value).apply() }),
+                            Triple("Недавно открывали", showRecentWidget, { value: Boolean -> showRecentWidget = value; prefs.edit().putBoolean("widget_${activeId}_recent", value).apply() }),
+                            Triple("Недавно установлены", showInstalledWidget, { value: Boolean -> showInstalledWidget = value; prefs.edit().putBoolean("widget_${activeId}_installed", value).apply() }),
+                            Triple("Состояние устройства", showDeviceWidget, { value: Boolean -> showDeviceWidget = value; prefs.edit().putBoolean("widget_${activeId}_device", value).apply() })
                         ).forEach { (label, checked, change) ->
                             Surface(onClick = { change(!checked) }, modifier = Modifier.fillMaxWidth().focusable(), shape = RoundedCornerShape(10.dp), color = Steel, border = androidx.compose.foundation.BorderStroke(1.dp, if (checked) Accent else PanelBorder)) {
                                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -685,7 +685,7 @@ private fun NovaHome(context: Context) {
                                 Surface(
                                     onClick = {
                                         homeBackdrop = index
-                                        prefs.edit().putInt("home_backdrop", index).apply()
+                                        prefs.edit().putInt("home_backdrop_$activeId", index).apply()
                                         status = "Оформление главного экрана изменено: $title."
                                     },
                                     modifier = Modifier.weight(1f).height(54.dp).focusable(),
@@ -699,7 +699,7 @@ private fun NovaHome(context: Context) {
                                 }
                             }
                         }
-                        SettingPanel("ОБОЛОЧКА", "NOVA Home 0.25.0", "Диагностика платформы и доступности системных ролей")
+                        SettingPanel("ОБОЛОЧКА", "NOVA Home 0.27.0", "Диагностика платформы и доступности системных ролей")
                         SettingPanel("АКТИВНЫЙ ПРОФИЛЬ", activeProfile.name, "Избранное хранится отдельно для каждого профиля")
                         SettingPanel("УСТРОЙСТВО", "NOVA", "${facts.brand} ${facts.model}")
                         SettingPanel("СИСТЕМА", "Android ${facts.android} · API ${facts.api}", "Производитель: ${facts.brand} · платформа: ${facts.platform}")
@@ -727,7 +727,9 @@ private fun NovaHome(context: Context) {
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text("НАЗНАЧИТЬ ГЛАВНЫМ ЭКРАНОМ", color = Accent, fontSize = 9.sp, letterSpacing = 1.5.sp)
-                            Text("После установки Android может предложить выбрать NOVA Home как приложение главного экрана. Выбор можно изменить в системных настройках приложений по умолчанию.", color = Subtle, fontSize = 12.sp)
+                            Text("Если прошивка предоставляет стандартный выбор главного экрана, здесь можно открыть его и назначить NOVA. Доступность этого раздела зависит от модели и версии прошивки.", color = Subtle, fontSize = 12.sp)
+                            SettingsShortcut("Выбрать главный экран", "android.settings.HOME_SETTINGS", Modifier.fillMaxWidth(), context) { status = it }
+                            SettingsShortcut("Приложения по умолчанию", Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS, Modifier.fillMaxWidth(), context) { status = it }
                         }
                         Column(
                             Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(12.dp)).padding(18.dp),
