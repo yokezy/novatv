@@ -406,7 +406,10 @@ private fun NovaHome(context: Context) {
     }
 
     fun launchAndRemember(app: HomeApp) {
-        launchApp(context, app) { status = "Не удалось открыть приложение: $it" }
+        // Do not pollute per-profile recent history when the target activity
+        // disappeared or the firmware refused to launch the app.
+        val launched = launchApp(context, app) { status = "Не удалось открыть приложение: $it" }
+        if (!launched) return
         val updated = activeProfile.copy(recentPackages = (listOf(app.packageName) + activeProfile.recentPackages.filterNot { it == app.packageName }).take(12))
         persistProfiles(profiles.map { if (it.id == updated.id) updated else it })
     }
@@ -715,7 +718,7 @@ private fun NovaHome(context: Context) {
                                 }
                             }
                         }
-                        SettingPanel("ОБОЛОЧКА", "NOVA Home 0.28.1", "Диагностика платформы и доступности системных ролей")
+                        SettingPanel("ОБОЛОЧКА", "NOVA Home 0.28.2", "Диагностика платформы и доступности системных ролей")
                         SettingPanel("АКТИВНЫЙ ПРОФИЛЬ", activeProfile.name, "Избранное хранится отдельно для каждого профиля")
                         SettingPanel("УСТРОЙСТВО", "NOVA", "${facts.brand} ${facts.model}")
                         SettingPanel("СИСТЕМА", "Android ${facts.android} · API ${facts.api}", "Производитель: ${facts.brand} · платформа: ${facts.platform}")
@@ -1155,14 +1158,18 @@ private fun requestAppUninstall(context: Context, app: HomeApp, onStatus: (Strin
     }.onFailure { onStatus("Android не разрешил открыть удаление: ${it.message ?: "ошибка"}") }
 }
 
-private fun launchApp(context: Context, app: HomeApp, onError: (String) -> Unit = {}) {
-    runCatching {
+private fun launchApp(context: Context, app: HomeApp, onError: (String) -> Unit = {}): Boolean {
+    return runCatching {
         val intent = Intent(Intent.ACTION_MAIN)
             .addCategory(app.launchCategory)
             .setComponent(ComponentName(app.packageName, app.launchActivity))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(intent)
-    }.onFailure { onError(it.message ?: app.label) }
+        true
+    }.getOrElse {
+        onError(it.message ?: app.label)
+        false
+    }
 }
 
 private fun toggleFavorite(
