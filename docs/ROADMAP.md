@@ -106,3 +106,11 @@ NOVA OS must not be described as a complete operating system until a named physi
 - [x] Add direct Android HOME/default-app settings shortcuts when exposed by firmware.
 - [x] Clarify child-profile limitations until PIN-based restrictions are implemented.
 - [ ] Validate the new profile switching behavior and HOME settings route on physical Sber/Android TV devices.
+
+
+## Sber 2000-series expansion — 0.28.0
+- [x] Expand compatibility target to Sber / Salute TV 2000-series model-code families and later models.
+- [x] Recognize SDX-style model identifiers in runtime platform detection.
+- [x] Keep `armeabi-v7a` in the universal APK and retain CI ABI verification.
+- [ ] Validate installation and first launch on representative Sber 2000-series models.
+- [ ] Validate remote navigation, package discovery, app launch and default HOME behavior per firmware.
