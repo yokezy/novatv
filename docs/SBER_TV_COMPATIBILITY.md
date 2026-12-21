@@ -68,3 +68,7 @@ For each physical model / firmware combination, record:
 - Whether NOVA can be selected as HOME, if the firmware exposes that option.
 
 A result on one model does not certify every model in the same numbered series. Keep the compatibility matrix model- and firmware-specific.
+
+
+## Default launcher selection
+NOVA Home declares the Android HOME intent entry point. On firmware that exposes Android's default Home-app selection flow, the user can choose NOVA Home through the system picker or the device's default-app settings. The available route and persistence are firmware-dependent and must be confirmed on each target Sber TV model. NOVA does not assume that Sber universally blocks third-party launchers, and it does not claim that every firmware build exposes the same settings screen.
