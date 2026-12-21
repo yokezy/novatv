@@ -1,4 +1,4 @@
-# Implementation status — NOVA TV 0.16.0 (validation pending)
+# Implementation status — NOVA TV 0.17.0 (validation pending)
 
 ## Implemented
 - Android TV application target with a shared domain-model module.
@@ -8,6 +8,7 @@
 - TV-side local read-only facts: manufacturer, model, Android release/API, installed package count, and app data partition capacity/availability.
 - NOVA Home launcher preview registered for standard Android HOME and Android TV launcher entry points.
 - Installed launchable app discovery, real application-icon rendering, and launch from the Apps section.
+- NOVA Home app-library filters for all launchable apps, profile favorites, user-installed apps and launchable system apps; alphabetical sorting in both directions and search by label or package name.
 - Refresh the installed-app catalog and device facts whenever NOVA Home returns to the foreground, so newly installed or removed apps are reflected without restarting the launcher.
 - Visible focus-state feedback on TV app cards for directional remote navigation.
 - System settings hand-off shortcuts for Wi-Fi, display, sound, internal storage, app settings and general settings; unsupported intents are reported without crashing.
@@ -30,7 +31,7 @@
 
 ## Validation
 Version 0.5.0 passed GitHub Actions run [50665514821](https://github.com/yokezy/novatv/actions/runs/50665514821): mobile and TV debug APK build and artifact upload succeeded.
-Version 0.6.0 introduced the first NOVA Home launcher/profile/APK-installer hand-off implementation. Version 0.7.0 added application icons and visible focus feedback. Version 0.8.0 adds device-settings hand-off shortcuts. Version 0.9.0 adds a profile-specific compact-card preference. Version 0.10.0 introduced a restrained monochrome visual system. Version 0.11.0 replaces the fixed left rail with a horizontal top navigation, adds an editorial split hero with live device facts, and presents favorites in a horizontal app rail. Version 0.12.0 adds Back-button navigation from inner sections to Home and passed GitHub Actions run [50671021817](https://github.com/yokezy/novatv/actions/runs/50671021817). Version 0.13.0 refreshes the installed-app catalog and device facts on activity resume; its CI build is pending. The mobile visual-alignment work is being built as NOVA 0.15.0; earlier 0.14.0 build attempts failed during Kotlin compilation and were superseded by corrective commits. NOVA 0.16.0 adds app details and system-confirmed uninstall hand-off; its CI build must pass before APKs are distributed. Physical Android TV / Google TV and TV-box testing is still required, especially for default-home selection, directional navigation, package visibility and APK installer behavior.
+Version 0.6.0 introduced the first NOVA Home launcher/profile/APK-installer hand-off implementation. Version 0.7.0 added application icons and visible focus feedback. Version 0.8.0 adds device-settings hand-off shortcuts. Version 0.9.0 adds a profile-specific compact-card preference. Version 0.10.0 introduced a restrained monochrome visual system. Version 0.11.0 replaces the fixed left rail with a horizontal top navigation, adds an editorial split hero with live device facts, and presents favorites in a horizontal app rail. Version 0.12.0 adds Back-button navigation from inner sections to Home and passed GitHub Actions run [50671021817](https://github.com/yokezy/novatv/actions/runs/50671021817). Version 0.13.0 refreshes the installed-app catalog and device facts on activity resume; its CI build is pending. The mobile visual-alignment work is being built as NOVA 0.15.0; earlier 0.14.0 build attempts failed during Kotlin compilation and were superseded by corrective commits. NOVA 0.16.0 adds app details and system-confirmed uninstall hand-off. NOVA TV 0.17.0 adds app-library filters and sorting; its TV-only CI build must pass before APKs are distributed. Physical Android TV / Google TV and TV-box testing is still required, especially for default-home selection, directional navigation, package visibility and APK installer behavior.
 
 ## Platform boundary
 An ordinary Android TV application cannot silently acquire system privileges or clear another app's private cache. ADB commands require an explicitly paired host identity and an authenticated session. The current maintenance engine does not perform privileged system mutations; app management is delegated to Android's own settings and confirmation screens.
