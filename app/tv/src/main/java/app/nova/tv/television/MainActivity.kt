@@ -82,7 +82,8 @@ private data class HomeProfile(
     val age: Int? = null,
     val gender: String = "",
     val avatarUri: String = "",
-    val isChild: Boolean = false
+    val isChild: Boolean = false,
+    val recentPackages: List<String> = emptyList()
 )
 
 private data class HomeApp(
@@ -91,7 +92,8 @@ private data class HomeApp(
     val icon: Bitmap,
     val isSystem: Boolean,
     val launchActivity: String,
-    val launchCategory: String
+    val launchCategory: String,
+    val firstInstalledAt: Long = 0L
 )
 
 private enum class AppLibraryFilter(val title: String) {
@@ -177,7 +179,8 @@ private fun loadProfiles(context: Context): List<HomeProfile> {
                 item.optInt("age", -1).takeIf { it > 0 },
                 item.optString("gender", ""),
                 item.optString("avatarUri", ""),
-                item.optBoolean("isChild", false)
+                item.optBoolean("isChild", false),
+                (item.optJSONArray("recentPackages") ?: JSONArray()).let { recent -> (0 until recent.length()).map { recent.getString(it) } }
             )
         }.ifEmpty { listOf(HomeProfile("default", "Основной", "N", emptySet())) }
     }.getOrElse { listOf(HomeProfile("default", "Основной", "N", emptySet())) }
@@ -202,6 +205,7 @@ private fun saveProfiles(context: Context, profiles: List<HomeProfile>) {
                 .put("gender", profile.gender)
                 .put("avatarUri", profile.avatarUri)
                 .put("isChild", profile.isChild)
+                .put("recentPackages", JSONArray(profile.recentPackages.take(12)))
         )
     }
     context.getSharedPreferences("nova_home", Context.MODE_PRIVATE)
@@ -243,7 +247,8 @@ private fun discoverApps(context: Context): List<HomeApp> {
             icon,
             info.flags and ApplicationInfo.FLAG_SYSTEM != 0,
             launchActivity,
-            launchCategory
+            launchCategory,
+            runCatching { pm.getPackageInfo(info.packageName, 0).firstInstallTime }.getOrDefault(0L)
         )
     }.distinctBy { it.packageName }.sortedBy { it.label.lowercase() }
 }
@@ -344,6 +349,12 @@ private fun NovaHome(context: Context) {
         status = "Активен профиль «${profile.name}». Избранное и настройки NOVA будут храниться отдельно."
     }
 
+    fun launchAndRemember(app: HomeApp) {
+        launchApp(context, app) { status = "Не удалось открыть приложение: $it" }
+        val updated = activeProfile.copy(recentPackages = (listOf(app.packageName) + activeProfile.recentPackages.filterNot { it == app.packageName }).take(12))
+        persistProfiles(profiles.map { if (it.id == updated.id) updated else it })
+    }
+
     MaterialTheme(
         colorScheme = darkColorScheme(
             background = Ink,
@@ -415,7 +426,27 @@ private fun NovaHome(context: Context) {
                         if (favorites.isEmpty()) {
                             EmptyPanel("Пока ничего нет", "Добавьте приложения в избранное — они появятся здесь.")
                         } else {
-                            AppRail(favorites, activeProfile.favorites, onLaunch = { launchApp(context, it) { status = "Не удалось открыть приложение: $it" } }, onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
+                            AppRail(favorites, activeProfile.favorites, onLaunch = { launchAndRemember(it) }, onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
+                        }
+                        val recentApps = activeProfile.recentPackages.mapNotNull { packageName -> apps.firstOrNull { it.packageName == packageName } }
+                        if (recentApps.isNotEmpty()) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("Недавно открывали", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                                Text("ИСТОРИЯ NOVA", color = Subtle, fontSize = 9.sp, letterSpacing = 1.4.sp)
+                            }
+                            AppRail(recentApps, activeProfile.favorites, onLaunch = { launchAndRemember(it) }, onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
+                        }
+                        val recentlyInstalled = apps.filter { it.firstInstalledAt > 0L }.sortedByDescending { it.firstInstalledAt }.take(8)
+                        if (recentlyInstalled.isNotEmpty()) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("Недавно установлены", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Medium)
+                            }
+                            AppRail(recentlyInstalled, activeProfile.favorites, onLaunch = { launchAndRemember(it) }, onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Новинки кино и сериалов", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Medium)
+                        }
+                        EmptyPanel("Каталог ещё не подключён", "Подключение источника новинок появится в настройках. NOVA не показывает вымышленные фильмы и не выдаёт чужую историю просмотра за вашу.")
                         }
                     }
                     1 -> {
@@ -472,7 +503,7 @@ private fun NovaHome(context: Context) {
                             visibleApps,
                             activeProfile.favorites,
                             activeProfile.compactCards,
-                            onLaunch = { launchApp(context, it) { status = "Не удалось открыть приложение: $it" } },
+                            onLaunch = { launchAndRemember(it) },
                             onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } },
                             onManage = { manageApp = it },
                             hiddenApps = activeProfile.hiddenApps
