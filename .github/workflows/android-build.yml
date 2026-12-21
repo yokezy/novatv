@@ -36,11 +36,24 @@ jobs:
       - name: Build debug APKs
         run: gradle --no-daemon :core:model:testDebugUnitTest :app:tv:assembleDebug
 
+      - name: Verify ABI-independent APK and prepare distribution copy
+        run: |
+          APK="$(find app/tv/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$APK"
+          if unzip -l "$APK" | grep -E 'lib/[^/]+/[^ ]+\\.so
+; then
+            echo "Native libraries detected. Revisit the universal APK compatibility claim."
+            exit 1
+          fi
+          mkdir -p app/tv/build/distribution
+          cp "$APK" app/tv/build/distribution/NOVA-Home-0.19.0-Universal.apk
+
       - name: Upload installable APKs
         uses: actions/upload-artifact@v4
         with:
           name: nova-tv-debug-apks
           path: |
             app/tv/build/outputs/apk/debug/*.apk
+            app/tv/build/distribution/*.apk
           if-no-files-found: error
           retention-days: 14
