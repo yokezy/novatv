@@ -50,6 +50,7 @@
 - [x] Hide and restore apps in the NOVA library without uninstalling them, separately per profile
 - [x] Add a hidden-apps filter to the app library
 - [x] Detect Sber / Salute TV, Android TV / Google TV and generic Android at runtime and show platform / ABI diagnostics.
+- [x] Discover and launch both regular Android apps and TV-only apps that expose `LEANBACK_LAUNCHER`.
 - [x] Keep a single ABI-independent APK for supported 32-bit and 64-bit Android TV firmware (no native `.so` payload).
 - [ ] Validate installation and launch on Sber Salute TV devices, starting with 5000-series and newer.
 - [ ] Refine app metadata and directional focus behavior across physical devices
