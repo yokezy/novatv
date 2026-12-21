@@ -2,7 +2,7 @@
 
 NOVA TV is a television-first project focused on building **NOVA Home**, a premium Android TV / Google TV launcher and, later, the foundation for NOVA OS.
 
-## Current development build: 0.18.0
+## Current development build: 0.19.0
 
 ### Implemented in NOVA Home
 - Android TV launcher and standard Android HOME entry points.
@@ -15,6 +15,8 @@ NOVA TV is a television-first project focused on building **NOVA Home**, a premi
 - APK selection handed off to Android's system installer; installation requires user confirmation.
 - App details hand-off and uninstall requests for non-system apps through Android's own confirmation UI. System apps are excluded from NOVA's uninstall action.
 - Refresh of app inventory and device facts when NOVA Home returns to the foreground.
+- Runtime platform identification for Sber / Salute TV, Android TV / Google TV and generic Android devices.
+- One ABI-independent APK target: the current app uses Kotlin/AndroidX and contains no platform-specific native libraries, so the same package can be installed on supported 32-bit and 64-bit Android TV systems.
 
 ### Product boundary
 NOVA Home is an ordinary launcher running on the device's existing Android firmware. NOVA profiles currently separate NOVA preferences and favorites only; they do not create Android OS users or isolate other apps' private data. APK installation and uninstall are delegated to Android and require system confirmation. No silent install or privilege escalation is implemented.
@@ -27,7 +29,7 @@ A debug APK is built automatically by GitHub Actions after each push.
 1. Open the repository's **Actions** tab.
 2. Open the latest successful **Android APK build** run.
 3. Download the `nova-tv-debug-apks` artifact.
-4. Extract the ZIP and install the TV APK on an Android TV / Google TV device or compatible TV box.
+4. Extract the ZIP and install the TV APK on an Android TV / Google TV device or compatible TV box, including Sber devices running Salute TV when the firmware accepts third-party Android TV APKs. Sber's official guidance requires TV-adapted APKs and documents `armeabi-v7a`; NOVA's current build is ABI-independent because it contains no native `.so` libraries. On Sber devices, use the official Sber app cabinet or USB installation route if the system file picker or HOME-role selection is unavailable.
 
 Android may ask you to allow installation from the browser or file manager.
 
