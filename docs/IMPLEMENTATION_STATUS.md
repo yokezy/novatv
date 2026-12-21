@@ -54,3 +54,10 @@ NOVA OS is a future AOSP-based firmware target, not a feature that can be enable
 - Added an explicit catalogue empty state for film/series releases; no fabricated content or third-party watch history is displayed without a provider integration.
 - Refreshed the welcome hero and favorite app tiles to match the approved NOVA visual direction.
 - CI build and physical TV validation are required before calling this release device-ready.
+
+
+## Ambient Home scenes — 0.22.0
+- Added four built-in ambient backdrop palettes (Graphite, Dawn, Mist, Night) inspired by the layered scene concept in tvOS Launcher.
+- Backdrop selection is saved locally and restored on next launch; the mountain composition adapts to the selected palette.
+- This is an original Compose implementation; third-party APK artwork, fonts, icons, and code are not copied.
+- CI build and TV remote/focus validation are pending.
