@@ -24,7 +24,7 @@
 
 ## Not implemented yet
 - Complete app metadata extraction and reliable per-application storage usage.
-- Profile-specific settings beyond favorites.
+- User-created application categories and a full parental-control policy (age restrictions, PIN and app allow-list).
 - APK signing-certificate/package metadata inspection before installer hand-off.
 - Reliable per-application storage usage and cache breakdown.
 - Device identity verification against a trusted per-device profile and build fingerprint.
@@ -93,3 +93,11 @@ NOVA OS is a future AOSP-based firmware target, not a feature that can be enable
 - Increased launcher icon size and app-card height for TV-distance readability.
 - Sber default Home selection is documented as firmware-dependent; no blanket claim that Sber prohibits third-party launchers is made.
 - Build and physical remote/focus validation pending.
+
+
+## Profile personalization and HOME setup — 0.27.0
+- Moved Home widget visibility and backdrop selection to profile-scoped preference keys; existing global preferences are used as migration defaults so current installations retain their previous layout.
+- Added direct shortcuts to Android's HOME selection and default-app settings where the firmware exposes those screens; unsupported vendor routes remain a device-specific validation item.
+- Updated the in-app version label and release metadata to 0.27.0.
+- Clarified that NOVA child profiles are labels/preferences only and do not yet enforce app restrictions or system-level access control.
+- CI build and physical remote/focus/default-HOME validation pending.
