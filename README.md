@@ -18,7 +18,7 @@ NOVA TV is a television-first project focused on building **NOVA Home**, a premi
 - App details hand-off and uninstall requests for non-system apps through Android's own confirmation UI. System apps are excluded from NOVA's uninstall action.
 - Refresh of app inventory and device facts off the UI thread when NOVA Home returns to the foreground, reducing the risk of blocking animations and remote navigation.
 - Runtime platform identification for Sber / Salute TV, Android TV / Google TV and generic Android devices; the user-facing device identity remains NOVA.
-- Discovery and launch of TV-only apps that expose `LEANBACK_LAUNCHER` instead of a standard Android launcher activity.\n- Refined app library with full-width search, live category counts, clearer active-category headings and larger launcher icons.
+- Discovery and launch of TV-specific `LEANBACK_LAUNCHER` activities, preferred over phone-oriented launch activities when an app exposes both.\n- Refined app library with full-width search, live category counts, clearer active-category headings and larger launcher icons.
 - One shared APK target for Android TV platforms. The build pipeline inspects packaged native libraries and, if any are present, verifies that Sber's documented `armeabi-v7a` ABI is included.
 
 ### Product boundary
