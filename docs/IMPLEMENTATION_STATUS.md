@@ -61,3 +61,11 @@ NOVA OS is a future AOSP-based firmware target, not a feature that can be enable
 - Backdrop selection is saved locally and restored on next launch; the mountain composition adapts to the selected palette.
 - This is an original Compose implementation; third-party APK artwork, fonts, icons, and code are not copied.
 - CI build and TV remote/focus validation are pending.
+
+
+## Remote quick control center — 0.23.0
+- Added a TV remote shortcut: Menu or F1 toggles the NOVA quick control center while the launcher is active.
+- Added quick links to Wi-Fi, display, sound and Android settings; unsupported intents are reported instead of crashing.
+- Added live RAM and internal-storage summaries to the panel.
+- This panel cannot overlay other applications yet; global overlay/remote interception requires platform permissions or system-level integration and is not claimed.
+- Build and remote-key validation pending.
