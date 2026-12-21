@@ -101,3 +101,10 @@ NOVA OS is a future AOSP-based firmware target, not a feature that can be enable
 - Updated the in-app version label and release metadata to 0.27.0.
 - Clarified that NOVA child profiles are labels/preferences only and do not yet enforce app restrictions or system-level access control.
 - CI build and physical remote/focus/default-HOME validation pending.
+
+
+## Sber 2000-series compatibility target — 0.28.0
+- Expanded the documented target from Sber 5000-series onward to Sber / Salute TV devices in the 2000-series model-code family and later.
+- Added runtime recognition for Sber SDX-style model codes when vendor build strings do not explicitly contain Sber or Salute identifiers.
+- Kept the APK minimum Android API at 26 and retained ABI coverage for `armeabi-v7a`, `arm64-v8a`, `x86` and `x86_64`; CI validates the packaged ABI payload.
+- Physical-device installation, remote-control, app-launch and HOME-role validation remains outstanding for each specific 2000-series model / firmware combination.
