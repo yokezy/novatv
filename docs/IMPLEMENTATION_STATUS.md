@@ -1,4 +1,4 @@
-# Implementation status — NOVA Home 0.28.0 (CI build passed; physical device validation pending)
+# Implementation status — NOVA Home 0.28.1 (build queued; physical device validation pending)
 
 ## Implemented
 - Android TV application target with a shared domain-model module.
@@ -115,3 +115,10 @@ NOVA OS is a future AOSP-based firmware target, not a feature that can be enable
 - Retained a universal APK and CI architecture check for `armeabi-v7a` when native libraries are packaged.
 - GitHub Actions build passed in run [50873336885](https://github.com/yokezy/novatv/actions/runs/50873336885); physical testing remains outstanding.
 - This software-side recognition does not certify every model or firmware revision. Installation, remote navigation, app discovery, launch and default HOME selection still require checks on representative devices.
+
+
+## NOVA Home 0.28.1 — non-blocking startup
+- Initial device facts now use a lightweight placeholder while installed-app inventory and device diagnostics load on `Dispatchers.IO`.
+- This avoids running the installed-package count query synchronously during initial Compose composition.
+- The foreground refresh remains asynchronous and continues to update the inventory when NOVA returns from another app.
+- CI validation is required before distributing this patch.
