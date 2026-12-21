@@ -1,4 +1,4 @@
-# Implementation status — NOVA TV 0.25.0 (CI validation pending)
+# Implementation status — NOVA TV 0.26.0 (CI validation pending)
 
 ## Implemented
 - Android TV application target with a shared domain-model module.
@@ -85,3 +85,11 @@ NOVA OS is a future AOSP-based firmware target, not a feature that can be enable
 - Added a read-only list of Android HOME activity handlers visible to NOVA. This does not claim that the firmware permits selecting a third-party launcher.
 - Updated the Sber compatibility guide and corrected stale documentation about the APK's native-library/ABI packaging.
 - Physical validation remains required on real Sber 5000-series devices and other target firmware.
+
+
+## App library refinement — 0.26.0
+- Expanded the app-library search field to full content width and clarified its placeholder.
+- Added live counts to all category filters and a clear active-category heading.
+- Increased launcher icon size and app-card height for TV-distance readability.
+- Sber default Home selection is documented as firmware-dependent; no blanket claim that Sber prohibits third-party launchers is made.
+- Build and physical remote/focus validation pending.
