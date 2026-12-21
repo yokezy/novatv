@@ -2,7 +2,7 @@
 
 NOVA TV is a television-first project focused on building **NOVA Home**, a premium Android TV / Google TV launcher and, later, the foundation for NOVA OS.
 
-## Current development build: 0.28.4
+## Current development build: 0.29.0
 
 ### Implemented in NOVA Home
 - Android TV launcher and standard Android HOME entry points.
@@ -13,6 +13,11 @@ NOVA TV is a television-first project focused on building **NOVA Home**, a premi
 - Profile-specific recent-app launch history records only successful app launches; a recently-installed apps rail appears on Home.
 - A dedicated new-release discovery area that clearly reports when no catalogue provider is configured, rather than inventing titles or watch history.
 - TV device information: NOVA identity, model, Android release/API, screen resolution, hardware platform, RAM and storage.
+- Read-only Maintenance Center with conservative storage and memory health thresholds, launchable-app inventory, refresh action and hand-off to Android storage/app settings. It does not claim to clean RAM or delete protected caches.
+- Network diagnostics showing active transport, Android-validated internet connectivity, local interface addresses and metered-network state.
+- Settings backup export/import with schema versioning, SHA-256 integrity validation, typed preference preservation and an explicit restore preview/confirmation. The backup covers NOVA-owned preferences only, not Android or third-party app data.
+- Universal search across installed apps, NOVA profiles and in-app destinations, including direct navigation to settings and maintenance.
+- A stock-Android capability matrix for all 18 approved product directions, clearly distinguishing available, firmware-limited, permission/provider-dependent and future NOVA OS functions.
 - Device capability diagnostics: Leanback, touchscreen, Wi-Fi, Bluetooth and Ethernet feature flags, plus the HOME activity handlers exposed by the firmware.
 - System settings shortcuts for Wi-Fi, display, sound, storage, apps and general settings.
 - APK selection handed off to Android's system installer; installation requires user confirmation.
@@ -74,5 +79,5 @@ No license has been assigned yet. Third-party code, assets, fonts, and trademark
 
 Installation steps, current APK architecture checks and the physical-device validation matrix are documented in [docs/SBER_TV_COMPATIBILITY.md](docs/SBER_TV_COMPATIBILITY.md).
 
-### Profile photo loading — 0.28.4
+### NOVA Home 0.29.0
 - Profile avatars are decoded on an IO dispatcher and downsampled to a maximum 256-pixel edge before display, reducing UI-thread work and memory use for large source photos.
