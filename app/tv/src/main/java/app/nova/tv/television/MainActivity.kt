@@ -476,7 +476,6 @@ private fun NovaHome(context: Context) {
                             Text("Новинки кино и сериалов", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Medium)
                         }
                         EmptyPanel("Каталог ещё не подключён", "Подключение источника новинок появится в настройках. NOVA не показывает вымышленные фильмы и не выдаёт чужую историю просмотра за вашу.")
-                        }
                     }
                     1 -> {
                         Row(verticalAlignment = Alignment.CenterVertically) {
