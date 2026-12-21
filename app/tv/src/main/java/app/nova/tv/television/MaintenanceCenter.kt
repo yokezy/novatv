@@ -2,6 +2,10 @@ package app.nova.tv.television
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.content.pm.PermissionInfo
+import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,10 +19,19 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import app.nova.tv.core.model.HealthFinding
 import app.nova.tv.core.model.HealthSeverity
 import app.nova.tv.core.model.MaintenanceAssessment
@@ -26,6 +39,50 @@ import app.nova.tv.core.model.MaintenanceAssessment
 private val MaintenancePanel = Color(0xFF171719)
 private val MaintenanceBorder = Color(0xFF343438)
 private val MaintenanceMuted = Color(0xFF98989F)
+
+private data class AppPermissionAudit(
+    val label: String,
+    val packageName: String,
+    val grantedDangerousPermissions: List<String>
+)
+
+@Suppress("DEPRECATION")
+private fun scanGrantedDangerousPermissions(context: Context): List<AppPermissionAudit> {
+    val pm = context.packageManager
+    return pm.getInstalledPackages(PackageManager.GET_PERMISSIONS).mapNotNull { packageInfo ->
+        val requested = packageInfo.requestedPermissions ?: return@mapNotNull null
+        val flags = packageInfo.requestedPermissionsFlags
+        val granted = requested.mapIndexedNotNull { index, permission ->
+            val dangerous = runCatching {
+                val protection = pm.getPermissionInfo(permission, 0).protectionLevel
+                protection and PermissionInfo.PROTECTION_MASK_BASE == PermissionInfo.PROTECTION_DANGEROUS
+            }.getOrDefault(false)
+            val isGranted = flags?.getOrNull(index)?.and(PackageInfo.REQUESTED_PERMISSION_GRANTED) != 0 ||
+                (flags == null && pm.checkPermission(permission, packageInfo.packageName) == PackageManager.PERMISSION_GRANTED)
+            if (dangerous && isGranted) permission else null
+        }
+        if (granted.isEmpty()) return@mapNotNull null
+        val label = runCatching {
+            pm.getApplicationLabel(packageInfo.applicationInfo).toString()
+        }.getOrDefault(packageInfo.packageName)
+        AppPermissionAudit(label, packageInfo.packageName, granted)
+    }.sortedBy { it.label.lowercase() }
+}
+
+private fun permissionLabel(permission: String): String = when (permission.substringAfterLast('.')) {
+    "CAMERA" -> "Камера"
+    "RECORD_AUDIO" -> "Микрофон"
+    "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "ACCESS_BACKGROUND_LOCATION" -> "Местоположение"
+    "READ_CONTACTS", "WRITE_CONTACTS" -> "Контакты"
+    "READ_CALENDAR", "WRITE_CALENDAR" -> "Календарь"
+    "READ_CALL_LOG", "WRITE_CALL_LOG", "PROCESS_OUTGOING_CALLS" -> "Журнал звонков"
+    "READ_SMS", "RECEIVE_SMS", "SEND_SMS", "RECEIVE_MMS" -> "СМС"
+    "READ_PHONE_STATE", "CALL_PHONE", "ANSWER_PHONE_CALLS" -> "Телефон"
+    "BODY_SENSORS" -> "Датчики тела"
+    "ACTIVITY_RECOGNITION" -> "Физическая активность"
+    "READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO", "READ_MEDIA_AUDIO", "READ_EXTERNAL_STORAGE" -> "Файлы и медиа"
+    else -> permission.substringAfterLast('.').lowercase().replace('_', ' ')
+}
 
 @Composable
 internal fun MaintenanceCenter(
@@ -47,6 +104,24 @@ internal fun MaintenanceCenter(
         launchableAppCount = launchableAppCount
     )
     val warnings = findings.count { it.severity == HealthSeverity.WARNING }
+    var permissionAudit by remember { mutableStateOf<List<AppPermissionAudit>?>(null) }
+    var privacyLoading by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    fun refreshPrivacyAudit() {
+        scope.launch {
+            privacyLoading = true
+            runCatching { withContext(Dispatchers.IO) { scanGrantedDangerousPermissions(context) } }
+                .onSuccess { permissionAudit = it; onStatus("Проверка разрешений приложений завершена.") }
+                .onFailure { onStatus("Не удалось проверить разрешения: ${it.message ?: "ошибка Android"}") }
+            privacyLoading = false
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        refreshPrivacyAudit()
+    }
+
     Column(
         Modifier.fillMaxWidth().background(MaintenancePanel, RoundedCornerShape(14.dp))
             .border(1.dp, MaintenanceBorder, RoundedCornerShape(14.dp)).padding(18.dp),
@@ -88,6 +163,62 @@ internal fun MaintenanceCenter(
             },
             modifier = Modifier.fillMaxWidth()
         ) { Text("Открыть управление приложениями") }
+
+        Column(
+            Modifier.fillMaxWidth().background(Color(0xFF202023), RoundedCornerShape(12.dp)).padding(15.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            Text("ЦЕНТР КОНФИДЕНЦИАЛЬНОСТИ", color = Color.White, fontSize = 10.sp, letterSpacing = 1.6.sp)
+            Text(
+                permissionAudit?.let { "${it.size} приложений имеют выданные опасные разрешения" }
+                    ?: "Собираем сведения о выданных разрешениях…",
+                color = Color.White, fontSize = 16.sp
+            )
+            Text(
+                "Показываются только опасные разрешения Android, которые уже выданы приложениям. NOVA ничего не отзывает и не читает личные данные.",
+                color = MaintenanceMuted, fontSize = 11.sp
+            )
+            if (permissionAudit != null && permissionAudit!!.isEmpty()) {
+                Text("Выданных опасных разрешений не обнаружено.", color = MaintenanceMuted, fontSize = 12.sp)
+            }
+            permissionAudit.orEmpty().take(10).forEach { app ->
+                Column(
+                    Modifier.fillMaxWidth().background(MaintenancePanel, RoundedCornerShape(9.dp)).padding(11.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                        Text(app.label, color = Color.White, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                        Text("${app.grantedDangerousPermissions.size}", color = MaintenanceMuted, fontSize = 10.sp)
+                    }
+                    Text(
+                        app.grantedDangerousPermissions.map(::permissionLabel).distinct().joinToString(" · "),
+                        color = MaintenanceMuted, fontSize = 10.sp
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${app.packageName}"))
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
+                            }.onFailure { onStatus("Не удалось открыть настройки приложения: ${it.message ?: "ошибка"}") }
+                        }
+                    ) { Text("Настроить разрешения", fontSize = 10.sp) }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { refreshPrivacyAudit() }, enabled = !privacyLoading, modifier = Modifier.weight(1f)) {
+                    Text(if (privacyLoading) "Проверяем…" else "Обновить проверку", fontSize = 10.sp)
+                }
+                OutlinedButton(
+                    onClick = {
+                        runCatching { context.startActivity(Intent(Settings.ACTION_PRIVACY_SETTINGS)) }
+                            .onFailure { onStatus("Центр конфиденциальности Android недоступен на этой прошивке.") }
+                    },
+                    modifier = Modifier.weight(1f)
+                ) { Text("Настройки Android", fontSize = 10.sp) }
+            }
+        }
     }
 }
 
