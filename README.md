@@ -2,7 +2,7 @@
 
 NOVA TV is a television-first project focused on building **NOVA Home**, a premium Android TV / Google TV launcher and, later, the foundation for NOVA OS.
 
-## Current development build: 0.28.2
+## Current development build: 0.28.3
 
 ### Implemented in NOVA Home
 - Android TV launcher and standard Android HOME entry points.
@@ -17,7 +17,7 @@ NOVA TV is a television-first project focused on building **NOVA Home**, a premi
 - System settings shortcuts for Wi-Fi, display, sound, storage, apps and general settings.
 - APK selection handed off to Android's system installer; installation requires user confirmation.
 - App details hand-off and uninstall requests for non-system apps through Android's own confirmation UI. System apps are excluded from NOVA's uninstall action.
-- Load the initial app inventory and device facts on a background dispatcher, then refresh them off the UI thread when NOVA Home returns to the foreground, reducing startup stalls and blocking during remote navigation.
+- Load the initial app inventory and device facts on a background dispatcher, then refresh them off the UI thread when NOVA Home returns to the foreground. The first foreground event is ignored while the initial load is running, preventing a duplicate package scan.
 - Runtime platform identification for Sber / Salute TV (including SDX model-code recognition), Android TV / Google TV and generic Android devices; the user-facing device identity remains NOVA.
 - Expanded Sber compatibility target to 2000-series model-code families and later Salute TV models. Physical certification remains model- and firmware-specific; the app build target is Android API 26+ with CI-checked `armeabi-v7a`, `arm64-v8a`, `x86` and `x86_64` payloads.
 - Discovery and launch of TV-specific `LEANBACK_LAUNCHER` activities, preferred over phone-oriented launch activities when an app exposes both.

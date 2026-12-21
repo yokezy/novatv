@@ -341,6 +341,7 @@ private fun NovaHome(context: Context) {
     var appLibraryFilter by remember { mutableStateOf(AppLibraryFilter.ALL) }
     var appSortDescending by remember { mutableStateOf(false) }
     var apps by remember { mutableStateOf(emptyList<HomeApp>()) }
+    var initialLoadComplete by remember { mutableStateOf(false) }
 
     BackHandler(enabled = selectedSection != 0) {
         selectedSection = 0
@@ -365,11 +366,15 @@ private fun NovaHome(context: Context) {
     }
 
     LaunchedEffect(Unit) {
-        val snapshot = withContext(Dispatchers.IO) {
-            discoverApps(context) to collectFacts(context)
+        try {
+            val snapshot = withContext(Dispatchers.IO) {
+                discoverApps(context) to collectFacts(context)
+            }
+            apps = snapshot.first
+            facts = snapshot.second
+        } finally {
+            initialLoadComplete = true
         }
-        apps = snapshot.first
-        facts = snapshot.second
     }
 
     val refreshScope = rememberCoroutineScope()
@@ -379,7 +384,9 @@ private fun NovaHome(context: Context) {
             onDispose { }
         } else {
             val observer = LifecycleEventObserver { _, event ->
-                if (event == Lifecycle.Event.ON_RESUME) {
+                // The first ON_RESUME can arrive while the initial load is already
+                // running. Skip it to avoid scanning every installed package twice.
+                if (event == Lifecycle.Event.ON_RESUME && initialLoadComplete) {
                     refreshScope.launch {
                         val snapshot = withContext(Dispatchers.IO) {
                             discoverApps(context) to collectFacts(context)

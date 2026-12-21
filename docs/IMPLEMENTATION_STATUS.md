@@ -1,4 +1,4 @@
-# Implementation status — NOVA Home 0.28.2 (build queued; physical device validation pending)
+# Implementation status — NOVA Home 0.28.3 (build pending; physical device validation pending)
 
 ## Implemented
 - Android TV application target with a shared domain-model module.
@@ -129,3 +129,9 @@ NOVA OS is a future AOSP-based firmware target, not a feature that can be enable
 - Per-profile recent history is updated only after a successful `startActivity`; failed or stale launch targets no longer appear as recently used.
 - Launch failures remain visible through the existing status message.
 - CI validation is required before distributing this patch.
+
+
+## Startup refresh guard — 0.28.3
+- Prevent the initial activity resume event from starting a second package inventory scan while the first asynchronous inventory and device-facts load is still running.
+- Keep foreground refresh behavior for later returns to NOVA Home, so newly installed or removed applications continue to appear without restarting the launcher.
+- Initial loading and subsequent refreshes remain on the IO dispatcher; physical startup-time and remote-navigation checks are still required on target TVs.
