@@ -2,14 +2,16 @@
 
 NOVA TV is a television-first project focused on building **NOVA Home**, a premium Android TV / Google TV launcher and, later, the foundation for NOVA OS.
 
-## Current development build: 0.20.0
+## Current development build: 0.21.0
 
 ### Implemented in NOVA Home
 - Android TV launcher and standard Android HOME entry points.
 - Installed app discovery through both standard Android and TV-specific launch activities, higher-resolution launcher icons, larger app cards and one-press favorites.
 - Home, Apps, Profiles and Settings sections with remote-control navigation and visible focus states.
 - Profile creation, switching and deletion; primary/child profile types, per-profile favorites, age, gender, custom photo and compact-card preference.
-- Monochrome NOVA visual system, editorial home screen and horizontal favorites rail.
+- Monochrome NOVA visual system, profile-aware welcome hero, larger horizontal favorites rail and remote-friendly focus states.
+- Profile-specific recent-app launch history and a recently-installed apps rail on Home.
+- A dedicated new-release discovery area that clearly reports when no catalogue provider is configured, rather than inventing titles or watch history.
 - TV device information: NOVA identity, model, Android release/API, screen resolution, hardware platform, RAM and storage.
 - System settings shortcuts for Wi-Fi, display, sound, storage, apps and general settings.
 - APK selection handed off to Android's system installer; installation requires user confirmation.
