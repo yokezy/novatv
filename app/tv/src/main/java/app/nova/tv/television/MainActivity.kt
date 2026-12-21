@@ -303,7 +303,7 @@ private fun android.graphics.drawable.Drawable.toBitmap(): Bitmap {
 
 @Composable
 private fun NovaHome(context: Context) {
-    var facts by remember { mutableStateOf(collectFacts(context)) }
+    var facts by remember { mutableStateOf(TvFacts("NOVA", Build.MODEL.orEmpty(), Build.VERSION.RELEASE.orEmpty(), Build.VERSION.SDK_INT, "Определение…", Build.SUPPORTED_ABIS.joinToString(" · ").ifBlank { "не определено" }, 0, 0L, 0L, Build.HARDWARE.orEmpty(), "—", 0L, 0L)) }
     var profiles by remember { mutableStateOf(loadProfiles(context)) }
     val prefs = remember { context.getSharedPreferences("nova_home", Context.MODE_PRIVATE) }
     var activeId by remember { mutableStateOf(prefs.getString("active_profile", profiles.first().id) ?: profiles.first().id) }
@@ -715,7 +715,7 @@ private fun NovaHome(context: Context) {
                                 }
                             }
                         }
-                        SettingPanel("ОБОЛОЧКА", "NOVA Home 0.28.0", "Диагностика платформы и доступности системных ролей")
+                        SettingPanel("ОБОЛОЧКА", "NOVA Home 0.28.1", "Диагностика платформы и доступности системных ролей")
                         SettingPanel("АКТИВНЫЙ ПРОФИЛЬ", activeProfile.name, "Избранное хранится отдельно для каждого профиля")
                         SettingPanel("УСТРОЙСТВО", "NOVA", "${facts.brand} ${facts.model}")
                         SettingPanel("СИСТЕМА", "Android ${facts.android} · API ${facts.api}", "Производитель: ${facts.brand} · платформа: ${facts.platform}")
