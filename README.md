@@ -2,7 +2,7 @@
 
 NOVA TV is a television-first project focused on building **NOVA Home**, a premium Android TV / Google TV launcher and, later, the foundation for NOVA OS.
 
-## Current development build: 0.28.1
+## Current development build: 0.28.2
 
 ### Implemented in NOVA Home
 - Android TV launcher and standard Android HOME entry points.
@@ -10,16 +10,18 @@ NOVA TV is a television-first project focused on building **NOVA Home**, a premi
 - Home, Apps, Profiles and Settings sections with remote-control navigation, visible focus states and direct links to Android's default Home-app settings when exposed by firmware.
 - Profile creation, switching and deletion; primary/child profile labels, per-profile favorites, recent history, hidden apps, widget visibility, Home backdrop, age, gender, custom photo and compact-card preference. Hidden apps stay out of normal library filters and appear in the dedicated Hidden filter.
 - Monochrome NOVA visual system, profile-aware welcome hero, larger horizontal favorites rail and remote-friendly focus states.
-- Profile-specific recent-app launch history and a recently-installed apps rail on Home.
+- Profile-specific recent-app launch history records only successful app launches; a recently-installed apps rail appears on Home.
 - A dedicated new-release discovery area that clearly reports when no catalogue provider is configured, rather than inventing titles or watch history.
-- TV device information: NOVA identity, model, Android release/API, screen resolution, hardware platform, RAM and storage.\n- Device capability diagnostics: Leanback, touchscreen, Wi-Fi, Bluetooth and Ethernet feature flags, plus the HOME activity handlers exposed by the firmware.
+- TV device information: NOVA identity, model, Android release/API, screen resolution, hardware platform, RAM and storage.
+- Device capability diagnostics: Leanback, touchscreen, Wi-Fi, Bluetooth and Ethernet feature flags, plus the HOME activity handlers exposed by the firmware.
 - System settings shortcuts for Wi-Fi, display, sound, storage, apps and general settings.
 - APK selection handed off to Android's system installer; installation requires user confirmation.
 - App details hand-off and uninstall requests for non-system apps through Android's own confirmation UI. System apps are excluded from NOVA's uninstall action.
 - Load the initial app inventory and device facts on a background dispatcher, then refresh them off the UI thread when NOVA Home returns to the foreground, reducing startup stalls and blocking during remote navigation.
 - Runtime platform identification for Sber / Salute TV (including SDX model-code recognition), Android TV / Google TV and generic Android devices; the user-facing device identity remains NOVA.
 - Expanded Sber compatibility target to 2000-series model-code families and later Salute TV models. Physical certification remains model- and firmware-specific; the app build target is Android API 26+ with CI-checked `armeabi-v7a`, `arm64-v8a`, `x86` and `x86_64` payloads.
-- Discovery and launch of TV-specific `LEANBACK_LAUNCHER` activities, preferred over phone-oriented launch activities when an app exposes both.\n- Refined app library with full-width search, live category counts, clearer active-category headings and larger launcher icons.
+- Discovery and launch of TV-specific `LEANBACK_LAUNCHER` activities, preferred over phone-oriented launch activities when an app exposes both.
+- Refined app library with full-width search, live category counts, clearer active-category headings and larger launcher icons.
 - One shared APK target for Android TV platforms. The build pipeline inspects packaged native libraries and, if any are present, verifies that Sber's documented `armeabi-v7a` ABI is included.
 
 ### Product boundary
