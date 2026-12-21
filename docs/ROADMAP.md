@@ -49,9 +49,9 @@
 - [x] Show installed application version details in the app-management panel
 - [x] Hide and restore apps in the NOVA library without uninstalling them, separately per profile
 - [x] Add a hidden-apps filter to the app library
-- [x] Detect Sber / Salute TV, Android TV / Google TV and generic Android at runtime and show platform / ABI diagnostics.
+- [x] Detect Sber / Salute TV, Android TV / Google TV and generic Android at runtime and show platform / ABI diagnostics.\n- [x] Report Leanback, touchscreen, Wi-Fi, Bluetooth and Ethernet feature flags, plus visible Android HOME handlers.
 - [x] Discover and launch both regular Android apps and TV-only apps that expose `LEANBACK_LAUNCHER`.
-- [x] Keep a single ABI-independent APK for supported 32-bit and 64-bit Android TV firmware (no native `.so` payload).
+- [x] Keep one universal APK; CI inspects native `.so` payloads and requires `armeabi-v7a` whenever native libraries are packaged.
 - [ ] Validate installation and launch on Sber Salute TV devices, starting with 5000-series and newer.
 - [ ] Refine app metadata and directional focus behavior across physical devices
 - [x] Persist a profile-specific compact/standard app-card density preference
