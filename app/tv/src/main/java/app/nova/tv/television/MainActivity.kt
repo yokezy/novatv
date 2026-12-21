@@ -277,7 +277,9 @@ private fun NovaHome(context: Context) {
         if (uri != null && target != null) {
             runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
             val updated = target.copy(avatarUri = uri.toString())
-            persistProfiles(profiles.map { if (it.id == updated.id) updated else it })
+            val nextProfiles = profiles.map { if (it.id == updated.id) updated else it }
+            profiles = nextProfiles
+            saveProfiles(context, nextProfiles)
             editingProfile = updated
             status = "Фотография профиля обновлена."
         }
@@ -368,7 +370,7 @@ private fun NovaHome(context: Context) {
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ProfileAvatar(activeProfile.avatar, 34)
+                    ProfileAvatar(activeProfile.avatar, 34, activeProfile.avatarUri)
                     Column {
                         Text(activeProfile.name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                         Text("ПРОФИЛЬ", color = Subtle, fontSize = 8.sp, letterSpacing = 1.5.sp)
@@ -603,15 +605,17 @@ private fun NovaHome(context: Context) {
             onDismissRequest = { showCreateProfile = false },
             title = { Text("Новый профиль") },
             text = {
-                OutlinedTextField(
-                    value = newProfileName,
-                    onValueChange = { newProfileName = it.take(24) },
-                    label = { Text("Имя профиля") },
-                    singleLine = true
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = newProfileIsChild, onCheckedChange = { newProfileIsChild = it })
-                    Text("Детский профиль")
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = newProfileName,
+                        onValueChange = { newProfileName = it.take(24) },
+                        label = { Text("Имя профиля") },
+                        singleLine = true
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = newProfileIsChild, onCheckedChange = { newProfileIsChild = it })
+                        Text("Детский профиль")
+                    }
                 }
             },
             confirmButton = {
