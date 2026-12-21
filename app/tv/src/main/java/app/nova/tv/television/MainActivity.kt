@@ -727,7 +727,29 @@ private fun NovaHome(context: Context) {
                                 }
                             }
                         }
-                        SettingPanel("ОБОЛОЧКА", "NOVA Home 0.28.2", "Диагностика платформы и доступности системных ролей")
+                        SettingPanel("ОБОЛОЧКА", "NOVA Home 0.29.0", "Единый центр управления, диагностики и персонализации")
+                        MaintenanceCenter(
+                            context = context,
+                            totalStorageBytes = facts.total,
+                            availableStorageBytes = facts.free,
+                            totalRamBytes = facts.ramTotal,
+                            availableRamBytes = facts.ramAvailable,
+                            launchableAppCount = apps.size,
+                            refreshing = networkLoading,
+                            onRefresh = {
+                                refreshScope.launch {
+                                    networkLoading = true
+                                    val refreshed = withContext(Dispatchers.IO) {
+                                        collectFacts(context) to discoverApps(context)
+                                    }
+                                    facts = refreshed.first
+                                    apps = refreshed.second
+                                    networkLoading = false
+                                    status = "Диагностика устройства обновлена."
+                                }
+                            },
+                            onStatus = { status = it }
+                        )
                         SettingPanel("АКТИВНЫЙ ПРОФИЛЬ", activeProfile.name, "Избранное хранится отдельно для каждого профиля")
                         SettingPanel("УСТРОЙСТВО", "NOVA", "${facts.brand} ${facts.model}")
                         SettingPanel("ПАСПОРТ УСТРОЙСТВА", "${facts.brand} ${facts.model}", "Android ${facts.android} · API ${facts.api} · ${facts.resolution} · ${facts.abis}")
