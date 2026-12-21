@@ -153,10 +153,13 @@ private fun detectTvPlatform(context: Context): String {
         Build.DEVICE,
         Build.FINGERPRINT
     ).joinToString(" ").lowercase()
+    // Some Sber 2000-family sets expose an OEM-style SDX model code rather than
+    // a readable Sber/Salute manufacturer string in Android build properties.
+    val sberModelCode = Build.MODEL.orEmpty().uppercase().matches(Regex("^SDX-\\d{2}[A-Z].*"))
 
     return when {
-        "sber" in vendorIdentity || "salut" in vendorIdentity ->
-            "Салют ТВ / Sber (Android-совместимая платформа)"
+        "sber" in vendorIdentity || "salut" in vendorIdentity || sberModelCode ->
+            "Салют ТВ / Sber (совместимость от моделей 2000-й серии)"
         context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ->
             "Android TV / Google TV"
         else -> "Android"
