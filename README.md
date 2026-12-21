@@ -63,3 +63,8 @@ No license has been assigned yet. Third-party code, assets, fonts, and trademark
 
 
 В версии 0.18.0 добавлены скрытие приложений отдельно для каждого профиля (без удаления с устройства), фильтр скрытых приложений и отображение версии приложения в окне управления.
+
+
+## Sber / Salute TV
+
+Installation steps, current APK architecture checks and the physical-device validation matrix are documented in [docs/SBER_TV_COMPATIBILITY.md](docs/SBER_TV_COMPATIBILITY.md).
