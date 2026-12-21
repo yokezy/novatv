@@ -1,5 +1,6 @@
 package app.nova.tv.television
 
+import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -344,6 +345,8 @@ private fun NovaHome(context: Context) {
     var initialLoadComplete by remember { mutableStateOf(false) }
     var networkSnapshot by remember { mutableStateOf<NetworkSnapshot?>(null) }
     var networkLoading by remember { mutableStateOf(false) }
+    var pendingBackup by remember { mutableStateOf<BackupPreview?>(null) }
+    var backupBusy by remember { mutableStateOf(false) }
 
     BackHandler(enabled = selectedSection != 0) {
         selectedSection = 0
@@ -380,6 +383,35 @@ private fun NovaHome(context: Context) {
     }
 
     val refreshScope = rememberCoroutineScope()
+    val exportBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
+        if (uri != null) refreshScope.launch {
+            backupBusy = true
+            val result = runCatching {
+                withContext(Dispatchers.IO) {
+                    val json = createSettingsBackup(context)
+                    context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                        ?: error("Не удалось открыть файл для записи.")
+                }
+            }
+            status = result.fold({ "Резервная копия NOVA сохранена." }, { "Не удалось создать копию: ${it.message ?: "ошибка"}" })
+            backupBusy = false
+        }
+    }
+    val importBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) refreshScope.launch {
+            backupBusy = true
+            val result = runCatching {
+                withContext(Dispatchers.IO) {
+                    val content = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                        ?: error("Не удалось прочитать файл.")
+                    validateSettingsBackup(content)
+                }
+            }
+            result.onSuccess { pendingBackup = it }
+                .onFailure { status = "Резервная копия отклонена: ${it.message ?: "ошибка проверки"}" }
+            backupBusy = false
+        }
+    }
     val activityLifecycle = (context as? ComponentActivity)?.lifecycle
     DisposableEffect(activityLifecycle) {
         if (activityLifecycle == null) {
@@ -813,6 +845,18 @@ private fun NovaHome(context: Context) {
                             SettingsShortcut("Приложения по умолчанию", Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS, Modifier.fillMaxWidth(), context) { status = it }
                         }
                         Column(
+                            Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(12.dp)).border(1.dp, PanelBorder, RoundedCornerShape(12.dp)).padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text("РЕЗЕРВНАЯ КОПИЯ НАСТРОЕК", color = Accent, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                            Text("Профили, избранное, скрытые приложения и параметры главного экрана.", color = Subtle, fontSize = 12.sp)
+                            Text("Перед восстановлением NOVA проверяет версию формата и контрольную сумму SHA-256. Системные настройки Android и данные сторонних приложений не входят в копию.", color = Subtle, fontSize = 11.sp)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = { exportBackup.launch("NOVA-Home-settings.json") }, enabled = !backupBusy, modifier = Modifier.weight(1f)) { Text("Создать копию", fontSize = 11.sp) }
+                                OutlinedButton(onClick = { importBackup.launch(arrayOf("application/json", "text/*")) }, enabled = !backupBusy, modifier = Modifier.weight(1f)) { Text("Восстановить", fontSize = 11.sp) }
+                            }
+                        }
+                        Column(
                             Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(12.dp)).padding(18.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -827,6 +871,32 @@ private fun NovaHome(context: Context) {
                 Text(status, color = Subtle, fontSize = 10.sp, maxLines = 2)
             }
         }
+    }
+
+    pendingBackup?.let { backup ->
+        AlertDialog(
+            onDismissRequest = { pendingBackup = null },
+            title = { Text("Восстановить настройки NOVA?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Файл прошёл проверку целостности.")
+                    Text("Параметров: ${backup.preferenceCount}", color = Subtle, fontSize = 12.sp)
+                    Text("Дата создания: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(backup.createdAtEpochMillis))}", color = Subtle, fontSize = 12.sp)
+                    Text("Текущие настройки NOVA будут заменены содержимым копии. Системные настройки и приложения не затрагиваются.", color = Subtle, fontSize = 12.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val result = runCatching { restoreSettingsBackup(context, backup) }
+                    result.onSuccess {
+                        pendingBackup = null
+                        status = "Настройки восстановлены. Перезапускаем NOVA для применения."
+                        (context as? Activity)?.recreate()
+                    }.onFailure { status = "Восстановление не выполнено: ${it.message ?: "ошибка"}" }
+                }) { Text("Восстановить") }
+            },
+            dismissButton = { TextButton(onClick = { pendingBackup = null }) { Text("Отмена") } }
+        )
     }
 
     editingProfile?.let { profile ->
