@@ -75,6 +75,13 @@ private data class HomeApp(
     val isSystem: Boolean
 )
 
+private enum class AppLibraryFilter(val title: String) {
+    ALL("Все"),
+    FAVORITES("Избранное"),
+    USER("Пользовательские"),
+    SYSTEM("Системные")
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -182,6 +189,8 @@ private fun NovaHome(context: Context) {
     var showProfileDelete by remember { mutableStateOf<HomeProfile?>(null) }
     var manageApp by remember { mutableStateOf<HomeApp?>(null) }
     var search by remember { mutableStateOf("") }
+    var appLibraryFilter by remember { mutableStateOf(AppLibraryFilter.ALL) }
+    var appSortDescending by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("NOVA Home готова к работе.") }
     var apps by remember { mutableStateOf(emptyList<HomeApp>()) }
 
@@ -318,12 +327,47 @@ private fun NovaHome(context: Context) {
                         OutlinedTextField(
                             value = search,
                             onValueChange = { search = it },
-                            label = { Text("Поиск приложений") },
+                            label = { Text("Поиск по названию или пакету") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(0.65f)
                         )
-                        Text("Откройте приложение, добавьте его в избранное или вызовите управление. Системные действия всегда подтверждаются Android.", color = Subtle, fontSize = 12.sp)
-                        val visibleApps = apps.filter { it.label.contains(search, true) || it.packageName.contains(search, true) }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            AppLibraryFilter.values().forEach { filter ->
+                                FilterChip(
+                                    selected = appLibraryFilter == filter,
+                                    onClick = { appLibraryFilter = filter },
+                                    label = { Text(filter.title) }
+                                )
+                            }
+                            Spacer(Modifier.weight(1f))
+                            TextButton(onClick = { appSortDescending = !appSortDescending }) {
+                                Text(if (appSortDescending) "Я — А" else "А — Я", color = Accent)
+                            }
+                        }
+                        Text(
+                            "Запускаемые приложения · ${apps.size} всего · ${apps.count { it.isSystem }} системных",
+                            color = Subtle,
+                            fontSize = 12.sp
+                        )
+                        val matchingApps = apps.filter { app ->
+                            val matchesSearch = app.label.contains(search, true) || app.packageName.contains(search, true)
+                            val matchesFilter = when (appLibraryFilter) {
+                                AppLibraryFilter.ALL -> true
+                                AppLibraryFilter.FAVORITES -> app.packageName in activeProfile.favorites
+                                AppLibraryFilter.USER -> !app.isSystem
+                                AppLibraryFilter.SYSTEM -> app.isSystem
+                            }
+                            matchesSearch && matchesFilter
+                        }
+                        val visibleApps = if (appSortDescending) {
+                            matchingApps.sortedByDescending { it.label.lowercase() }
+                        } else {
+                            matchingApps.sortedBy { it.label.lowercase() }
+                        }
                         AppGrid(
                             visibleApps,
                             activeProfile.favorites,
