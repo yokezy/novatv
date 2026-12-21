@@ -254,23 +254,22 @@ private fun discoverApps(context: Context): List<HomeApp> {
     val installed = pm.getInstalledApplications(0)
     return installed.mapNotNull { info ->
         if (info.packageName == context.packageName) return@mapNotNull null
+        val leanbackActivity = runCatching {
+            pm.queryIntentActivities(
+                Intent(Intent.ACTION_MAIN)
+                    .addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
+                    .setPackage(info.packageName),
+                0
+            ).firstOrNull()?.activityInfo
+        }.getOrNull()
         val standardLaunch = pm.getLaunchIntentForPackage(info.packageName)
-        val leanbackActivity = if (standardLaunch == null) {
-            runCatching {
-                pm.queryIntentActivities(
-                    Intent(Intent.ACTION_MAIN)
-                        .addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
-                        .setPackage(info.packageName),
-                    0
-                ).firstOrNull()?.activityInfo
-            }.getOrNull()
-        } else null
-        val launchActivity = standardLaunch?.component?.className ?: leanbackActivity?.name
+        // Prefer the TV-specific entry point whenever the app exposes one.
+        val launchActivity = leanbackActivity?.name ?: standardLaunch?.component?.className
             ?: return@mapNotNull null
-        val launchCategory = if (standardLaunch != null) {
-            Intent.CATEGORY_LAUNCHER
-        } else {
+        val launchCategory = if (leanbackActivity != null) {
             Intent.CATEGORY_LEANBACK_LAUNCHER
+        } else {
+            Intent.CATEGORY_LAUNCHER
         }
         val label = runCatching { pm.getApplicationLabel(info).toString() }
             .getOrDefault(info.packageName)
