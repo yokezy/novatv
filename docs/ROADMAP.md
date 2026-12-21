@@ -52,7 +52,7 @@
 - [x] Detect Sber / Salute TV, Android TV / Google TV and generic Android at runtime and show platform / ABI diagnostics.\n- [x] Report Leanback, touchscreen, Wi-Fi, Bluetooth and Ethernet feature flags, plus visible Android HOME handlers.\n- [x] Improve app-library search, category counts, active category labels and icon sizing.
 - [x] Discover and launch both regular Android apps and TV-only apps that expose `LEANBACK_LAUNCHER`.
 - [x] Keep one universal APK; CI inspects native `.so` payloads and requires `armeabi-v7a` whenever native libraries are packaged.
-- [ ] Validate installation and launch on Sber Salute TV devices, starting with 5000-series and newer.
+- [ ] Validate installation and launch on Sber Salute TV devices, starting with the 2000-series and newer.
 - [ ] Refine app metadata and directional focus behavior across physical devices
 - [x] Persist a profile-specific compact/standard app-card density preference
 - [x] Introduce a restrained monochrome visual system with neutral surfaces and precise focus states
