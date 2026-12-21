@@ -7,6 +7,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.app.ActivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -61,7 +62,11 @@ private data class TvFacts(
     val abis: String,
     val packages: Int,
     val total: Long,
-    val free: Long
+    val free: Long,
+    val hardware: String,
+    val resolution: String,
+    val ramTotal: Long,
+    val ramAvailable: Long
 )
 
 private data class HomeProfile(
@@ -70,7 +75,10 @@ private data class HomeProfile(
     val avatar: String,
     val favorites: Set<String>,
     val compactCards: Boolean = false,
-    val hiddenApps: Set<String> = emptySet()
+    val hiddenApps: Set<String> = emptySet(),
+    val age: Int? = null,
+    val gender: String = "",
+    val avatarUri: String = ""
 )
 
 private data class HomeApp(
@@ -110,7 +118,11 @@ private fun collectFacts(context: Context): TvFacts {
         Build.SUPPORTED_ABIS.joinToString(" · ").ifBlank { "не определено" },
         count,
         stat.totalBytes,
-        stat.availableBytes
+        stat.availableBytes,
+        Build.HARDWARE.orEmpty().ifBlank { "не определено" },
+        "${context.resources.displayMetrics.widthPixels} × ${context.resources.displayMetrics.heightPixels}",
+        (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).let { manager -> ActivityManager.MemoryInfo().also(manager::getMemoryInfo).totalMem },
+        (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).let { manager -> ActivityManager.MemoryInfo().also(manager::getMemoryInfo).availMem }
     )
 }
 
@@ -157,7 +169,10 @@ private fun loadProfiles(context: Context): List<HomeProfile> {
                 item.optString("avatar", item.getString("name").take(1).uppercase()),
                 (0 until favorites.length()).map { favorites.getString(it) }.toSet(),
                 item.optBoolean("compactCards", false),
-                (item.optJSONArray("hiddenApps") ?: JSONArray()).let { hidden -> (0 until hidden.length()).map { hidden.getString(it) }.toSet() }
+                (item.optJSONArray("hiddenApps") ?: JSONArray()).let { hidden -> (0 until hidden.length()).map { hidden.getString(it) }.toSet() },
+                item.optInt("age", -1).takeIf { it > 0 },
+                item.optString("gender", ""),
+                item.optString("avatarUri", "")
             )
         }.ifEmpty { listOf(HomeProfile("default", "Основной", "N", emptySet())) }
     }.getOrElse { listOf(HomeProfile("default", "Основной", "N", emptySet())) }
@@ -178,6 +193,9 @@ private fun saveProfiles(context: Context, profiles: List<HomeProfile>) {
                 .put("favorites", favorites)
                 .put("compactCards", profile.compactCards)
                 .put("hiddenApps", hiddenApps)
+                .put("age", profile.age ?: 0)
+                .put("gender", profile.gender)
+                .put("avatarUri", profile.avatarUri)
         )
     }
     context.getSharedPreferences("nova_home", Context.MODE_PRIVATE)
@@ -210,7 +228,8 @@ private fun discoverApps(context: Context): List<HomeApp> {
         }
         val label = runCatching { pm.getApplicationLabel(info).toString() }
             .getOrDefault(info.packageName)
-        val icon = runCatching { info.loadIcon(pm).toBitmap() }
+        val icon = runCatching { pm.getActivityIcon(ComponentName(info.packageName, launchActivity)).toBitmap() }
+            .recoverCatching { info.loadIcon(pm).toBitmap() }
             .getOrElse { Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888) }
         HomeApp(
             info.packageName,
@@ -224,8 +243,8 @@ private fun discoverApps(context: Context): List<HomeApp> {
 }
 
 private fun android.graphics.drawable.Drawable.toBitmap(): Bitmap {
-    val width = intrinsicWidth.coerceIn(1, 128)
-    val height = intrinsicHeight.coerceIn(1, 128)
+    val width = intrinsicWidth.coerceIn(1, 512)
+    val height = intrinsicHeight.coerceIn(1, 512)
     val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
     setBounds(0, 0, width, height)
@@ -350,7 +369,8 @@ private fun NovaHome(context: Context) {
                                 .border(1.dp, PanelBorder, RoundedCornerShape(18.dp)).padding(24.dp),
                                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
                                 Text("ВАШЕ УСТРОЙСТВО", color = Subtle, fontSize = 9.sp, letterSpacing = 2.sp)
-                                Text("${facts.brand} ${facts.model}", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Medium)
+                                Text("NOVA", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp)
+                                Text("Оболочка для ${facts.model}", color = Subtle, fontSize = 11.sp)
                                 Row(horizontalArrangement = Arrangement.spacedBy(26.dp)) {
                                     Column {
                                         Text(apps.size.toString(), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Medium)
@@ -489,7 +509,12 @@ private fun NovaHome(context: Context) {
                         Text("Настройки", fontSize = 38.sp, fontWeight = FontWeight.SemiBold)
                         SettingPanel("ОБОЛОЧКА", "NOVA Home", "Версия предварительного запуска")
                         SettingPanel("АКТИВНЫЙ ПРОФИЛЬ", activeProfile.name, "Избранное хранится отдельно для каждого профиля")
-                        SettingPanel("УСТРОЙСТВО", "${facts.brand} ${facts.model}", "Android ${facts.android} · API ${facts.api}")
+                        SettingPanel("УСТРОЙСТВО", "NOVA", "${facts.brand} ${facts.model}")
+                        SettingPanel("СИСТЕМА", "Android ${facts.android} · API ${facts.api}", "Производитель: ${facts.brand} · платформа: ${facts.platform}")
+                        SettingPanel("ЭКРАН", facts.resolution, "Текущее логическое разрешение экрана")
+                        SettingPanel("ПРОЦЕССОР / ПЛАТФОРМА", facts.hardware, "Архитектуры устройства: ${facts.abis}")
+                        SettingPanel("ОПЕРАТИВНАЯ ПАМЯТЬ", formatBytes(facts.ramAvailable) + " свободно", "${formatBytes(facts.ramTotal)} всего")
+                        SettingPanel("ХРАНИЛИЩЕ", formatBytes(facts.free) + " доступно", "${formatBytes(facts.total)} общий объём раздела данных")
                         SettingPanel("ПЛАТФОРМА", facts.platform, "ABI устройства: ${facts.abis}. В APK включены armeabi-v7a, arm64-v8a, x86 и x86_64.")
                         Text("БЫСТРЫЙ ДОСТУП К НАСТРОЙКАМ УСТРОЙСТВА", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -636,7 +661,7 @@ private fun AppRail(apps: List<HomeApp>, favorites: Set<String>, onLaunch: (Home
                 border = androidx.compose.foundation.BorderStroke(if (focused) 2.dp else 1.dp, if (focused) Color.White else PanelBorder)) {
                 Row(Modifier.fillMaxSize().padding(16.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-                    Image(app.icon.asImageBitmap(), app.label, Modifier.size(48.dp))
+                    Image(app.icon.asImageBitmap(), app.label, Modifier.size(68.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(app.label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 2)
                         Text("ПРИЛОЖЕНИЕ", color = Subtle, fontSize = 8.sp, letterSpacing = 1.sp)
@@ -694,7 +719,7 @@ private fun AppGrid(
         EmptyPanel("Ничего не найдено", "Попробуйте изменить поисковый запрос или установите приложение.")
     } else {
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 190.dp),
+            columns = GridCells.Adaptive(minSize = 224.dp),
             modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -703,7 +728,7 @@ private fun AppGrid(
                 var focused by remember(app.packageName) { mutableStateOf(false) }
                 Surface(
                     onClick = { onLaunch(app) },
-                    modifier = Modifier.height(if (compactCards) 82.dp else 108.dp).onFocusChanged { focused = it.isFocused }.focusable(),
+                    modifier = Modifier.height(if (compactCards) 112.dp else 142.dp).onFocusChanged { focused = it.isFocused }.focusable(),
                     shape = RoundedCornerShape(12.dp),
                     color = if (focused) Color(0xFF29292D) else Steel,
                     border = androidx.compose.foundation.BorderStroke(if (focused) 2.dp else 1.dp, if (focused) Color.White else PanelBorder)
@@ -716,14 +741,14 @@ private fun AppGrid(
                         Image(
                             bitmap = app.icon.asImageBitmap(),
                             contentDescription = app.label,
-                            modifier = Modifier.size(if (compactCards) 36.dp else 46.dp)
+                            modifier = Modifier.size(if (compactCards) 56.dp else 76.dp)
                         )
                         Column(Modifier.weight(1f)) {
                             Text(app.label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
                             Text(app.packageName, color = Subtle, fontSize = 8.sp, maxLines = 1)
                         }
-                        TextButton(onClick = { onFavorite(app) }) {
-                            Text(if (app.packageName in favorites) "★" else "☆", color = Accent, fontSize = 20.sp)
+                        Surface(onClick = { onFavorite(app) }, shape = CircleShape, color = Color(0xFF303035), modifier = Modifier.size(42.dp).focusable()) {
+                            Box(contentAlignment = Alignment.Center) { Text(if (app.packageName in favorites) "★" else "☆", color = Accent, fontSize = 23.sp) }
                         }
                         TextButton(onClick = { onManage(app) }) {
                             Text("···", color = Accent, fontSize = 18.sp)
