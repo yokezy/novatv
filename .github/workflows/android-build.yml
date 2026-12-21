@@ -40,8 +40,7 @@ jobs:
         run: |
           APK="$(find app/tv/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)"
           test -n "$APK"
-          if unzip -l "$APK" | grep -E 'lib/[^/]+/[^ ]+\\.so
-; then
+          if unzip -l "$APK" | grep -q 'lib/'; then
             echo "Native libraries detected. Revisit the universal APK compatibility claim."
             exit 1
           fi
