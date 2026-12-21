@@ -57,8 +57,12 @@ private fun scanGrantedDangerousPermissions(context: Context): List<AppPermissio
                 val protection = pm.getPermissionInfo(permission, 0).protectionLevel
                 protection and PermissionInfo.PROTECTION_MASK_BASE == PermissionInfo.PROTECTION_DANGEROUS
             }.getOrDefault(false)
-            val isGranted = flags?.getOrNull(index)?.and(PackageInfo.REQUESTED_PERMISSION_GRANTED) != 0 ||
-                (flags == null && pm.checkPermission(permission, packageInfo.packageName) == PackageManager.PERMISSION_GRANTED)
+            val permissionFlags = flags?.getOrNull(index)
+            val isGranted = if (permissionFlags != null) {
+                permissionFlags and PackageInfo.REQUESTED_PERMISSION_GRANTED != 0
+            } else {
+                pm.checkPermission(permission, packageInfo.packageName) == PackageManager.PERMISSION_GRANTED
+            }
             if (dangerous && isGranted) permission else null
         }
         if (granted.isEmpty()) return@mapNotNull null
