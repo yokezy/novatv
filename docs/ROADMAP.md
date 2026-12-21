@@ -49,13 +49,16 @@
 - [x] Show installed application version details in the app-management panel
 - [x] Hide and restore apps in the NOVA library without uninstalling them, separately per profile
 - [x] Add a hidden-apps filter to the app library
+- [x] Detect Sber / Salute TV, Android TV / Google TV and generic Android at runtime and show platform / ABI diagnostics.
+- [x] Keep a single ABI-independent APK for supported 32-bit and 64-bit Android TV firmware (no native `.so` payload).
+- [ ] Validate installation and launch on Sber Salute TV devices, starting with 5000-series and newer.
 - [ ] Refine app metadata and directional focus behavior across physical devices
 - [x] Persist a profile-specific compact/standard app-card density preference
 - [x] Introduce a restrained monochrome visual system with neutral surfaces and precise focus states
 - [x] Replace the fixed sidebar with horizontal top navigation
 - [x] Add an editorial split hero and horizontal favorites rail
 - [ ] Persist additional profile-specific appearance and behavior settings
-- [ ] Validate default-home selection and directional focus on physical TV devices
+- [ ] Validate default-home selection and directional focus on physical TV devices, including whether Sber firmware allows third-party HOME role selection.
 - [ ] Add APK package/signature metadata review before installer hand-off
 - [x] Add standard Android settings hand-offs for Wi-Fi, display, sound, storage, apps and general settings
 - [x] Refresh installed-app inventory and device facts when NOVA Home returns to the foreground
