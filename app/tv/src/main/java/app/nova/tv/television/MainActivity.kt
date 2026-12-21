@@ -541,20 +541,28 @@ private fun NovaHome(context: Context) {
                         OutlinedTextField(
                             value = search,
                             onValueChange = { search = it },
-                            label = { Text("Поиск по названию или пакету") },
+                            label = { Text("Найти приложение") },
+                            placeholder = { Text("Название или имя пакета") },
                             singleLine = true,
-                            modifier = Modifier.fillMaxWidth(0.65f)
+                            modifier = Modifier.fillMaxWidth()
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(9.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             AppLibraryFilter.values().forEach { filter ->
+                                val count = when (filter) {
+                                    AppLibraryFilter.ALL -> apps.size
+                                    AppLibraryFilter.FAVORITES -> apps.count { it.packageName in activeProfile.favorites }
+                                    AppLibraryFilter.USER -> apps.count { !it.isSystem }
+                                    AppLibraryFilter.SYSTEM -> apps.count { it.isSystem }
+                                    AppLibraryFilter.HIDDEN -> apps.count { it.packageName in activeProfile.hiddenApps }
+                                }
                                 FilterChip(
                                     selected = appLibraryFilter == filter,
                                     onClick = { appLibraryFilter = filter },
-                                    label = { Text(filter.title) }
+                                    label = { Text("${filter.title}  $count", maxLines = 1) }
                                 )
                             }
                             Spacer(Modifier.weight(1f))
@@ -562,11 +570,22 @@ private fun NovaHome(context: Context) {
                                 Text(if (appSortDescending) "Я — А" else "А — Я", color = Accent)
                             }
                         }
-                        Text(
-                            "Запускаемые приложения · ${apps.size} всего · ${apps.count { it.isSystem }} системных",
-                            color = Subtle,
-                            fontSize = 12.sp
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                when (appLibraryFilter) {
+                                    AppLibraryFilter.ALL -> "ВСЯ БИБЛИОТЕКА"
+                                    AppLibraryFilter.FAVORITES -> "ВАШЕ ИЗБРАННОЕ"
+                                    AppLibraryFilter.USER -> "ПОЛЬЗОВАТЕЛЬСКИЕ ПРИЛОЖЕНИЯ"
+                                    AppLibraryFilter.SYSTEM -> "СИСТЕМНЫЕ ПРИЛОЖЕНИЯ"
+                                    AppLibraryFilter.HIDDEN -> "СКРЫТЫЕ ПРИЛОЖЕНИЯ"
+                                },
+                                color = Subtle,
+                                fontSize = 10.sp,
+                                letterSpacing = 1.6.sp,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text("${apps.size} доступно", color = Subtle, fontSize = 11.sp)
+                        }
                         val matchingApps = apps.filter { app ->
                             val matchesSearch = app.label.contains(search, true) || app.packageName.contains(search, true)
                             val matchesFilter = when (appLibraryFilter) {
@@ -991,7 +1010,7 @@ private fun AppGrid(
                 var focused by remember(app.packageName) { mutableStateOf(false) }
                 Surface(
                     onClick = { onLaunch(app) },
-                    modifier = Modifier.height(if (compactCards) 112.dp else 142.dp).onFocusChanged { focused = it.isFocused }.focusable(),
+                    modifier = Modifier.height(if (compactCards) 116.dp else 150.dp).onFocusChanged { focused = it.isFocused }.focusable(),
                     shape = RoundedCornerShape(12.dp),
                     color = if (focused) Color(0xFF29292D) else Steel,
                     border = androidx.compose.foundation.BorderStroke(if (focused) 2.dp else 1.dp, if (focused) Color.White else PanelBorder)
@@ -1004,10 +1023,10 @@ private fun AppGrid(
                         Image(
                             bitmap = app.icon.asImageBitmap(),
                             contentDescription = app.label,
-                            modifier = Modifier.size(if (compactCards) 56.dp else 76.dp)
+                            modifier = Modifier.size(if (compactCards) 60.dp else 84.dp)
                         )
                         Column(Modifier.weight(1f)) {
-                            Text(app.label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                            Text(app.label, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
                             Text(app.packageName, color = Subtle, fontSize = 8.sp, maxLines = 1)
                         }
                         Surface(onClick = { onFavorite(app) }, shape = CircleShape, color = Color(0xFF303035), modifier = Modifier.size(42.dp).focusable()) {
