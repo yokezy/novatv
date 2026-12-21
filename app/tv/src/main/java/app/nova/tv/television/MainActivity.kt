@@ -7,6 +7,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.BitmapFactory
 import android.app.ActivityManager
 import android.net.Uri
 import android.os.Build
@@ -34,6 +35,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -262,6 +265,19 @@ private fun NovaHome(context: Context) {
     var showCreateProfile by remember { mutableStateOf(false) }
     var newProfileName by remember { mutableStateOf("") }
     var showProfileDelete by remember { mutableStateOf<HomeProfile?>(null) }
+    var editingProfile by remember { mutableStateOf<HomeProfile?>(null) }
+    var profileAgeInput by remember { mutableStateOf("") }
+    var profileGenderInput by remember { mutableStateOf("") }
+    val chooseProfilePhoto = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        val target = editingProfile
+        if (uri != null && target != null) {
+            runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            val updated = target.copy(avatarUri = uri.toString())
+            persistProfiles(profiles.map { if (it.id == updated.id) updated else it })
+            editingProfile = updated
+            status = "Фотография профиля обновлена."
+        }
+    }
     var manageApp by remember { mutableStateOf<HomeApp?>(null) }
     var search by remember { mutableStateOf("") }
     var appLibraryFilter by remember { mutableStateOf(AppLibraryFilter.ALL) }
@@ -493,12 +509,13 @@ private fun NovaHome(context: Context) {
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(14.dp)
                                 ) {
-                                    ProfileAvatar(profile.avatar, 48)
+                                    ProfileAvatar(profile.avatar, 48, profile.avatarUri)
                                     Column(Modifier.weight(1f)) {
                                         Text(profile.name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                                         Text("${profile.favorites.size} избранных приложений", color = Subtle, fontSize = 11.sp)
                                     }
                                     if (profile.id == activeId) Text("АКТИВЕН", color = Accent, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                                    TextButton(onClick = { editingProfile = profile; profileAgeInput = profile.age?.toString() ?: ""; profileGenderInput = profile.gender }) { Text("Изменить") }
                                     if (profiles.size > 1) TextButton(onClick = { showProfileDelete = profile }) { Text("Удалить") }
                                 }
                             }
@@ -550,6 +567,31 @@ private fun NovaHome(context: Context) {
                 Text(status, color = Subtle, fontSize = 10.sp, maxLines = 2)
             }
         }
+    }
+
+    editingProfile?.let { profile ->
+        AlertDialog(
+            onDismissRequest = { editingProfile = null },
+            title = { Text("Профиль «${profile.name}»") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ProfileAvatar(profile.avatar, 76, profile.avatarUri)
+                    OutlinedTextField(value = profileAgeInput, onValueChange = { profileAgeInput = it.filter(Char::isDigit).take(3) }, label = { Text("Возраст") }, singleLine = true)
+                    OutlinedTextField(value = profileGenderInput, onValueChange = { profileGenderInput = it.take(24) }, label = { Text("Пол (по желанию)") }, singleLine = true)
+                    TextButton(onClick = { chooseProfilePhoto.launch(arrayOf("image/*")) }) { Text("Выбрать фотографию") }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val age = profileAgeInput.toIntOrNull()?.takeIf { it in 1..120 }
+                    val updated = profile.copy(age = age, gender = profileGenderInput.trim())
+                    persistProfiles(profiles.map { if (it.id == updated.id) updated else it })
+                    editingProfile = null
+                    status = "Настройки профиля сохранены."
+                }) { Text("Сохранить") }
+            },
+            dismissButton = { TextButton(onClick = { editingProfile = null }) { Text("Отмена") } }
+        )
     }
 
     if (showCreateProfile) {
@@ -696,12 +738,16 @@ private fun NavigationItem(label: String, selected: Boolean, onClick: () -> Unit
 }
 
 @Composable
-private fun ProfileAvatar(text: String, size: Int) {
-    Box(
-        Modifier.size(size.dp).background(Color(0xFF303035), CircleShape),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text.take(1).uppercase(), color = Ink, fontSize = (size / 2.4).sp, fontWeight = FontWeight.Black)
+private fun ProfileAvatar(text: String, size: Int, avatarUri: String = "") {
+    val context = LocalContext.current
+    val photo = remember(avatarUri) {
+        if (avatarUri.isBlank()) null else runCatching {
+            context.contentResolver.openInputStream(Uri.parse(avatarUri))?.use { BitmapFactory.decodeStream(it) }
+        }.getOrNull()
+    }
+    Box(Modifier.size(size.dp).background(Color(0xFF303035), CircleShape), contentAlignment = Alignment.Center) {
+        if (photo != null) Image(photo.asImageBitmap(), "Фото профиля", Modifier.fillMaxSize().clip(CircleShape))
+        else Text(text.take(1).uppercase(), color = Ink, fontSize = (size / 2.4).sp, fontWeight = FontWeight.Black)
     }
 }
 
