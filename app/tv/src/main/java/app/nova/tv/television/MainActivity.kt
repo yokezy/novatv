@@ -1001,16 +1001,33 @@ private fun NavigationItem(label: String, selected: Boolean, onClick: () -> Unit
     }
 }
 
+private fun decodeAvatarThumbnail(context: Context, uri: Uri): Bitmap? {
+    val resolver = context.contentResolver
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return null
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+
+    var sampleSize = 1
+    while (bounds.outWidth / sampleSize > 256 || bounds.outHeight / sampleSize > 256) {
+        sampleSize *= 2
+    }
+    val options = BitmapFactory.Options().apply {
+        inSampleSize = sampleSize
+        inPreferredConfig = Bitmap.Config.ARGB_8888
+    }
+    return resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+}
+
 @Composable
 private fun ProfileAvatar(text: String, size: Int, avatarUri: String = "") {
     val context = LocalContext.current
-    val photo = remember(avatarUri) {
-        if (avatarUri.isBlank()) null else runCatching {
-            context.contentResolver.openInputStream(Uri.parse(avatarUri))?.use { BitmapFactory.decodeStream(it) }
-        }.getOrNull()
+    val photo by produceState<Bitmap?>(initialValue = null, avatarUri) {
+        value = if (avatarUri.isBlank()) null else withContext(Dispatchers.IO) {
+            runCatching { decodeAvatarThumbnail(context, Uri.parse(avatarUri)) }.getOrNull()
+        }
     }
     Box(Modifier.size(size.dp).background(Color(0xFF303035), CircleShape), contentAlignment = Alignment.Center) {
-        if (photo != null) Image(photo.asImageBitmap(), "Фото профиля", Modifier.fillMaxSize().clip(CircleShape))
+        if (photo != null) Image(photo!!.asImageBitmap(), "Фото профиля", Modifier.fillMaxSize().clip(CircleShape))
         else Text(text.take(1).uppercase(), color = Ink, fontSize = (size / 2.4).sp, fontWeight = FontWeight.Black)
     }
 }

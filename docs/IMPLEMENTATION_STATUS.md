@@ -1,4 +1,4 @@
-# Implementation status — NOVA Home 0.28.3 (build pending; physical device validation pending)
+# Implementation status — NOVA Home 0.28.4 (build pending; physical device validation pending)
 
 ## Implemented
 - Android TV application target with a shared domain-model module.
@@ -135,3 +135,10 @@ NOVA OS is a future AOSP-based firmware target, not a feature that can be enable
 - Prevent the initial activity resume event from starting a second package inventory scan while the first asynchronous inventory and device-facts load is still running.
 - Keep foreground refresh behavior for later returns to NOVA Home, so newly installed or removed applications continue to appear without restarting the launcher.
 - Initial loading and subsequent refreshes remain on the IO dispatcher; physical startup-time and remote-navigation checks are still required on target TVs.
+
+
+## Profile photo decoding — 0.28.4
+- Move avatar image decoding off the Compose UI thread to the IO dispatcher.
+- Read image bounds first and downsample large photos to a maximum 256-pixel edge before decoding the bitmap used by the profile avatar.
+- Keep the existing fallback initials visible while a photo is loading or if its URI cannot be decoded.
+- This reduces transient memory pressure and avoids synchronous image decoding during composition; physical validation on target TVs remains pending.
