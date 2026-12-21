@@ -62,6 +62,10 @@
 - [x] Show recently opened and recently installed apps on the Home screen
 - [ ] Connect a real film/series catalogue provider for new releases and recommendations
 - [ ] Integrate supported media services for watch-progress / continue-watching data
+- [x] Add Home widget visibility preferences for Favorites, Recent apps, Recently installed apps, and Device status
+- [x] Add launcher-wide app/package search entry point
+- [ ] Move Home widget layout and visibility preferences into each individual NOVA profile
+- [ ] Connect a real film/series catalogue provider for unified content search
 - [ ] Persist additional profile-specific appearance and behavior settings
 - [ ] Validate default-home selection and directional focus on physical TV devices, including whether Sber firmware allows third-party HOME role selection.
 - [ ] Add APK package/signature metadata review before installer hand-off
