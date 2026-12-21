@@ -65,7 +65,8 @@ private data class HomeProfile(
     val name: String,
     val avatar: String,
     val favorites: Set<String>,
-    val compactCards: Boolean = false
+    val compactCards: Boolean = false,
+    val hiddenApps: Set<String> = emptySet()
 )
 
 private data class HomeApp(
@@ -79,7 +80,8 @@ private enum class AppLibraryFilter(val title: String) {
     ALL("Все"),
     FAVORITES("Избранное"),
     USER("Пользовательские"),
-    SYSTEM("Системные")
+    SYSTEM("Системные"),
+    HIDDEN("Скрытые")
 }
 
 class MainActivity : ComponentActivity() {
@@ -126,7 +128,8 @@ private fun loadProfiles(context: Context): List<HomeProfile> {
                 item.getString("name"),
                 item.optString("avatar", item.getString("name").take(1).uppercase()),
                 (0 until favorites.length()).map { favorites.getString(it) }.toSet(),
-                item.optBoolean("compactCards", false)
+                item.optBoolean("compactCards", false),
+                (item.optJSONArray("hiddenApps") ?: JSONArray()).let { hidden -> (0 until hidden.length()).map { hidden.getString(it) }.toSet() }
             )
         }.ifEmpty { listOf(HomeProfile("default", "Основной", "N", emptySet())) }
     }.getOrElse { listOf(HomeProfile("default", "Основной", "N", emptySet())) }
@@ -137,6 +140,8 @@ private fun saveProfiles(context: Context, profiles: List<HomeProfile>) {
     profiles.forEach { profile ->
         val favorites = JSONArray()
         profile.favorites.forEach(favorites::put)
+        val hiddenApps = JSONArray()
+        profile.hiddenApps.forEach(hiddenApps::put)
         array.put(
             JSONObject()
                 .put("id", profile.id)
@@ -144,6 +149,7 @@ private fun saveProfiles(context: Context, profiles: List<HomeProfile>) {
                 .put("avatar", profile.avatar)
                 .put("favorites", favorites)
                 .put("compactCards", profile.compactCards)
+                .put("hiddenApps", hiddenApps)
         )
     }
     context.getSharedPreferences("nova_home", Context.MODE_PRIVATE)
@@ -312,7 +318,7 @@ private fun NovaHome(context: Context) {
                             Text("Избранное", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                             Text("${activeProfile.favorites.size} ПРИЛОЖЕНИЙ", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
                         }
-                        val favorites = apps.filter { it.packageName in activeProfile.favorites }
+                        val favorites = apps.filter { it.packageName in activeProfile.favorites && it.packageName !in activeProfile.hiddenApps }
                         if (favorites.isEmpty()) {
                             EmptyPanel("Пока ничего нет", "Добавьте приложения в избранное — они появятся здесь.")
                         } else {
@@ -360,6 +366,7 @@ private fun NovaHome(context: Context) {
                                 AppLibraryFilter.FAVORITES -> app.packageName in activeProfile.favorites
                                 AppLibraryFilter.USER -> !app.isSystem
                                 AppLibraryFilter.SYSTEM -> app.isSystem
+                                AppLibraryFilter.HIDDEN -> app.packageName in activeProfile.hiddenApps
                             }
                             matchesSearch && matchesFilter
                         }
@@ -374,7 +381,8 @@ private fun NovaHome(context: Context) {
                             activeProfile.compactCards,
                             onLaunch = { launchApp(context, it) { status = "Не удалось открыть приложение: $it" } },
                             onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } },
-                            onManage = { manageApp = it }
+                            onManage = { manageApp = it },
+                            hiddenApps = activeProfile.hiddenApps
                         )
                     }
                     2 -> {
@@ -502,6 +510,8 @@ private fun NovaHome(context: Context) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(app.packageName, color = Subtle, fontSize = 12.sp)
+                    Text(appVersionLabel(context, app.packageName), color = Subtle, fontSize = 11.sp)
+                    Text(if (app.isSystem) "Системное приложение" else "Пользовательское приложение", color = Subtle, fontSize = 11.sp)
                     Text(
                         if (app.isSystem) "Системное приложение. NOVA не предлагает удаление системных компонентов."
                         else "Управление передаётся системным настройкам Android. Удаление потребует отдельного подтверждения.",
@@ -511,6 +521,13 @@ private fun NovaHome(context: Context) {
             },
             confirmButton = {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = {
+                        val wasHidden = app.packageName in activeProfile.hiddenApps
+                        val updated = if (wasHidden) activeProfile.copy(hiddenApps = activeProfile.hiddenApps - app.packageName) else activeProfile.copy(hiddenApps = activeProfile.hiddenApps + app.packageName)
+                        persistProfiles(profiles.map { if (it.id == updated.id) updated else it })
+                        status = if (wasHidden) "Приложение возвращено в библиотеку NOVA." else "Приложение скрыто только в профиле «${activeProfile.name}». Оно осталось установленным."
+                        manageApp = null
+                    }) { Text(if (app.packageName in activeProfile.hiddenApps) "Показать" else "Скрыть") }
                     TextButton(onClick = {
                         openAppDetails(context, app) { status = it }
                         manageApp = null
@@ -619,7 +636,8 @@ private fun AppGrid(
     compactCards: Boolean,
     onLaunch: (HomeApp) -> Unit,
     onFavorite: (HomeApp) -> Unit,
-    onManage: (HomeApp) -> Unit
+    onManage: (HomeApp) -> Unit,
+    hiddenApps: Set<String>
 ) {
     if (apps.isEmpty()) {
         EmptyPanel("Ничего не найдено", "Попробуйте изменить поисковый запрос или установите приложение.")
@@ -726,6 +744,19 @@ private fun EmptyPanel(title: String, detail: String) {
         Text(title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         Text(detail, color = Subtle, fontSize = 12.sp)
     }
+}
+
+private fun appVersionLabel(context: Context, packageName: String): String {
+    return runCatching {
+        @Suppress("DEPRECATION")
+        val info = context.packageManager.getPackageInfo(packageName, 0)
+        val versionName = info.versionName?.takeIf { it.isNotBlank() } ?: "без номера версии"
+        val versionCode = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else {
+            @Suppress("DEPRECATION")
+            info.versionCode.toLong()
+        }
+        "Версия $versionName · сборка $versionCode"
+    }.getOrDefault("Версия недоступна")
 }
 
 private fun openAppDetails(context: Context, app: HomeApp, onStatus: (String) -> Unit) {
