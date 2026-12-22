@@ -81,7 +81,7 @@ private object CinemaLibrary {
 
     fun isSupportedUrl(value: String): Boolean {
         val parsed = runCatching { Uri.parse(value.trim()) }.getOrNull() ?: return false
-        return parsed.scheme in listOf("https", "http") && !parsed.host.isNullOrBlank()
+        return (parsed.scheme == "https" || parsed.scheme == "http") && !parsed.host.isNullOrBlank()
     }
 }
 
@@ -121,8 +121,8 @@ internal fun CinemaScreen(
     fun openEntry(entry: CinemaEntry) {
         runCatching {
             val uri = Uri.parse(entry.url)
-            val videoFile = uri.lastPathSegment?.substringAfterLast('.', "")?.lowercase() in
-                setOf("mp4", "mkv", "webm", "avi", "mov", "m4v", "mpeg", "mpg")
+            val videoExtension = uri.lastPathSegment?.substringAfterLast('.', "")?.lowercase()
+            val videoFile = videoExtension != null && videoExtension in setOf("mp4", "mkv", "webm", "avi", "mov", "m4v", "mpeg", "mpg")
             val intent = Intent(Intent.ACTION_VIEW, uri).apply {
                 if (videoFile) setDataAndType(uri, "video/*")
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
