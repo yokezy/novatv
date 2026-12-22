@@ -36,9 +36,9 @@ import app.nova.tv.core.model.HealthFinding
 import app.nova.tv.core.model.HealthSeverity
 import app.nova.tv.core.model.MaintenanceAssessment
 
-private val MaintenancePanel = Color(0xFF171719)
-private val MaintenanceBorder = Color(0xFF343438)
-private val MaintenanceMuted = Color(0xFF98989F)
+private val MaintenancePanel = NovaDesign.Surface
+private val MaintenanceBorder = NovaDesign.Divider
+private val MaintenanceMuted = NovaDesign.Secondary
 
 private data class AppPermissionAudit(
     val label: String,
@@ -127,22 +127,22 @@ internal fun MaintenanceCenter(
     }
 
     Column(
-        Modifier.fillMaxWidth().background(MaintenancePanel, RoundedCornerShape(14.dp))
-            .border(1.dp, MaintenanceBorder, RoundedCornerShape(14.dp)).padding(18.dp),
+        Modifier.fillMaxWidth().background(MaintenancePanel, RoundedCornerShape(NovaDesign.RadiusLarge))
+            .border(1.dp, MaintenanceBorder, RoundedCornerShape(NovaDesign.RadiusLarge)).padding(22.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("ЦЕНТР ОБСЛУЖИВАНИЯ", color = Color.White, fontSize = 10.sp, letterSpacing = 1.8.sp)
+        Text("ЦЕНТР ОБСЛУЖИВАНИЯ", color = NovaDesign.Primary, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.8.sp)
         Text(
             when {
                 warnings > 0 -> "Требуется внимание"
                 findings.any { it.severity == HealthSeverity.NOTICE } -> "Есть ограничения данных"
                 else -> "Критичных признаков не обнаружено"
             },
-            color = Color.White, fontSize = 21.sp
+            color = Color.White, fontSize = NovaDesign.PanelTitleSize
         )
         Text(
             "Проверка использует сведения Android. NOVA не завершает процессы, не удаляет кэш и не меняет системные приложения без разрешения.",
-            color = MaintenanceMuted, fontSize = 11.sp
+            color = MaintenanceMuted, fontSize = NovaDesign.MetadataSize
         )
         findings.forEach { finding -> MaintenanceFindingRow(finding) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -169,25 +169,25 @@ internal fun MaintenanceCenter(
         ) { Text("Открыть управление приложениями") }
 
         Column(
-            Modifier.fillMaxWidth().background(Color(0xFF202023), RoundedCornerShape(12.dp)).padding(15.dp),
+            Modifier.fillMaxWidth().background(NovaDesign.SurfaceRaised, RoundedCornerShape(NovaDesign.RadiusMedium)).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
             Text("ЦЕНТР КОНФИДЕНЦИАЛЬНОСТИ", color = Color.White, fontSize = 10.sp, letterSpacing = 1.6.sp)
             Text(
                 permissionAudit?.let { "${it.size} приложений имеют выданные опасные разрешения" }
                     ?: "Собираем сведения о выданных разрешениях…",
-                color = Color.White, fontSize = 16.sp
+                color = Color.White, fontSize = NovaDesign.HeadingSize
             )
             Text(
                 "Показываются только опасные разрешения Android, которые уже выданы приложениям. NOVA ничего не отзывает и не читает личные данные.",
                 color = MaintenanceMuted, fontSize = 11.sp
             )
             if (permissionAudit != null && permissionAudit!!.isEmpty()) {
-                Text("Выданных опасных разрешений не обнаружено.", color = MaintenanceMuted, fontSize = 12.sp)
+                Text("Выданных опасных разрешений не обнаружено.", color = MaintenanceMuted, fontSize = NovaDesign.CaptionSize)
             }
             permissionAudit.orEmpty().take(10).forEach { app ->
                 Column(
-                    Modifier.fillMaxWidth().background(MaintenancePanel, RoundedCornerShape(9.dp)).padding(11.dp),
+                    Modifier.fillMaxWidth().background(MaintenancePanel, RoundedCornerShape(NovaDesign.RadiusSmall)).padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
@@ -234,12 +234,12 @@ private fun MaintenanceFindingRow(finding: HealthFinding) {
         HealthSeverity.WARNING -> "ПРОВЕРИТЬ"
     }
     Column(
-        Modifier.fillMaxWidth().background(Color(0xFF202023), RoundedCornerShape(10.dp)).padding(13.dp),
+        Modifier.fillMaxWidth().background(Color(0xFF202023), RoundedCornerShape(NovaDesign.RadiusSmall)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Text(finding.title, color = Color.White, fontSize = 13.sp)
-            Text(marker, color = if (finding.severity == HealthSeverity.WARNING) Color(0xFFFFC078) else MaintenanceMuted, fontSize = 9.sp, letterSpacing = 1.sp)
+            Text(finding.title, color = Color.White, fontSize = NovaDesign.BodySize)
+            Text(marker, color = if (finding.severity == HealthSeverity.WARNING) Color(0xFFFFC078) else MaintenanceMuted, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.sp)
         }
         Text(finding.detail, color = MaintenanceMuted, fontSize = 11.sp)
     }
