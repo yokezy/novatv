@@ -526,7 +526,7 @@ private fun NovaHome(context: Context) {
                         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             Box(
                                 Modifier.fillMaxWidth().height(316.dp).clip(RoundedCornerShape(NovaDesign.RadiusHero))
-                                    .background(NovaDesign.HeroSurface)
+                                    .background(NovaDesign.SurfaceRaised)
                                     .border(1.dp, PanelBorder, RoundedCornerShape(NovaDesign.RadiusHero))
                                     .padding(horizontal = 42.dp, vertical = 34.dp)
                             ) {
@@ -535,7 +535,7 @@ private fun NovaHome(context: Context) {
                                     Text("Ваш экран.\nВаш выбор.", color = Color.White, fontSize = 46.sp, lineHeight = 52.sp, fontWeight = FontWeight.Light, letterSpacing = (-1.5).sp)
                                     Text("Ваши приложения, избранное и управление телевизором — в едином пространстве.", color = Color(0xFFB8B8BE), fontSize = 16.sp, lineHeight = 23.sp)
                                     Spacer(Modifier.height(4.dp))
-                                    Surface(onClick = { selectedSection = 1 }, modifier = Modifier.width(226.dp).height(50.dp).focusable(), shape = RoundedCornerShape(14.dp), color = Color(0xFFF2F2F4)) {
+                                    Surface(onClick = { selectedSection = 1 }, modifier = Modifier.width(226.dp).height(50.dp).focusable(), shape = RoundedCornerShape(NovaDesign.RadiusMedium), color = Color(0xFFF2F2F4)) {
                                         Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                             Text("Открыть приложения", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                             Spacer(Modifier.weight(1f))
@@ -1232,7 +1232,7 @@ private fun NavigationItem(label: String, selected: Boolean, onClick: () -> Unit
         onClick = onClick,
         selected = selected,
         modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
-        shape = RoundedCornerShape(9.dp)
+        shape = RoundedCornerShape(NovaDesign.RadiusSmall)
     ) {
         Text(
             label,
@@ -1311,15 +1311,10 @@ private fun AppGrid(
 
 @Composable
 private fun MetricCard(label: String, value: String, detail: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier.background(NovaDesign.SurfaceRaised, RoundedCornerShape(NovaDesign.RadiusMedium))
-            .border(1.dp, PanelBorder, RoundedCornerShape(NovaDesign.RadiusMedium))
-            .padding(22.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(label, color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.6.sp)
-        Text(value, color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Medium)
-        Text(detail, color = Subtle, fontSize = NovaDesign.CaptionSize)
+    NovaPanel(modifier = modifier, padding = 22.dp) {
+        Text(label, color = NovaDesign.Muted, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.4.sp)
+        Text(value, color = NovaDesign.Primary, fontSize = 27.sp, fontWeight = FontWeight.Medium)
+        Text(detail, color = NovaDesign.Secondary, fontSize = NovaDesign.CaptionSize)
     }
 }
 
@@ -1340,34 +1335,45 @@ private fun SettingsShortcut(
                 onStatus("Раздел «$label» не поддерживается этой прошивкой.")
             }
         },
-        modifier = modifier.heightIn(min = 52.dp)
+        modifier = modifier.heightIn(min = 58.dp),
+        shape = RoundedCornerShape(NovaDesign.RadiusSmall),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = NovaDesign.Primary),
+        border = androidx.compose.foundation.BorderStroke(1.dp, NovaDesign.Divider)
     ) {
-        Text(label, fontSize = 11.sp, maxLines = 1)
+        Text(label, fontSize = NovaDesign.BodySize, maxLines = 1)
     }
 }
 
 @Composable
-private fun SettingPanel(label: String, value: String, detail: String) {
+private fun NovaPanel(
+    modifier: Modifier = Modifier,
+    padding: androidx.compose.ui.unit.Dp = 22.dp,
+    content: @Composable ColumnScope.() -> Unit
+) {
     Column(
-        Modifier.fillMaxWidth().background(NovaDesign.SurfaceRaised, RoundedCornerShape(NovaDesign.RadiusMedium))
-            .border(1.dp, PanelBorder, RoundedCornerShape(NovaDesign.RadiusMedium)).padding(horizontal = 24.dp, vertical = 22.dp),
-        verticalArrangement = Arrangement.spacedBy(5.dp)
-    ) {
-        Text(label, color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.5.sp)
-        Text(value, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Medium)
-        Text(detail, color = Subtle, fontSize = NovaDesign.CaptionSize)
+        modifier
+            .background(NovaDesign.Surface, RoundedCornerShape(NovaDesign.RadiusMedium))
+            .border(1.dp, NovaDesign.Divider, RoundedCornerShape(NovaDesign.RadiusMedium))
+            .padding(padding),
+        verticalArrangement = Arrangement.spacedBy(NovaDesign.PanelContentGap),
+        content = content
+    )
+}
+
+@Composable
+private fun SettingPanel(label: String, value: String, detail: String) {
+    NovaPanel(Modifier.fillMaxWidth(), padding = 22.dp) {
+        Text(label, color = NovaDesign.Muted, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.3.sp)
+        Text(value, color = NovaDesign.Primary, fontSize = NovaDesign.PanelValueSize, fontWeight = FontWeight.Medium)
+        Text(detail, color = NovaDesign.Secondary, fontSize = NovaDesign.CaptionSize)
     }
 }
 
 @Composable
 private fun EmptyPanel(title: String, detail: String) {
-    Column(
-        Modifier.fillMaxWidth().background(NovaDesign.SurfaceRaised, RoundedCornerShape(NovaDesign.RadiusMedium))
-            .border(1.dp, PanelBorder, RoundedCornerShape(NovaDesign.RadiusMedium)).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(7.dp)
-    ) {
-        Text(title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Medium)
-        Text(detail, color = Subtle, fontSize = 12.sp)
+    NovaPanel(Modifier.fillMaxWidth(), padding = 24.dp) {
+        Text(title, color = NovaDesign.Primary, fontSize = NovaDesign.PanelTitleSize, fontWeight = FontWeight.Medium)
+        Text(detail, color = NovaDesign.Secondary, fontSize = NovaDesign.BodySize, lineHeight = 20.sp)
     }
 }
 
