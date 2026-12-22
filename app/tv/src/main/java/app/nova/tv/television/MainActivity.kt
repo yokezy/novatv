@@ -496,14 +496,9 @@ private fun NovaHome(context: Context) {
                     Text("HOME", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 3.4.sp)
                 }
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(NovaDesign.NavigationGap), verticalAlignment = Alignment.CenterVertically) {
-                    listOf("Главная", "Приложения", "Кино", "Поиск", "Настройки").forEachIndexed { index, label ->
-                        TopNavigationItem(label, if (index == 3) false else selectedSection == index) {
-                            if (index == 3) {
-                                globalSearch = ""
-                                showGlobalSearch = true
-                            } else {
-                                selectedSection = index
-                            }
+                    listOf("Главная", "Приложения", "Кино").forEachIndexed { index, label ->
+                        TopNavigationItem(label, selectedSection == index) {
+                            selectedSection = index
                         }
                     }
                 }
@@ -1164,14 +1159,14 @@ private fun AvatarNavigationOverlay(
             contentAlignment = Alignment.CenterStart
         ) {
             Column(
-                Modifier.fillMaxHeight().width(372.dp)
-                    .background(NovaDesign.Surface)
-                    .border(1.dp, PanelBorder)
-                    .padding(horizontal = 30.dp, vertical = 34.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                Modifier.fillMaxHeight().width(416.dp)
+                    .background(NovaDesign.Canvas)
+                    .padding(start = 38.dp, end = 34.dp, top = 38.dp, bottom = 30.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text("NOVA", color = NovaDesign.Primary, fontSize = NovaDesign.LogoSize, fontWeight = FontWeight.Light, letterSpacing = 6.sp)
-                Spacer(Modifier.height(18.dp))
+                Text("NOVA", color = NovaDesign.Primary, fontSize = 27.sp, fontWeight = FontWeight.Light, letterSpacing = 7.sp)
+                Text("ВАШЕ ПРОСТРАНСТВО", color = NovaDesign.Muted, fontSize = 10.sp, letterSpacing = 2.4.sp)
+                Spacer(Modifier.height(22.dp))
                 NovaTvFocusableSurface(
                     onClick = { onNavigate("Профиль") },
                     modifier = Modifier.fillMaxWidth(),
@@ -1189,8 +1184,10 @@ private fun AvatarNavigationOverlay(
                         }
                     }
                 }
-                Spacer(Modifier.height(16.dp))
-                Text("НАВИГАЦИЯ", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.8.sp)
+                Spacer(Modifier.height(24.dp))
+                Box(Modifier.fillMaxWidth().height(1.dp).background(NovaDesign.Divider))
+                Spacer(Modifier.height(12.dp))
+                Text("РАЗДЕЛЫ", color = NovaDesign.Muted, fontSize = 10.sp, letterSpacing = 2.sp)
                 listOf("Главная", "Приложения", "Кино", "Поиск", "Профиль", "Настройки", "Центр обслуживания").forEach { destination ->
                     val selected = when (destination) {
                         "Главная" -> selectedSection == 0
@@ -1203,7 +1200,9 @@ private fun AvatarNavigationOverlay(
                     NavigationItem(destination, selected) { onNavigate(destination) }
                 }
                 Spacer(Modifier.weight(1f))
-                Text("NOVA HOME", color = NovaDesign.Muted, fontSize = NovaDesign.MetadataSize, letterSpacing = 2.sp)
+                Box(Modifier.fillMaxWidth().height(1.dp).background(NovaDesign.Divider))
+                Spacer(Modifier.height(8.dp))
+                Text("NOVA HOME  ·  TV", color = NovaDesign.Muted, fontSize = 10.sp, letterSpacing = 1.8.sp)
             }
         }
     }
@@ -1212,18 +1211,31 @@ private fun AvatarNavigationOverlay(
 @Composable
 private fun TopNavigationItem(label: String, selected: Boolean, onClick: () -> Unit) {
     var focused by remember(label) { mutableStateOf(false) }
-    NovaTvFocusableSurface(
-        onClick = onClick,
-        selected = selected,
-        modifier = Modifier.onFocusChanged { focused = it.isFocused },
-        shape = RoundedCornerShape(NovaDesign.RadiusSmall)
+    Column(
+        modifier = Modifier
+            .onFocusChanged { focused = it.isFocused }
+            .then(Modifier)
     ) {
-        Text(
-            label,
-            modifier = Modifier.padding(horizontal = 22.dp, vertical = 14.dp),
-            color = if (selected) Ink else if (focused) NovaDesign.Primary else Subtle,
-            fontSize = NovaDesign.HeroBodySize,
-            fontWeight = if (selected || focused) FontWeight.SemiBold else FontWeight.Normal
+        NovaTvFocusableSurface(
+            onClick = onClick,
+            selected = false,
+            modifier = Modifier,
+            shape = RoundedCornerShape(NovaDesign.RadiusSmall)
+        ) {
+            Text(
+                label,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                color = if (selected || focused) NovaDesign.Primary else NovaDesign.Muted,
+                fontSize = NovaDesign.BodySize,
+                fontWeight = if (selected || focused) FontWeight.Medium else FontWeight.Normal
+            )
+        }
+        Box(
+            Modifier
+                .padding(horizontal = 16.dp)
+                .fillMaxWidth()
+                .height(2.dp)
+                .background(if (selected) NovaDesign.Primary else Color.Transparent, RoundedCornerShape(2.dp))
         )
     }
 }
