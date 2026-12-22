@@ -1103,7 +1103,6 @@ private fun AppRail(apps: List<HomeApp>, favorites: Set<String>, onLaunch: (Home
 }
 
 @Composable
-private fun NavigationItem@Composable
 private fun NavigationItem(label: String, selected: Boolean, onClick: () -> Unit) {
     var focused by remember(label) { mutableStateOf(false) }
     Surface(
@@ -1187,7 +1186,6 @@ private fun AppGrid(
 }
 
 @Composable
-private fun MetricCard@Composable
 private fun MetricCard(label: String, value: String, detail: String, modifier: Modifier = Modifier) {
     Column(
         modifier.background(Steel, RoundedCornerShape(14.dp))
