@@ -104,10 +104,20 @@ internal fun CinemaScreen(
     }
 
     fun openZona() {
-        val packages = listOf("mobi.zona", "ru.zona")
-        val launchIntent = packages.firstNotNullOfOrNull { packageName ->
-            context.packageManager.getLaunchIntentForPackage(packageName)
-        }
+        // Do not assume one Zona package ID: store variants and regional builds
+        // can use different application IDs. Resolve an installed app by package
+        // identity or its visible label, then hand off through Android normally.
+        val pm = context.packageManager
+        val zonaApp = runCatching {
+            pm.getInstalledApplications(0).firstOrNull { app ->
+                val packageMatch = app.packageName.contains("zona", ignoreCase = true)
+                val labelMatch = runCatching {
+                    pm.getApplicationLabel(app).toString().contains("zona", ignoreCase = true)
+                }.getOrDefault(false)
+                packageMatch || labelMatch
+            }
+        }.getOrNull()
+        val launchIntent = zonaApp?.let { pm.getLaunchIntentForPackage(it.packageName) }
         val intent = launchIntent ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://w1.zona.im"))
         runCatching {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -122,7 +132,7 @@ internal fun CinemaScreen(
         runCatching {
             val uri = Uri.parse(entry.url)
             val videoExtension = uri.lastPathSegment?.substringAfterLast('.', "")?.lowercase()
-            val videoFile = videoExtension != null && videoExtension in setOf("mp4", "mkv", "webm", "avi", "mov", "m4v", "mpeg", "mpg")
+            val videoFile = videoExtension != null && videoExtension in setOf("mp4", "mkv", "webm", "avi", "mov", "m4v", "mpeg", "mpg", "m3u8", "mpd", "ts")
             val intent = Intent(Intent.ACTION_VIEW, uri).apply {
                 if (videoFile) setDataAndType(uri, "video/*")
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
