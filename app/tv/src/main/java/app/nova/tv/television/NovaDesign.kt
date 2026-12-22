@@ -52,4 +52,7 @@ internal object NovaDesign {
     val SectionTitleSize = 40.sp
     val PanelTitleSize = 19.sp
     val PanelValueSize = 25.sp
+    val LogoSize = 25.sp
+    val HeroBodySize = 16.sp
+    val HeroTitleSize = 46.sp
 }
