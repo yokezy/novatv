@@ -54,6 +54,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -311,6 +313,7 @@ private fun NovaHome(context: Context) {
     var selectedSection by remember { mutableIntStateOf(0) }
     var homeBackdrop by remember(activeId) { mutableIntStateOf(prefs.getInt("home_backdrop_$activeId", prefs.getInt("home_backdrop", 0)).coerceIn(0, 3)) }
     var showControlCenter by remember { mutableStateOf(false) }
+    var showAvatarMenu by remember { mutableStateOf(false) }
     var showGlobalSearch by remember { mutableStateOf(false) }
     var globalSearch by remember { mutableStateOf("") }
     var showFavoritesWidget by remember(activeId) { mutableStateOf(prefs.getBoolean("widget_${activeId}_favorites", prefs.getBoolean("widget_favorites", true))) }
@@ -348,10 +351,14 @@ private fun NovaHome(context: Context) {
     var pendingBackup by remember { mutableStateOf<BackupPreview?>(null) }
     var backupBusy by remember { mutableStateOf(false) }
 
-    BackHandler(enabled = selectedSection != 0) {
-        selectedSection = 0
-        search = ""
-        status = "Открыта главная страница NOVA Home."
+    BackHandler(enabled = showAvatarMenu || selectedSection != 0) {
+        if (showAvatarMenu) {
+            showAvatarMenu = false
+        } else {
+            selectedSection = 0
+            search = ""
+            status = "Открыта главная страница NOVA Home."
+        }
     }
 
     val activeProfile = profiles.firstOrNull { it.id == activeId } ?: profiles.first()
@@ -482,16 +489,26 @@ private fun NovaHome(context: Context) {
                     Text("HOME", color = Subtle, fontSize = 8.sp, letterSpacing = 3.2.sp)
                 }
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    listOf("Главная", "Приложения", "Профили", "Настройки").forEachIndexed { index, label ->
-                        TopNavigationItem(label, selectedSection == index) { selectedSection = index }
+                    listOf("Главная", "Приложения", "Поиск", "Настройки").forEachIndexed { index, label ->
+                        TopNavigationItem(label, if (index == 2) false else selectedSection == index) {
+                            if (index == 2) {
+                                globalSearch = ""
+                                showGlobalSearch = true
+                            } else {
+                                selectedSection = index
+                            }
+                        }
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    TextButton(onClick = { showGlobalSearch = true; globalSearch = "" }) { Text("⌕ Поиск", color = Accent, fontSize = 12.sp) }
-                    ProfileAvatar(activeProfile.avatar, 34, activeProfile.avatarUri)
-                    Column {
-                        Text(activeProfile.name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                        Text("ПРОФИЛЬ", color = Subtle, fontSize = 8.sp, letterSpacing = 1.5.sp)
+                Surface(
+                    onClick = { showAvatarMenu = true },
+                    modifier = Modifier.size(48.dp).focusable(),
+                    shape = CircleShape,
+                    color = Color(0xFF25252A),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, if (showAvatarMenu) Accent else PanelBorder)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        ProfileAvatar(activeProfile.avatar, 36, activeProfile.avatarUri)
                     }
                 }
             }
@@ -966,6 +983,30 @@ private fun NovaHome(context: Context) {
         )
     }
 
+            if (showAvatarMenu) {
+                AvatarNavigationOverlay(
+                    activeProfile = activeProfile,
+                    selectedSection = selectedSection,
+                    onDismiss = { showAvatarMenu = false },
+                    onNavigate = { destination ->
+                        showAvatarMenu = false
+                        when (destination) {
+                            "Поиск" -> {
+                                globalSearch = ""
+                                showGlobalSearch = true
+                            }
+                            "Профиль" -> selectedSection = 2
+                            else -> selectedSection = when (destination) {
+                                "Главная" -> 0
+                                "Приложения" -> 1
+                                "Настройки", "Центр обслуживания" -> 3
+                                else -> selectedSection
+                            }
+                        }
+                    }
+                )
+            }
+
     if (showGlobalSearch) {
         AlertDialog(
             onDismissRequest = { showGlobalSearch = false },
@@ -1063,6 +1104,68 @@ private fun NovaHome(context: Context) {
             },
             dismissButton = { TextButton(onClick = { showProfileDelete = null }) { Text("Отмена") } }
         )
+    }
+}
+
+@Composable
+private fun AvatarNavigationOverlay(
+    activeProfile: HomeProfile,
+    selectedSection: Int,
+    onDismiss: () -> Unit,
+    onNavigate: (String) -> Unit
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+    ) {
+        Box(
+            Modifier.fillMaxSize().background(Color(0x99000000)),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Column(
+                Modifier.fillMaxHeight().width(340.dp)
+                    .background(Color(0xFF101013))
+                    .border(1.dp, PanelBorder)
+                    .padding(horizontal = 24.dp, vertical = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text("NOVA", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Light, letterSpacing = 6.sp)
+                Spacer(Modifier.height(18.dp))
+                Surface(
+                    onClick = { onNavigate("Профиль") },
+                    modifier = Modifier.fillMaxWidth().focusable(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = Color(0xFF1B1B20),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, PanelBorder)
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = 16.dp, vertical = 18.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        ProfileAvatar(activeProfile.avatar, 52, activeProfile.avatarUri)
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(activeProfile.name, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                            Text("УПРАВЛЕНИЕ ПРОФИЛЕМ", color = Subtle, fontSize = 9.sp, letterSpacing = 1.2.sp)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+                Text("НАВИГАЦИЯ", color = Subtle, fontSize = 9.sp, letterSpacing = 1.8.sp)
+                listOf("Главная", "Приложения", "Поиск", "Профиль", "Настройки", "Центр обслуживания").forEach { destination ->
+                    val selected = when (destination) {
+                        "Главная" -> selectedSection == 0
+                        "Приложения" -> selectedSection == 1
+                        "Профиль" -> selectedSection == 2
+                        "Настройки", "Центр обслуживания" -> selectedSection == 3
+                        else -> false
+                    }
+                    NavigationItem(destination, selected) { onNavigate(destination) }
+                }
+                Spacer(Modifier.weight(1f))
+                Text("NOVA HOME", color = Color(0xFF66666F), fontSize = 9.sp, letterSpacing = 2.sp)
+            }
+        }
     }
 }
 
