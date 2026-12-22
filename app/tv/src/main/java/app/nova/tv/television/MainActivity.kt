@@ -1190,12 +1190,12 @@ private fun AvatarNavigationOverlay(
                 }
                 Spacer(Modifier.height(16.dp))
                 Text("НАВИГАЦИЯ", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.8.sp)
-                listOf("Главная", "Приложения", "Поиск", "Профиль", "Настройки", "Центр обслуживания").forEach { destination ->
+                listOf("Главная", "Приложения", "Кино", "Поиск", "Профиль", "Настройки", "Центр обслуживания").forEach { destination ->
                     val selected = when (destination) {
                         "Главная" -> selectedSection == 0
                         "Приложения" -> selectedSection == 1
-                        "Профиль" -> selectedSection == 2
-                        "Настройки", "Центр обслуживания" -> selectedSection == 3
+                        "Профиль" -> selectedSection == 3
+                        "Настройки", "Центр обслуживания" -> selectedSection == 4
                         else -> false
                     }
                     NavigationItem(destination, selected) { onNavigate(destination) }
