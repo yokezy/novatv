@@ -727,10 +727,15 @@ private fun NovaHome(context: Context) {
                             Triple("Недавно установлены", showInstalledWidget, { value: Boolean -> showInstalledWidget = value; prefs.edit().putBoolean("widget_${activeId}_installed", value).apply() }),
                             Triple("Состояние устройства", showDeviceWidget, { value: Boolean -> showDeviceWidget = value; prefs.edit().putBoolean("widget_${activeId}_device", value).apply() })
                         ).forEach { (label, checked, change) ->
-                            Surface(onClick = { change(!checked) }, modifier = Modifier.fillMaxWidth().focusable(), shape = RoundedCornerShape(NovaDesign.RadiusSmall), color = NovaDesign.SurfaceRaised, border = androidx.compose.foundation.BorderStroke(1.dp, if (checked) Accent else PanelBorder)) {
-                                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            NovaTvFocusableSurface(
+                                onClick = { change(!checked) },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(NovaDesign.RadiusSmall),
+                                selected = checked
+                            ) {
+                                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Text(label, color = NovaDesign.Primary, modifier = Modifier.weight(1f), fontSize = NovaDesign.BodySize)
-                                    Text(if (checked) "ВКЛЮЧЕНО" else "ВЫКЛЮЧЕНО", color = if (checked) Accent else Subtle, fontSize = NovaDesign.MetadataSize)
+                                    Text(if (checked) "ВКЛЮЧЕНО" else "ВЫКЛЮЧЕНО", color = if (checked) NovaDesign.FocusText else NovaDesign.Secondary, fontSize = NovaDesign.MetadataSize)
                                 }
                             }
                         }
