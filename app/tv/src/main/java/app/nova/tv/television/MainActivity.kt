@@ -1224,9 +1224,10 @@ private fun HomeHero(backdrop: Int, onOpenApps: () -> Unit, onOpenCinema: () -> 
         Box(
             Modifier.fillMaxSize().background(
                 Brush.horizontalGradient(
-                    0f to Color(0xFF17171B),
-                    0.48f to Color(0xEE17171B),
-                    0.72f to Color(0x5517171B),
+                    0f to palette.first(),
+                    0.42f to palette.first().copy(alpha = 0.96f),
+                    0.68f to palette[1].copy(alpha = 0.58f),
+                    0.86f to palette.last().copy(alpha = 0.16f),
                     1f to Color.Transparent
                 )
             )
@@ -1289,7 +1290,7 @@ private fun HeroArtwork(modifier: Modifier = Modifier, baseColor: Color = Color(
     Box(
         modifier
             .clip(RoundedCornerShape(NovaDesign.RadiusHero))
-             .background(baseColor)
+            .background(baseColor)
             .border(1.dp, Color(0xFF303035), RoundedCornerShape(NovaDesign.RadiusHero))
     ) {
         Canvas(Modifier.fillMaxSize()) {
