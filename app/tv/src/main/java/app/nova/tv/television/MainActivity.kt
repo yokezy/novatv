@@ -589,7 +589,7 @@ private fun NovaHome(context: Context) {
                     }
                     1 -> {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Приложения", fontSize = 42.sp, fontWeight = FontWeight.Light, letterSpacing = (-1.2).sp, modifier = Modifier.weight(1f))
+                            Text("Приложения", fontSize = NovaDesign.SectionTitleSize, fontWeight = FontWeight.Light, letterSpacing = (-1.4).sp, modifier = Modifier.weight(1f))
                             Button(onClick = { openApk.launch(arrayOf("application/vnd.android.package-archive")) }) { Text("Установить APK") }
                         }
                         OutlinedTextField(
@@ -669,7 +669,7 @@ private fun NovaHome(context: Context) {
                     }
                     2 -> {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Профили", fontSize = 42.sp, fontWeight = FontWeight.Light, letterSpacing = (-1.2).sp, modifier = Modifier.weight(1f))
+                            Text("Профили", fontSize = NovaDesign.SectionTitleSize, fontWeight = FontWeight.Light, letterSpacing = (-1.4).sp, modifier = Modifier.weight(1f))
                             Button(onClick = { newProfileName = ""; showCreateProfile = true }) { Text("Добавить профиль") }
                         }
                         Text("Персональные пространства с собственным избранным, историей и настройками главного экрана.", color = Subtle, fontSize = 14.sp)
@@ -680,8 +680,8 @@ private fun NovaHome(context: Context) {
                                 status = if (updated.compactCards) "Для профиля включены компактные карточки." else "Для профиля включены обычные карточки."
                             },
                             modifier = Modifier.fillMaxWidth().focusable(),
-                            shape = RoundedCornerShape(16.dp),
-                            color = Steel,
+                            shape = RoundedCornerShape(NovaDesign.RadiusMedium),
+                            color = NovaDesign.SurfaceRaised,
                             border = androidx.compose.foundation.BorderStroke(1.dp, PanelBorder)
                         ) {
                             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -696,12 +696,12 @@ private fun NovaHome(context: Context) {
                             Surface(
                                 onClick = { switchProfile(profile) },
                                 modifier = Modifier.fillMaxWidth().focusable(),
-                                shape = RoundedCornerShape(22.dp),
+                                shape = RoundedCornerShape(NovaDesign.RadiusLarge),
                                 color = if (profile.id == activeId) Color(0xFF252529) else Steel,
                                 border = androidx.compose.foundation.BorderStroke(if (profile.id == activeId) 2.dp else 1.dp, if (profile.id == activeId) Accent else PanelBorder)
                             ) {
                                 Row(
-                                    Modifier.padding(horizontal = 22.dp, vertical = 22.dp),
+                                    Modifier.padding(horizontal = 26.dp, vertical = 24.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(18.dp)
                                 ) {
@@ -719,23 +719,23 @@ private fun NovaHome(context: Context) {
                         EmptyPanel("Изоляция данных", "На обычной прошивке профили разделяют только данные NOVA. Для отдельных данных приложений потребуется поддержка пользователей на уровне будущей NOVA OS.")
                     }
                     else -> {
-                        Text("Настройки", fontSize = 42.sp, fontWeight = FontWeight.Light, letterSpacing = (-1.2).sp)
+                        Text("Настройки", fontSize = NovaDesign.SectionTitleSize, fontWeight = FontWeight.Light, letterSpacing = (-1.4).sp)
                         Text("Управляйте NOVA и возможностями телевизора в одном месте.", color = Subtle, fontSize = 14.sp)
-                        Text("ВИДЖЕТЫ ГЛАВНОГО ЭКРАНА", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                        Text("ВИДЖЕТЫ ГЛАВНОГО ЭКРАНА", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.5.sp)
                         listOf(
                             Triple("Избранное", showFavoritesWidget, { value: Boolean -> showFavoritesWidget = value; prefs.edit().putBoolean("widget_${activeId}_favorites", value).apply() }),
                             Triple("Недавно открывали", showRecentWidget, { value: Boolean -> showRecentWidget = value; prefs.edit().putBoolean("widget_${activeId}_recent", value).apply() }),
                             Triple("Недавно установлены", showInstalledWidget, { value: Boolean -> showInstalledWidget = value; prefs.edit().putBoolean("widget_${activeId}_installed", value).apply() }),
                             Triple("Состояние устройства", showDeviceWidget, { value: Boolean -> showDeviceWidget = value; prefs.edit().putBoolean("widget_${activeId}_device", value).apply() })
                         ).forEach { (label, checked, change) ->
-                            Surface(onClick = { change(!checked) }, modifier = Modifier.fillMaxWidth().focusable(), shape = RoundedCornerShape(10.dp), color = Steel, border = androidx.compose.foundation.BorderStroke(1.dp, if (checked) Accent else PanelBorder)) {
+                            Surface(onClick = { change(!checked) }, modifier = Modifier.fillMaxWidth().focusable(), shape = RoundedCornerShape(NovaDesign.RadiusSmall), color = NovaDesign.SurfaceRaised, border = androidx.compose.foundation.BorderStroke(1.dp, if (checked) Accent else PanelBorder)) {
                                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Text(label, color = Color.White, modifier = Modifier.weight(1f), fontSize = 13.sp)
                                     Text(if (checked) "ВКЛЮЧЕНО" else "ВЫКЛЮЧЕНО", color = if (checked) Accent else Subtle, fontSize = 9.sp)
                                 }
                             }
                         }
-                        Text("ВНЕШНИЙ ВИД ГЛАВНОГО ЭКРАНА", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                        Text("ВНЕШНИЙ ВИД ГЛАВНОГО ЭКРАНА", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.5.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             listOf("Графит", "Рассвет", "Туман", "Ночь").forEachIndexed { index, title ->
                                 Surface(
@@ -782,10 +782,10 @@ private fun NovaHome(context: Context) {
                         SettingPanel("УСТРОЙСТВО", "NOVA", "${facts.brand} ${facts.model}")
                         SettingPanel("ПАСПОРТ УСТРОЙСТВА", "${facts.brand} ${facts.model}", "Android ${facts.android} · API ${facts.api} · ${facts.resolution} · ${facts.abis}")
                         Column(
-                            Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(14.dp)).border(1.dp, PanelBorder, RoundedCornerShape(14.dp)).padding(18.dp),
+                            Modifier.fillMaxWidth().background(NovaDesign.SurfaceRaised, RoundedCornerShape(NovaDesign.RadiusMedium)).border(1.dp, PanelBorder, RoundedCornerShape(NovaDesign.RadiusMedium)).padding(22.dp),
                             verticalArrangement = Arrangement.spacedBy(9.dp)
                         ) {
-                            Text("ПРОВЕРКА СЕТИ", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                            Text("ПРОВЕРКА СЕТИ", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.5.sp)
                             Text(networkSnapshot?.summary ?: "Проверка ещё не запускалась", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
                             Text(
                                 networkSnapshot?.let { "${it.transport} · ${if (it.metered) "лимитное подключение" else "без признака лимитного подключения"} · адреса: ${it.localAddresses.joinToString().ifBlank { "не предоставлены" }}" }
@@ -819,7 +819,7 @@ private fun NovaHome(context: Context) {
                         SettingPanel("ПЛАТФОРМА", facts.platform, "ABI устройства: ${facts.abis}. В APK включены armeabi-v7a, arm64-v8a, x86 и x86_64.")
                         SettingPanel("ВОЗМОЖНОСТИ ТЕЛЕВИЗОРА", "Проверка функций Android", deviceFeatureSummary(context))
                         SettingPanel("ГЛАВНЫЙ ЭКРАН ANDROID", "Проверка обработчиков HOME", homeRoleSummary(context))
-                        Text("БЫСТРЫЙ ДОСТУП К НАСТРОЙКАМ УСТРОЙСТВА", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                        Text("БЫСТРЫЙ ДОСТУП К НАСТРОЙКАМ УСТРОЙСТВА", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.5.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             SettingsShortcut("Wi-Fi", Settings.ACTION_WIFI_SETTINGS, Modifier.weight(1f), context) { status = it }
                             SettingsShortcut("Экран", Settings.ACTION_DISPLAY_SETTINGS, Modifier.weight(1f), context) { status = it }
@@ -832,19 +832,19 @@ private fun NovaHome(context: Context) {
                         }
                         SettingPanel("ПРИЛОЖЕНИЯ", "${apps.size} доступно для запуска", "Список формируется из приложений с доступной точкой запуска")
                         Column(
-                            Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(12.dp)).padding(18.dp),
+                            Modifier.fillMaxWidth().background(NovaDesign.SurfaceRaised, RoundedCornerShape(NovaDesign.RadiusMedium)).padding(22.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("НАЗНАЧИТЬ ГЛАВНЫМ ЭКРАНОМ", color = Accent, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                            Text("НАЗНАЧИТЬ ГЛАВНЫМ ЭКРАНОМ", color = Accent, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.5.sp)
                             Text("Если прошивка предоставляет стандартный выбор главного экрана, здесь можно открыть его и назначить NOVA. Доступность этого раздела зависит от модели и версии прошивки.", color = Subtle, fontSize = 12.sp)
                             SettingsShortcut("Выбрать главный экран", "android.settings.HOME_SETTINGS", Modifier.fillMaxWidth(), context) { status = it }
                             SettingsShortcut("Приложения по умолчанию", Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS, Modifier.fillMaxWidth(), context) { status = it }
                         }
                         Column(
-                            Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(12.dp)).border(1.dp, PanelBorder, RoundedCornerShape(12.dp)).padding(18.dp),
+                            Modifier.fillMaxWidth().background(NovaDesign.SurfaceRaised, RoundedCornerShape(NovaDesign.RadiusMedium)).border(1.dp, PanelBorder, RoundedCornerShape(NovaDesign.RadiusMedium)).padding(22.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("РЕЗЕРВНАЯ КОПИЯ НАСТРОЕК", color = Accent, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                            Text("РЕЗЕРВНАЯ КОПИЯ НАСТРОЕК", color = Accent, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.5.sp)
                             Text("Профили, избранное, скрытые приложения и параметры главного экрана.", color = Subtle, fontSize = 12.sp)
                             Text("Перед восстановлением NOVA проверяет версию формата и контрольную сумму SHA-256. Системные настройки Android и данные сторонних приложений не входят в копию.", color = Subtle, fontSize = 11.sp)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -853,10 +853,10 @@ private fun NovaHome(context: Context) {
                             }
                         }
                         Column(
-                            Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(12.dp)).padding(18.dp),
+                            Modifier.fillMaxWidth().background(NovaDesign.SurfaceRaised, RoundedCornerShape(NovaDesign.RadiusMedium)).padding(22.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("УСТАНОВКА APK", color = Accent, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                            Text("УСТАНОВКА APK", color = Accent, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.5.sp)
                             Text("Выбор APK открывает штатный установщик Android. Установка требует подтверждения пользователя и, возможно, разрешения на установку из выбранного источника.", color = Subtle, fontSize = 12.sp)
                             Button(onClick = { openApk.launch(arrayOf("application/vnd.android.package-archive")) }) { Text("Выбрать APK") }
                         }
@@ -1051,7 +1051,7 @@ private fun NovaHome(context: Context) {
                         }
                     }
                     if (destinationResults.isNotEmpty()) {
-                        Text("РАЗДЕЛЫ И ДЕЙСТВИЯ", color = Subtle, fontSize = 9.sp, letterSpacing = 1.4.sp)
+                        Text("РАЗДЕЛЫ И ДЕЙСТВИЯ", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.4.sp)
                         destinationResults.forEach { destination ->
                             TextButton(onClick = { selectedSection = destination.third; showGlobalSearch = false; globalSearch = "" }) {
                                 Text(destination.first, color = Color.White)
