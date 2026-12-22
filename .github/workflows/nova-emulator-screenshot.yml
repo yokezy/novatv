@@ -56,12 +56,13 @@ jobs:
             sleep 12
             mkdir -p artifacts
             adb exec-out screencap -p > artifacts/nova-home-emulator.png
+            adb logcat -d -t 1500 > artifacts/nova-home-logcat.txt
             test -s artifacts/nova-home-emulator.png
 
       - name: Upload NOVA screen capture
         uses: actions/upload-artifact@v4
         with:
           name: NOVA-Home-0.32.0-Emulator-Screenshot
-          path: artifacts/nova-home-emulator.png
+          path: artifacts/
           if-no-files-found: error
           retention-days: 7
