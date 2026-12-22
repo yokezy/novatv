@@ -499,64 +499,32 @@ private fun NovaHome(context: Context) {
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 when (selectedSection) {
                     0 -> {
-                        Box(
-                            Modifier.fillMaxWidth().height(276.dp)
-                                .clip(RoundedCornerShape(22.dp))
-                                .background(Color(0xFF08090C))
-                                .border(1.dp, Color(0xFF303238), RoundedCornerShape(22.dp))
-                                .padding(horizontal = 34.dp, vertical = 26.dp)
-                        ) {
-                            Canvas(Modifier.fillMaxSize()) {
-                                val w = size.width
-                                val h = size.height
-                                val palettes = listOf(
-                                    listOf(Color(0xFF08090C), Color(0xFF272B33), Color(0xFF111318)),
-                                    listOf(Color(0xFF15131B), Color(0xFF59434B), Color(0xFF17151B)),
-                                    listOf(Color(0xFF101820), Color(0xFF34434B), Color(0xFF101419)),
-                                    listOf(Color(0xFF05070D), Color(0xFF18243A), Color(0xFF080B13))
-                                )
-                                val palette = palettes[homeBackdrop]
-                                drawRect(Brush.horizontalGradient(palette))
-                                val distant = androidx.compose.ui.graphics.Path().apply {
-                                    moveTo(w * 0.30f, h)
-                                    lineTo(w * 0.48f, h * 0.54f)
-                                    lineTo(w * 0.59f, h * 0.67f)
-                                    lineTo(w * 0.73f, h * 0.28f)
-                                    lineTo(w * 0.88f, h * 0.72f)
-                                    lineTo(w, h * 0.55f)
-                                    lineTo(w, h)
-                                    close()
-                                }
-                                drawPath(distant, Brush.verticalGradient(listOf(palette[1], palette[2], palette[0])))
-                                val peak = androidx.compose.ui.graphics.Path().apply {
-                                    moveTo(w * 0.42f, h)
-                                    lineTo(w * 0.69f, h * 0.08f)
-                                    lineTo(w * 0.84f, h * 0.66f)
-                                    lineTo(w, h * 0.86f)
-                                    lineTo(w, h)
-                                    close()
-                                }
-                                drawPath(peak, Brush.verticalGradient(listOf(Color(0xFFD2D5DA), palette[1], palette[2])))
-                                drawRect(Brush.horizontalGradient(listOf(Color(0xFF08090C), Color(0xAA08090C), Color.Transparent)), size = size)
-                                drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0x6608090C))), size = size)
-                            }
-                            Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(0.72f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Text("ДОБРО ПОЖАЛОВАТЬ", color = Subtle, fontSize = 11.sp, letterSpacing = 2.4.sp)
-                                Text(activeProfile.name, color = Color.White, fontSize = 54.sp, lineHeight = 58.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-1.8).sp, maxLines = 1)
-                                Text("Ваш экран. Ваши правила.", color = Color(0xFFB7B8BE), fontSize = 18.sp)
-                                Spacer(Modifier.height(5.dp))
-                                Surface(onClick = { selectedSection = 1 }, shape = RoundedCornerShape(30.dp), color = Color(0xFF303238),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF484B53)), modifier = Modifier.width(224.dp).height(48.dp).focusable()) {
-                                    Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        Text("▶", color = Color.White, fontSize = 17.sp)
-                                        Text("Открыть приложения", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            Box(Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(28.dp)).background(Color(0xFF111114)).border(1.dp, Color(0xFF303035), RoundedCornerShape(28.dp)).padding(horizontal = 38.dp, vertical = 30.dp)) {
+                                Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(0.62f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                                    Text("ПРОСТРАНСТВО NOVA", color = Subtle, fontSize = 11.sp, letterSpacing = 2.2.sp)
+                                    Text("Ваш экран.\nВаш выбор.", color = Color.White, fontSize = 48.sp, lineHeight = 54.sp, fontWeight = FontWeight.Light, letterSpacing = (-1.8).sp)
+                                    Text("Приложения, развлечения и настройки — в одном спокойном пространстве.", color = Color(0xFFB8B8BE), fontSize = 16.sp, lineHeight = 23.sp)
+                                    Spacer(Modifier.height(4.dp))
+                                    Surface(onClick = { selectedSection = 1 }, modifier = Modifier.width(226.dp).height(50.dp).focusable(), shape = RoundedCornerShape(14.dp), color = Color(0xFFF2F2F4)) {
+                                        Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                            Text("Открыть приложения", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                            Spacer(Modifier.weight(1f))
+                                            Text("→", color = Ink, fontSize = 20.sp)
+                                        }
                                     }
                                 }
+                                Column(Modifier.align(Alignment.CenterEnd).width(260.dp).padding(end = 10.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text("NOVA", color = Color(0xFF55555D), fontSize = 38.sp, fontWeight = FontWeight.Light, letterSpacing = 8.sp)
+                                    Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF39393F)))
+                                    Text("${apps.size} приложений", color = Color(0xFFE4E4E8), fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                                    Text("${facts.platform}  ·  Android ${facts.android}", color = Subtle, fontSize = 11.sp)
+                                }
                             }
-                            Column(Modifier.align(Alignment.BottomEnd), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text("NOVA", color = Color(0xFF777B85), fontSize = 22.sp, letterSpacing = 7.sp)
-                                Text("${apps.size} ПРИЛОЖЕНИЙ  ·  ANDROID ${facts.android}", color = Color(0xFF777B85), fontSize = 8.sp, letterSpacing = 1.1.sp)
-                            }
+                            Text("Продолжить просмотр", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Medium)
+                            EmptyPanel("Здесь появится ваш просмотр", "История фильмов и сериалов появится после подключения поддерживаемого источника. NOVA не выдумывает просмотренное.")
+                            Text("Новинки", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Medium)
+                            EmptyPanel("Каталог пока не подключён", "Когда будет добавлен источник новинок, здесь появятся реальные фильмы и сериалы.")
                         }
                         val favorites = apps.filter { it.packageName in activeProfile.favorites && it.packageName !in activeProfile.hiddenApps }
                         if (showFavoritesWidget) Row(verticalAlignment = Alignment.CenterVertically) {
@@ -589,8 +557,6 @@ private fun NovaHome(context: Context) {
                                 MetricCard("ХРАНИЛИЩЕ", formatBytes(facts.free), "Свободно", Modifier.weight(1f))
                             }
                         }
-                        Text("Новинки кино и сериалов", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Medium)
-                        EmptyPanel("Каталог ещё не подключён", "Подключение источника новинок появится в настройках. NOVA не показывает вымышленные фильмы и не выдаёт чужую историю просмотра за вашу.")
                     }
                     1 -> {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1103,31 +1069,31 @@ private fun NovaHome(context: Context) {
 private fun TopNavigationItem(label: String, selected: Boolean, onClick: () -> Unit) {
     var focused by remember(label) { mutableStateOf(false) }
     Surface(onClick = onClick, modifier = Modifier.onFocusChanged { focused = it.isFocused }.focusable(),
-        shape = RoundedCornerShape(9.dp), color = if (selected) Color(0xFF29292D) else Color.Transparent,
-        border = if (focused) androidx.compose.foundation.BorderStroke(2.dp, Color.White) else null) {
-        Text(label, modifier = Modifier.padding(horizontal = 17.dp, vertical = 11.dp),
-            color = if (selected || focused) Color.White else Subtle, fontSize = 13.sp,
-            fontWeight = if (selected || focused) FontWeight.Medium else FontWeight.Normal)
+        shape = RoundedCornerShape(12.dp),
+        color = if (selected) Color(0xFFF2F2F4) else if (focused) Color(0xFF29292D) else Color.Transparent,
+        border = if (focused && !selected) androidx.compose.foundation.BorderStroke(2.dp, Color.White) else null) {
+        Text(label, modifier = Modifier.padding(horizontal = 20.dp, vertical = 13.dp),
+            color = if (selected) Ink else if (focused) Color.White else Subtle, fontSize = 14.sp,
+            fontWeight = if (selected || focused) FontWeight.SemiBold else FontWeight.Normal)
     }
 }
 
 @Composable
 private fun AppRail(apps: List<HomeApp>, favorites: Set<String>, onLaunch: (HomeApp) -> Unit, onFavorite: (HomeApp) -> Unit) {
-    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(horizontal = 2.dp, vertical = 8.dp)) {
+    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 12.dp)) {
         items(apps, key = { it.packageName }) { app ->
             var focused by remember(app.packageName) { mutableStateOf(false) }
-            Surface(onClick = { onLaunch(app) }, modifier = Modifier.width(174.dp).height(154.dp)
-                .onFocusChanged { focused = it.isFocused }.focusable(), shape = RoundedCornerShape(18.dp),
-                color = if (focused) Color(0xFF292D35) else Color(0xFF17191D),
-                border = androidx.compose.foundation.BorderStroke(if (focused) 2.dp else 1.dp, if (focused) Color(0xFFDCE5F5) else Color(0xFF30343B))) {
-                Box(Modifier.fillMaxSize().padding(12.dp)) {
-                    TextButton(onClick = { onFavorite(app) }, modifier = Modifier.align(Alignment.TopEnd).size(34.dp), contentPadding = PaddingValues(0.dp)) {
-                        Text(if (app.packageName in favorites) "★" else "＋", color = Color.White, fontSize = 17.sp)
+            Surface(onClick = { onLaunch(app) }, modifier = Modifier.width(196.dp).height(174.dp).onFocusChanged { focused = it.isFocused }.focusable(),
+                shape = RoundedCornerShape(22.dp), color = if (focused) Color(0xFF29292D) else Color(0xFF171719),
+                border = androidx.compose.foundation.BorderStroke(if (focused) 2.dp else 1.dp, if (focused) Color.White else PanelBorder)) {
+                Box(Modifier.fillMaxSize().padding(16.dp)) {
+                    Surface(onClick = { onFavorite(app) }, modifier = Modifier.align(Alignment.TopEnd).size(34.dp).focusable(), shape = CircleShape, color = Color(0xFF29292D)) {
+                        Box(contentAlignment = Alignment.Center) { Text(if (app.packageName in favorites) "★" else "＋", color = Color.White, fontSize = 16.sp) }
                     }
                     Column(Modifier.fillMaxSize().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        Image(app.icon.asImageBitmap(), app.label, Modifier.size(78.dp))
-                        Spacer(Modifier.height(9.dp))
-                        Text(app.label, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                        Image(app.icon.asImageBitmap(), app.label, Modifier.size(94.dp))
+                        Spacer(Modifier.height(12.dp))
+                        Text(app.label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
                     }
                 }
             }
@@ -1136,6 +1102,7 @@ private fun AppRail(apps: List<HomeApp>, favorites: Set<String>, onLaunch: (Home
 }
 
 @Composable
+private fun NavigationItem@Composable
 private fun NavigationItem(label: String, selected: Boolean, onClick: () -> Unit) {
     var focused by remember(label) { mutableStateOf(false) }
     Surface(
@@ -1188,52 +1155,29 @@ private fun ProfileAvatar(text: String, size: Int, avatarUri: String = "") {
 
 @Composable
 private fun AppGrid(
-    apps: List<HomeApp>,
-    favorites: Set<String>,
-    compactCards: Boolean,
-    onLaunch: (HomeApp) -> Unit,
-    onFavorite: (HomeApp) -> Unit,
-    onManage: (HomeApp) -> Unit,
-    hiddenApps: Set<String>
+    apps: List<HomeApp>, favorites: Set<String>, compactCards: Boolean,
+    onLaunch: (HomeApp) -> Unit, onFavorite: (HomeApp) -> Unit,
+    onManage: (HomeApp) -> Unit, hiddenApps: Set<String>
 ) {
-    if (apps.isEmpty()) {
-        EmptyPanel("Ничего не найдено", "Попробуйте изменить поисковый запрос или установите приложение.")
-    } else {
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 224.dp),
-            modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(apps, key = { it.packageName }) { app ->
-                var focused by remember(app.packageName) { mutableStateOf(false) }
-                Surface(
-                    onClick = { onLaunch(app) },
-                    modifier = Modifier.height(if (compactCards) 116.dp else 150.dp).onFocusChanged { focused = it.isFocused }.focusable(),
-                    shape = RoundedCornerShape(12.dp),
-                    color = if (focused) Color(0xFF29292D) else Steel,
-                    border = androidx.compose.foundation.BorderStroke(if (focused) 2.dp else 1.dp, if (focused) Color.White else PanelBorder)
-                ) {
-                    Row(
-                        Modifier.fillMaxSize().padding(if (compactCards) 10.dp else 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Image(
-                            bitmap = app.icon.asImageBitmap(),
-                            contentDescription = app.label,
-                            modifier = Modifier.size(if (compactCards) 60.dp else 84.dp)
-                        )
-                        Column(Modifier.weight(1f)) {
-                            Text(app.label, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
-                            Text(app.packageName, color = Subtle, fontSize = 8.sp, maxLines = 1)
+    if (apps.isEmpty()) EmptyPanel("Ничего не найдено", "Попробуйте изменить поисковый запрос или установите приложение.")
+    else LazyVerticalGrid(columns = GridCells.Adaptive(minSize = 250.dp), modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        items(apps, key = { it.packageName }) { app ->
+            var focused by remember(app.packageName) { mutableStateOf(false) }
+            Surface(onClick = { onLaunch(app) }, modifier = Modifier.height(if (compactCards) 132.dp else 176.dp).onFocusChanged { focused = it.isFocused }.focusable(),
+                shape = RoundedCornerShape(20.dp), color = if (focused) Color(0xFF29292D) else Steel,
+                border = androidx.compose.foundation.BorderStroke(if (focused) 2.dp else 1.dp, if (focused) Color.White else PanelBorder)) {
+                Row(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                    Image(bitmap = app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(if (compactCards) 72.dp else 104.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(app.label, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 2)
+                        Text(if (app.isSystem) "СИСТЕМНОЕ" else "УСТАНОВЛЕНО", color = Subtle, fontSize = 9.sp, letterSpacing = 1.2.sp, maxLines = 1)
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Surface(onClick = { onFavorite(app) }, modifier = Modifier.size(42.dp).focusable(), shape = CircleShape, color = Color(0xFF303035)) {
+                            Box(contentAlignment = Alignment.Center) { Text(if (app.packageName in favorites) "★" else "＋", color = Accent, fontSize = 20.sp) }
                         }
-                        Surface(onClick = { onFavorite(app) }, shape = CircleShape, color = Color(0xFF303035), modifier = Modifier.size(42.dp).focusable()) {
-                            Box(contentAlignment = Alignment.Center) { Text(if (app.packageName in favorites) "★" else "☆", color = Accent, fontSize = 23.sp) }
-                        }
-                        TextButton(onClick = { onManage(app) }) {
-                            Text("···", color = Accent, fontSize = 18.sp)
-                        }
+                        TextButton(onClick = { onManage(app) }) { Text("Ещё", color = Subtle, fontSize = 10.sp) }
                     }
                 }
             }
@@ -1242,6 +1186,7 @@ private fun AppGrid(
 }
 
 @Composable
+private fun MetricCard@Composable
 private fun MetricCard(label: String, value: String, detail: String, modifier: Modifier = Modifier) {
     Column(
         modifier.background(Steel, RoundedCornerShape(14.dp))
