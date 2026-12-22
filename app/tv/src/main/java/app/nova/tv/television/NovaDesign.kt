@@ -25,6 +25,7 @@ internal object NovaDesign {
     val Divider = Color(0xFF343438)
     val Focus = Color(0xFFF5F5F7)
     val FocusText = Color(0xFF09090B)
+    val Overlay = Color(0x99000000)
 
     // Layout rhythm (TV / 10-foot interface)
     val ScreenMargin = 64.dp
