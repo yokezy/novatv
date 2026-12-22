@@ -517,11 +517,32 @@ private fun NovaHome(context: Context) {
                 when (selectedSection) {
                     0 -> {
                         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                            Box(Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(28.dp)).background(Color(0xFF111114)).border(1.dp, Color(0xFF303035), RoundedCornerShape(28.dp)).padding(horizontal = 38.dp, vertical = 30.dp)) {
+                            Box(
+                                Modifier.fillMaxWidth().height(320.dp).clip(RoundedCornerShape(28.dp))
+                                    .background(Brush.horizontalGradient(listOf(Color(0xFF080B12), Color(0xFF182333), Color(0xFF3A3C43))))
+                                    .border(1.dp, Color(0xFF343943), RoundedCornerShape(28.dp))
+                                    .padding(horizontal = 38.dp, vertical = 30.dp)
+                            ) {
+                                Box(
+                                    Modifier.align(Alignment.CenterEnd).offset(x = 42.dp, y = 8.dp).size(370.dp)
+                                        .background(
+                                            Brush.radialGradient(listOf(Color(0xFFB6C5D8).copy(alpha = 0.62f), Color(0xFF667C9A).copy(alpha = 0.22f), Color.Transparent)),
+                                            CircleShape
+                                        )
+                                )
+                                Box(
+                                    Modifier.align(Alignment.CenterEnd).offset(x = (-28).dp, y = 8.dp).size(300.dp)
+                                        .border(1.dp, Color.White.copy(alpha = 0.16f), CircleShape)
+                                )
+                                Box(
+                                    Modifier.align(Alignment.CenterEnd).offset(x = 8.dp, y = 8.dp).size(230.dp)
+                                        .background(Brush.radialGradient(listOf(Color(0xFF4A5C73), Color(0xFF182332), Color(0xFF0B0D12))), CircleShape)
+                                        .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
+                                )
                                 Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(0.62f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                                     Text("ПРОСТРАНСТВО NOVA", color = Subtle, fontSize = 11.sp, letterSpacing = 2.2.sp)
                                     Text("Ваш экран.\nВаш выбор.", color = Color.White, fontSize = 48.sp, lineHeight = 54.sp, fontWeight = FontWeight.Light, letterSpacing = (-1.8).sp)
-                                    Text("Приложения, развлечения и настройки — в одном спокойном пространстве.", color = Color(0xFFB8B8BE), fontSize = 16.sp, lineHeight = 23.sp)
+                                    Text("Ваши приложения, избранное и управление телевизором — в едином пространстве.", color = Color(0xFFB8B8BE), fontSize = 16.sp, lineHeight = 23.sp)
                                     Spacer(Modifier.height(4.dp))
                                     Surface(onClick = { selectedSection = 1 }, modifier = Modifier.width(226.dp).height(50.dp).focusable(), shape = RoundedCornerShape(14.dp), color = Color(0xFFF2F2F4)) {
                                         Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1116,7 +1137,7 @@ private fun AvatarNavigationOverlay(
 ) {
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Box(
             Modifier.fillMaxSize().background(Color(0x99000000)),
