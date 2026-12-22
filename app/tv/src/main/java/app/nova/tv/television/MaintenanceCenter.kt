@@ -67,7 +67,7 @@ private fun scanGrantedDangerousPermissions(context: Context): List<AppPermissio
         }
         if (granted.isEmpty()) return@mapNotNull null
         val label = runCatching {
-            pm.getApplicationLabel(packageInfo.applicationInfo).toString()
+            pm.getApplicationLabel(requireNotNull(packageInfo.applicationInfo)).toString()
         }.getOrDefault(packageInfo.packageName)
         AppPermissionAudit(label, packageInfo.packageName, granted)
     }.sortedBy { it.label.lowercase() }
