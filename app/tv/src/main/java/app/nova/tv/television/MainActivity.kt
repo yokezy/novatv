@@ -539,7 +539,7 @@ private fun NovaHome(context: Context) {
                                     }
                                 }
                                 HeroArtwork(
-                                    modifier = Modifier.align(Alignment.CenterEnd).width(330.dp).height(246.dp)
+                                    modifier = Modifier.align(Alignment.CenterEnd).width(410.dp).height(246.dp)
                                 )
                             }
                             Text("Продолжить просмотр", color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
@@ -1210,32 +1210,69 @@ private fun HeroArtwork(modifier: Modifier = Modifier) {
     Box(
         modifier
             .clip(RoundedCornerShape(NovaDesign.RadiusHero))
-            .background(Color(0xFF121215))
+            .background(Color(0xFF111114))
             .border(1.dp, Color(0xFF303035), RoundedCornerShape(NovaDesign.RadiusHero))
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            val center = androidx.compose.ui.geometry.Offset(size.width * 0.68f, size.height * 0.48f)
-            val radius = size.minDimension * 0.39f
-            drawCircle(Color(0xFF25252B), radius = radius, center = center)
-            drawCircle(Color(0xFF3B3B42), radius = radius * 0.72f, center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx()))
-            drawCircle(Color(0xFF55555D), radius = radius * 0.48f, center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()))
-            drawCircle(Color(0xFF85858D), radius = 3.dp.toPx(), center = center)
-            drawLine(Color(0xFF44444B), androidx.compose.ui.geometry.Offset(size.width * 0.08f, size.height * 0.82f), androidx.compose.ui.geometry.Offset(size.width * 0.92f, size.height * 0.82f), 1.dp.toPx())
+            val w = size.width
+            val h = size.height
+            // A restrained, cinematic landscape made from local vector shapes.
+            // It is deliberately non-literal: no fake film poster or catalogue artwork.
+            drawRect(Color(0xFF17171B))
+            drawCircle(
+                color = Color(0xFF77777D),
+                radius = h * 0.17f,
+                center = androidx.compose.ui.geometry.Offset(w * 0.73f, h * 0.34f)
+            )
+            drawCircle(
+                color = Color(0xFF9A9AA0),
+                radius = h * 0.19f,
+                center = androidx.compose.ui.geometry.Offset(w * 0.73f, h * 0.34f),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
+            )
+            val distant = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0f, h * 0.69f)
+                lineTo(w * 0.18f, h * 0.47f)
+                lineTo(w * 0.34f, h * 0.62f)
+                lineTo(w * 0.52f, h * 0.42f)
+                lineTo(w * 0.72f, h * 0.67f)
+                lineTo(w, h * 0.48f)
+                lineTo(w, h)
+                lineTo(0f, h)
+                close()
+            }
+            drawPath(distant, Color(0xFF303036))
+            val foreground = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0f, h * 0.82f)
+                lineTo(w * 0.24f, h * 0.65f)
+                lineTo(w * 0.43f, h * 0.78f)
+                lineTo(w * 0.66f, h * 0.58f)
+                lineTo(w, h * 0.79f)
+                lineTo(w, h)
+                lineTo(0f, h)
+                close()
+            }
+            drawPath(foreground, Color(0xFF202025))
+            drawLine(
+                Color(0xFF55555C),
+                androidx.compose.ui.geometry.Offset(w * 0.06f, h * 0.88f),
+                androidx.compose.ui.geometry.Offset(w * 0.94f, h * 0.88f),
+                1.dp.toPx()
+            )
+            // Fine vertical accents add depth without turning the artwork into a UI card.
+            for (index in 0..5) {
+                val x = w * (0.08f + index * 0.045f)
+                drawLine(
+                    Color(0xFF29292F),
+                    androidx.compose.ui.geometry.Offset(x, h * 0.08f),
+                    androidx.compose.ui.geometry.Offset(x, h * 0.36f),
+                    1.dp.toPx()
+                )
+            }
         }
-        Column(
-            Modifier.align(Alignment.TopStart).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            Text("NOVA / 01", color = NovaDesign.Secondary, fontSize = 10.sp, letterSpacing = 2.sp)
-            Text("HOME", color = NovaDesign.Primary, fontSize = 17.sp, fontWeight = FontWeight.Light, letterSpacing = 4.sp)
-        }
-        Text(
-            "ONE SPACE.\nYOUR CHOICE.",
-            modifier = Modifier.align(Alignment.BottomStart).padding(24.dp),
-            color = NovaDesign.Secondary,
-            fontSize = 10.sp,
-            lineHeight = 15.sp,
-            letterSpacing = 1.7.sp
+        Box(
+            Modifier.align(Alignment.BottomStart).fillMaxWidth().height(54.dp)
+                .background(Color(0x66101012))
         )
     }
 }
