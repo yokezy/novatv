@@ -1239,23 +1239,20 @@ private fun HomeHero(onOpenApps: () -> Unit, onOpenCinema: () -> Unit) {
                 maxLines = 2
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Surface(
+                NovaTvFocusableSurface(
                     onClick = onOpenApps,
-                    modifier = Modifier.height(54.dp).widthIn(min = 210.dp).focusable(),
-                    shape = RoundedCornerShape(12.dp),
-                    color = NovaDesign.SurfaceSelected
+                    modifier = Modifier.height(54.dp).widthIn(min = 210.dp),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Приложения", color = NovaDesign.FocusText, fontSize = NovaDesign.BodySize, fontWeight = FontWeight.SemiBold)
-                        Text("→", color = NovaDesign.FocusText, fontSize = 20.sp)
+                        Text("Приложения", color = NovaDesign.Primary, fontSize = NovaDesign.BodySize, fontWeight = FontWeight.SemiBold)
+                        Text("→", color = NovaDesign.Primary, fontSize = 20.sp)
                     }
                 }
-                Surface(
+                NovaTvFocusableSurface(
                     onClick = onOpenCinema,
-                    modifier = Modifier.height(54.dp).widthIn(min = 150.dp).focusable(),
-                    shape = RoundedCornerShape(12.dp),
-                    color = Color(0x442A2A30),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x665E5E66))
+                    modifier = Modifier.height(54.dp).widthIn(min = 150.dp),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Box(Modifier.padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
                         Text("NOVA Cinema", color = NovaDesign.Primary, fontSize = NovaDesign.BodySize)
