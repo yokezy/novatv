@@ -492,8 +492,8 @@ private fun NovaHome(context: Context) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NovaDesign.HeaderGap)) {
                 Column {
-                    Text("NOVA", color = NovaDesign.Primary, fontSize = 25.sp, fontWeight = FontWeight.Light, letterSpacing = 7.sp)
-                    Text("HOME", color = Subtle, fontSize = 9.sp, letterSpacing = 3.4.sp)
+                    Text("NOVA", color = NovaDesign.Primary, fontSize = NovaDesign.LogoSize, fontWeight = FontWeight.Light, letterSpacing = 7.sp)
+                    Text("HOME", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 3.4.sp)
                 }
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(NovaDesign.NavigationGap), verticalAlignment = Alignment.CenterVertically) {
                     listOf("Главная", "Приложения", "Поиск", "Настройки").forEachIndexed { index, label ->
@@ -531,13 +531,13 @@ private fun NovaHome(context: Context) {
                                     .padding(horizontal = 42.dp, vertical = 34.dp)
                             ) {
                                 Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(0.62f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                                    Text("ПРОСТРАНСТВО NOVA", color = Subtle, fontSize = 10.sp, letterSpacing = 2.4.sp)
-                                    Text("Ваш экран.\nВаш выбор.", color = NovaDesign.Primary, fontSize = 46.sp, lineHeight = 52.sp, fontWeight = FontWeight.Light, letterSpacing = (-1.5).sp)
-                                    Text("Ваши приложения, избранное и управление телевизором — в едином пространстве.", color = NovaDesign.Secondary, fontSize = 16.sp, lineHeight = 23.sp)
+                                    Text("ПРОСТРАНСТВО NOVA", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 2.4.sp)
+                                    Text("Ваш экран.\nВаш выбор.", color = NovaDesign.Primary, fontSize = NovaDesign.HeroTitleSize, lineHeight = 52.sp, fontWeight = FontWeight.Light, letterSpacing = (-1.5).sp)
+                                    Text("Ваши приложения, избранное и управление телевизором — в едином пространстве.", color = NovaDesign.Secondary, fontSize = NovaDesign.HeroBodySize, lineHeight = 23.sp)
                                     Spacer(Modifier.height(4.dp))
                                     Surface(onClick = { selectedSection = 1 }, modifier = Modifier.width(226.dp).height(50.dp).focusable(), shape = RoundedCornerShape(NovaDesign.RadiusMedium), color = NovaDesign.SurfaceSelected) {
                                         Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                            Text("Открыть приложения", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                            Text("Открыть приложения", color = Ink, fontSize = NovaDesign.BodySize, fontWeight = FontWeight.SemiBold)
                                             Spacer(Modifier.weight(1f))
                                             Text("→", color = Ink, fontSize = 20.sp)
                                         }
@@ -546,8 +546,8 @@ private fun NovaHome(context: Context) {
                                 Column(Modifier.align(Alignment.CenterEnd).width(260.dp).padding(end = 10.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Text("NOVA", color = NovaDesign.Muted, fontSize = 34.sp, fontWeight = FontWeight.Light, letterSpacing = 8.sp)
                                     Box(Modifier.fillMaxWidth().height(1.dp).background(NovaDesign.Divider))
-                                    Text("${apps.size} приложений", color = NovaDesign.Primary, fontSize = 18.sp, fontWeight = FontWeight.Medium)
-                                    Text("${facts.platform}  ·  Android ${facts.android}", color = Subtle, fontSize = 11.sp)
+                                    Text("${apps.size} приложений", color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
+                                    Text("${facts.platform}  ·  Android ${facts.android}", color = Subtle, fontSize = NovaDesign.MetadataSize)
                                 }
                             }
                             Text("Продолжить просмотр", color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
@@ -558,7 +558,7 @@ private fun NovaHome(context: Context) {
                         val favorites = apps.filter { it.packageName in activeProfile.favorites && it.packageName !in activeProfile.hiddenApps }
                         if (showFavoritesWidget) Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("Избранное", color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-                            Text("${favorites.size} ПРИЛОЖЕНИЙ", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                            Text("${favorites.size} ПРИЛОЖЕНИЙ", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.5.sp)
                         }
                         if (showFavoritesWidget) {
                             if (favorites.isEmpty()) EmptyPanel("Пока ничего нет", "Добавьте приложения в избранное — они появятся здесь.")
@@ -568,7 +568,7 @@ private fun NovaHome(context: Context) {
                         if (showRecentWidget && recentApps.isNotEmpty()) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("Недавно открывали", color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-                                Text("ИСТОРИЯ NOVA", color = Subtle, fontSize = 9.sp, letterSpacing = 1.4.sp)
+                                Text("ИСТОРИЯ NOVA", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.4.sp)
                             }
                             AppRail(recentApps, activeProfile.favorites, onLaunch = { launchAndRemember(it) }, onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
                         }
@@ -634,11 +634,11 @@ private fun NovaHome(context: Context) {
                                     AppLibraryFilter.HIDDEN -> "СКРЫТЫЕ ПРИЛОЖЕНИЯ"
                                 },
                                 color = Subtle,
-                                fontSize = 10.sp,
+                                fontSize = NovaDesign.MetadataSize,
                                 letterSpacing = 1.6.sp,
                                 modifier = Modifier.weight(1f)
                             )
-                            Text("${apps.size} доступно", color = Subtle, fontSize = 11.sp)
+                            Text("${apps.size} доступно", color = Subtle, fontSize = NovaDesign.MetadataSize)
                         }
                         val matchingApps = apps.filter { app ->
                             val matchesSearch = app.label.contains(search, true) || app.packageName.contains(search, true)
@@ -672,7 +672,7 @@ private fun NovaHome(context: Context) {
                             Text("Профили", fontSize = NovaDesign.SectionTitleSize, fontWeight = FontWeight.Light, letterSpacing = (-1.4).sp, modifier = Modifier.weight(1f))
                             Button(onClick = { newProfileName = ""; showCreateProfile = true }) { Text("Добавить профиль") }
                         }
-                        Text("Персональные пространства с собственным избранным, историей и настройками главного экрана.", color = Subtle, fontSize = 14.sp)
+                        Text("Персональные пространства с собственным избранным, историей и настройками главного экрана.", color = Subtle, fontSize = NovaDesign.BodySize)
                         Surface(
                             onClick = {
                                 val updated = activeProfile.copy(compactCards = !activeProfile.compactCards)
@@ -686,10 +686,10 @@ private fun NovaHome(context: Context) {
                         ) {
                             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    Text("Плотность карточек", color = NovaDesign.Primary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                                    Text("Настройка сохраняется отдельно для каждого профиля", color = Subtle, fontSize = 11.sp)
+                                    Text("Плотность карточек", color = NovaDesign.Primary, fontSize = NovaDesign.BodySize, fontWeight = FontWeight.SemiBold)
+                                    Text("Настройка сохраняется отдельно для каждого профиля", color = Subtle, fontSize = NovaDesign.MetadataSize)
                                 }
-                                Text(if (activeProfile.compactCards) "КОМПАКТНАЯ" else "ОБЫЧНАЯ", color = Accent, fontSize = 10.sp)
+                                Text(if (activeProfile.compactCards) "КОМПАКТНАЯ" else "ОБЫЧНАЯ", color = Accent, fontSize = NovaDesign.MetadataSize)
                             }
                         }
                         profiles.forEach { profile ->
@@ -706,10 +706,10 @@ private fun NovaHome(context: Context) {
                                 ) {
                                     ProfileAvatar(profile.avatar, 62, profile.avatarUri)
                                     Column(Modifier.weight(1f)) {
-                                        Text(profile.name, color = NovaDesign.Primary, fontSize = 22.sp, fontWeight = FontWeight.Medium)
-                                        Text("${if (profile.isChild) "Детский профиль" else "Основной профиль"} · ${profile.favorites.size} избранных · ${profile.age?.let { "$it лет" } ?: "возраст не указан"}", color = if (profile.id == activeId) NovaDesign.FocusText.copy(alpha = 0.72f) else NovaDesign.Secondary, fontSize = 11.sp)
+                                        Text(profile.name, color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
+                                        Text("${if (profile.isChild) "Детский профиль" else "Основной профиль"} · ${profile.favorites.size} избранных · ${profile.age?.let { "$it лет" } ?: "возраст не указан"}", color = if (profile.id == activeId) NovaDesign.FocusText.copy(alpha = 0.72f) else NovaDesign.Secondary, fontSize = NovaDesign.MetadataSize)
                                     }
-                                    if (profile.id == activeId) Text("АКТИВНЫЙ", color = NovaDesign.FocusText, fontSize = 10.sp, letterSpacing = 1.4.sp)
+                                    if (profile.id == activeId) Text("АКТИВНЫЙ", color = NovaDesign.FocusText, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.4.sp)
                                     TextButton(onClick = { editingProfile = profile; profileAgeInput = profile.age?.toString() ?: ""; profileGenderInput = profile.gender }) { Text("Изменить") }
                                     if (profiles.size > 1) TextButton(onClick = { showProfileDelete = profile }) { Text("Удалить") }
                                 }
@@ -719,7 +719,7 @@ private fun NovaHome(context: Context) {
                     }
                     else -> {
                         Text("Настройки", fontSize = NovaDesign.SectionTitleSize, fontWeight = FontWeight.Light, letterSpacing = (-1.4).sp)
-                        Text("Управляйте NOVA и возможностями телевизора в одном месте.", color = Subtle, fontSize = 14.sp)
+                        Text("Управляйте NOVA и возможностями телевизора в одном месте.", color = Subtle, fontSize = NovaDesign.BodySize)
                         Text("ВИДЖЕТЫ ГЛАВНОГО ЭКРАНА", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.5.sp)
                         listOf(
                             Triple("Избранное", showFavoritesWidget, { value: Boolean -> showFavoritesWidget = value; prefs.edit().putBoolean("widget_${activeId}_favorites", value).apply() }),
@@ -729,8 +729,8 @@ private fun NovaHome(context: Context) {
                         ).forEach { (label, checked, change) ->
                             Surface(onClick = { change(!checked) }, modifier = Modifier.fillMaxWidth().focusable(), shape = RoundedCornerShape(NovaDesign.RadiusSmall), color = NovaDesign.SurfaceRaised, border = androidx.compose.foundation.BorderStroke(1.dp, if (checked) Accent else PanelBorder)) {
                                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(label, color = NovaDesign.Primary, modifier = Modifier.weight(1f), fontSize = 13.sp)
-                                    Text(if (checked) "ВКЛЮЧЕНО" else "ВЫКЛЮЧЕНО", color = if (checked) Accent else Subtle, fontSize = 9.sp)
+                                    Text(label, color = NovaDesign.Primary, modifier = Modifier.weight(1f), fontSize = NovaDesign.BodySize)
+                                    Text(if (checked) "ВКЛЮЧЕНО" else "ВЫКЛЮЧЕНО", color = if (checked) Accent else Subtle, fontSize = NovaDesign.MetadataSize)
                                 }
                             }
                         }
@@ -744,12 +744,12 @@ private fun NovaHome(context: Context) {
                                         status = "Оформление главного экрана изменено: $title."
                                     },
                                     modifier = Modifier.weight(1f).height(54.dp).focusable(),
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = RoundedCornerShape(NovaDesign.RadiusMedium),
                                     color = if (homeBackdrop == index) NovaDesign.SurfaceSoft else Steel,
                                     border = androidx.compose.foundation.BorderStroke(1.dp, if (homeBackdrop == index) Accent else PanelBorder)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
-                                        Text(title, color = NovaDesign.Primary, fontSize = 12.sp, fontWeight = if (homeBackdrop == index) FontWeight.SemiBold else FontWeight.Normal)
+                                        Text(title, color = NovaDesign.Primary, fontSize = NovaDesign.CaptionSize, fontWeight = if (homeBackdrop == index) FontWeight.SemiBold else FontWeight.Normal)
                                     }
                                 }
                             }
@@ -785,11 +785,11 @@ private fun NovaHome(context: Context) {
                             verticalArrangement = Arrangement.spacedBy(9.dp)
                         ) {
                             Text("ПРОВЕРКА СЕТИ", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.5.sp)
-                            Text(networkSnapshot?.summary ?: "Проверка ещё не запускалась", color = NovaDesign.Primary, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                            Text(networkSnapshot?.summary ?: "Проверка ещё не запускалась", color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
                             Text(
                                 networkSnapshot?.let { "${it.transport} · ${if (it.metered) "лимитное подключение" else "без признака лимитного подключения"} · адреса: ${it.localAddresses.joinToString().ifBlank { "не предоставлены" }}" }
                                     ?: "NOVA проверит активное подключение средствами Android без отправки тестового трафика.",
-                                color = Subtle, fontSize = 11.sp
+                                color = Subtle, fontSize = NovaDesign.MetadataSize
                             )
                             Button(
                                 onClick = {
@@ -835,7 +835,7 @@ private fun NovaHome(context: Context) {
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text("НАЗНАЧИТЬ ГЛАВНЫМ ЭКРАНОМ", color = Accent, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.5.sp)
-                            Text("Если прошивка предоставляет стандартный выбор главного экрана, здесь можно открыть его и назначить NOVA. Доступность этого раздела зависит от модели и версии прошивки.", color = Subtle, fontSize = 12.sp)
+                            Text("Если прошивка предоставляет стандартный выбор главного экрана, здесь можно открыть его и назначить NOVA. Доступность этого раздела зависит от модели и версии прошивки.", color = Subtle, fontSize = NovaDesign.CaptionSize)
                             SettingsShortcut("Выбрать главный экран", "android.settings.HOME_SETTINGS", Modifier.fillMaxWidth(), context) { status = it }
                             SettingsShortcut("Приложения по умолчанию", Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS, Modifier.fillMaxWidth(), context) { status = it }
                         }
@@ -844,11 +844,11 @@ private fun NovaHome(context: Context) {
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text("РЕЗЕРВНАЯ КОПИЯ НАСТРОЕК", color = Accent, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.5.sp)
-                            Text("Профили, избранное, скрытые приложения и параметры главного экрана.", color = Subtle, fontSize = 12.sp)
-                            Text("Перед восстановлением NOVA проверяет версию формата и контрольную сумму SHA-256. Системные настройки Android и данные сторонних приложений не входят в копию.", color = Subtle, fontSize = 11.sp)
+                            Text("Профили, избранное, скрытые приложения и параметры главного экрана.", color = Subtle, fontSize = NovaDesign.CaptionSize)
+                            Text("Перед восстановлением NOVA проверяет версию формата и контрольную сумму SHA-256. Системные настройки Android и данные сторонних приложений не входят в копию.", color = Subtle, fontSize = NovaDesign.MetadataSize)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(onClick = { exportBackup.launch("NOVA-Home-settings.json") }, enabled = !backupBusy, modifier = Modifier.weight(1f)) { Text("Создать копию", fontSize = 11.sp) }
-                                OutlinedButton(onClick = { importBackup.launch(arrayOf("application/json", "text/*")) }, enabled = !backupBusy, modifier = Modifier.weight(1f)) { Text("Восстановить", fontSize = 11.sp) }
+                                Button(onClick = { exportBackup.launch("NOVA-Home-settings.json") }, enabled = !backupBusy, modifier = Modifier.weight(1f)) { Text("Создать копию", fontSize = NovaDesign.MetadataSize) }
+                                OutlinedButton(onClick = { importBackup.launch(arrayOf("application/json", "text/*")) }, enabled = !backupBusy, modifier = Modifier.weight(1f)) { Text("Восстановить", fontSize = NovaDesign.MetadataSize) }
                             }
                         }
                         Column(
@@ -856,14 +856,14 @@ private fun NovaHome(context: Context) {
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text("УСТАНОВКА APK", color = Accent, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.5.sp)
-                            Text("Выбор APK открывает штатный установщик Android. Установка требует подтверждения пользователя и, возможно, разрешения на установку из выбранного источника.", color = Subtle, fontSize = 12.sp)
+                            Text("Выбор APK открывает штатный установщик Android. Установка требует подтверждения пользователя и, возможно, разрешения на установку из выбранного источника.", color = Subtle, fontSize = NovaDesign.CaptionSize)
                             Button(onClick = { openApk.launch(arrayOf("application/vnd.android.package-archive")) }) { Text("Выбрать APK") }
                         }
                     }
                 }
 
                 Spacer(Modifier.weight(1f, fill = false))
-                Text(status, color = Subtle, fontSize = 10.sp, maxLines = 2)
+                Text(status, color = Subtle, fontSize = NovaDesign.MetadataSize, maxLines = 2)
             }
         }
     }
@@ -880,9 +880,9 @@ private fun NovaHome(context: Context) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Файл прошёл проверку целостности.")
-                    Text("Параметров: ${backup.preferenceCount}", color = Subtle, fontSize = 12.sp)
-                    Text("Дата создания: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(backup.createdAtEpochMillis))}", color = Subtle, fontSize = 12.sp)
-                    Text("Текущие настройки NOVA будут заменены содержимым копии. Системные настройки и приложения не затрагиваются.", color = Subtle, fontSize = 12.sp)
+                    Text("Параметров: ${backup.preferenceCount}", color = Subtle, fontSize = NovaDesign.CaptionSize)
+                    Text("Дата создания: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(backup.createdAtEpochMillis))}", color = Subtle, fontSize = NovaDesign.CaptionSize)
+                    Text("Текущие настройки NOVA будут заменены содержимым копии. Системные настройки и приложения не затрагиваются.", color = Subtle, fontSize = NovaDesign.CaptionSize)
                 }
             },
             confirmButton = {
@@ -979,13 +979,13 @@ private fun NovaHome(context: Context) {
             title = { Text(app.label) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(app.packageName, color = Subtle, fontSize = 12.sp)
-                    Text(appVersionLabel(context, app.packageName), color = Subtle, fontSize = 11.sp)
-                    Text(if (app.isSystem) "Системное приложение" else "Пользовательское приложение", color = Subtle, fontSize = 11.sp)
+                    Text(app.packageName, color = Subtle, fontSize = NovaDesign.CaptionSize)
+                    Text(appVersionLabel(context, app.packageName), color = Subtle, fontSize = NovaDesign.MetadataSize)
+                    Text(if (app.isSystem) "Системное приложение" else "Пользовательское приложение", color = Subtle, fontSize = NovaDesign.MetadataSize)
                     Text(
                         if (app.isSystem) "Системное приложение. NOVA не предлагает удаление системных компонентов."
                         else "Управление передаётся системным настройкам Android. Удаление потребует отдельного подтверждения.",
-                        fontSize = 13.sp
+                        fontSize = NovaDesign.BodySize
                     )
                 }
             },
@@ -1046,7 +1046,7 @@ private fun NovaHome(context: Context) {
                 textContentColor = NovaDesign.Secondary
             ),
             onDismissRequest = { showGlobalSearch = false },
-            title = { Text("Поиск NOVA", fontSize = 22.sp, fontWeight = FontWeight.SemiBold) },
+            title = { Text("Поиск NOVA", fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.SemiBold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     OutlinedTextField(value = globalSearch, onValueChange = { globalSearch = it }, singleLine = true, label = { Text("Приложения, профили и разделы") })
@@ -1063,11 +1063,11 @@ private fun NovaHome(context: Context) {
                     val destinationResults = if (query.isBlank()) destinations.take(4) else destinations.filter { it.first.contains(query, true) || it.second.contains(query, true) }
                     val profileResults = if (query.isBlank()) emptyList() else profiles.filter { it.name.contains(query, true) }.take(3)
                     if (appResults.isNotEmpty()) {
-                        Text("ПРИЛОЖЕНИЯ", color = Subtle, fontSize = 9.sp, letterSpacing = 1.4.sp)
+                        Text("ПРИЛОЖЕНИЯ", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.4.sp)
                         appResults.forEach { app -> TextButton(onClick = { showGlobalSearch = false; launchAndRemember(app) }) { Text(app.label, color = NovaDesign.Primary) } }
                     }
                     if (profileResults.isNotEmpty()) {
-                        Text("ПРОФИЛИ", color = Subtle, fontSize = 9.sp, letterSpacing = 1.4.sp)
+                        Text("ПРОФИЛИ", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.4.sp)
                         profileResults.forEach { profile ->
                             TextButton(onClick = { switchProfile(profile); selectedSection = 2; showGlobalSearch = false }) {
                                 Text(profile.name, color = NovaDesign.Primary)
@@ -1083,9 +1083,9 @@ private fun NovaHome(context: Context) {
                         }
                     }
                     if (query.isNotBlank() && appResults.isEmpty() && profileResults.isEmpty() && destinationResults.isEmpty()) {
-                        Text("Ничего не найдено. Поиск по фильмам и содержимому сервисов появится после подключения каталогов.", color = Subtle, fontSize = 12.sp)
+                        Text("Ничего не найдено. Поиск по фильмам и содержимому сервисов появится после подключения каталогов.", color = Subtle, fontSize = NovaDesign.CaptionSize)
                     } else if (query.isBlank()) {
-                        Text("Поиск охватывает установленные приложения, профили и разделы NOVA.", color = Subtle, fontSize = 11.sp)
+                        Text("Поиск охватывает установленные приложения, профили и разделы NOVA.", color = Subtle, fontSize = NovaDesign.MetadataSize)
                     }
                 }
             },
@@ -1103,8 +1103,8 @@ private fun NovaHome(context: Context) {
             onDismissRequest = { showControlCenter = false },
             title = {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("Центр управления", fontSize = 23.sp, fontWeight = FontWeight.SemiBold)
-                    Text("БЫСТРЫЕ ДЕЙСТВИЯ NOVA", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                    Text("Центр управления", fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.SemiBold)
+                    Text("БЫСТРЫЕ ДЕЙСТВИЯ NOVA", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.5.sp)
                 }
             },
             text = {
@@ -1121,7 +1121,7 @@ private fun NovaHome(context: Context) {
                         MetricCard("ПАМЯТЬ", formatBytes(facts.ramAvailable), "Свободно из ${formatBytes(facts.ramTotal)}", Modifier.weight(1f))
                         MetricCard("ХРАНИЛИЩЕ", formatBytes(facts.free), "Свободно из ${formatBytes(facts.total)}", Modifier.weight(1f))
                     }
-                    Text("Устройство: NOVA · ${facts.platform}", color = Subtle, fontSize = 11.sp)
+                    Text("Устройство: NOVA · ${facts.platform}", color = Subtle, fontSize = NovaDesign.MetadataSize)
                 }
             },
             confirmButton = {
@@ -1175,7 +1175,7 @@ private fun AvatarNavigationOverlay(
                     .padding(horizontal = 30.dp, vertical = 34.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("NOVA", color = NovaDesign.Primary, fontSize = 25.sp, fontWeight = FontWeight.Light, letterSpacing = 6.sp)
+                Text("NOVA", color = NovaDesign.Primary, fontSize = NovaDesign.LogoSize, fontWeight = FontWeight.Light, letterSpacing = 6.sp)
                 Spacer(Modifier.height(18.dp))
                 NovaTvFocusableSurface(
                     onClick = { onNavigate("Профиль") },
@@ -1195,7 +1195,7 @@ private fun AvatarNavigationOverlay(
                     }
                 }
                 Spacer(Modifier.height(16.dp))
-                Text("НАВИГАЦИЯ", color = Subtle, fontSize = 9.sp, letterSpacing = 1.8.sp)
+                Text("НАВИГАЦИЯ", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.8.sp)
                 listOf("Главная", "Приложения", "Поиск", "Профиль", "Настройки", "Центр обслуживания").forEach { destination ->
                     val selected = when (destination) {
                         "Главная" -> selectedSection == 0
@@ -1207,7 +1207,7 @@ private fun AvatarNavigationOverlay(
                     NavigationItem(destination, selected) { onNavigate(destination) }
                 }
                 Spacer(Modifier.weight(1f))
-                Text("NOVA HOME", color = NovaDesign.Muted, fontSize = 9.sp, letterSpacing = 2.sp)
+                Text("NOVA HOME", color = NovaDesign.Muted, fontSize = NovaDesign.MetadataSize, letterSpacing = 2.sp)
             }
         }
     }
@@ -1226,7 +1226,7 @@ private fun TopNavigationItem(label: String, selected: Boolean, onClick: () -> U
             label,
             modifier = Modifier.padding(horizontal = 22.dp, vertical = 14.dp),
             color = if (selected) Ink else if (focused) NovaDesign.Primary else Subtle,
-            fontSize = 16.sp,
+            fontSize = NovaDesign.HeroBodySize,
             fontWeight = if (selected || focused) FontWeight.SemiBold else FontWeight.Normal
         )
     }
@@ -1244,12 +1244,12 @@ private fun AppRail(apps: List<HomeApp>, favorites: Set<String>, onLaunch: (Home
             ) {
                 Box(Modifier.fillMaxSize().padding(16.dp)) {
                     Surface(onClick = { onFavorite(app) }, modifier = Modifier.align(Alignment.TopEnd).size(34.dp).focusable(), shape = CircleShape, color = NovaDesign.SurfaceSoft) {
-                        Box(contentAlignment = Alignment.Center) { Text(if (app.packageName in favorites) "★" else "＋", color = NovaDesign.Primary, fontSize = 16.sp) }
+                        Box(contentAlignment = Alignment.Center) { Text(if (app.packageName in favorites) "★" else "＋", color = NovaDesign.Primary, fontSize = NovaDesign.HeroBodySize) }
                     }
                     Column(Modifier.fillMaxSize().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                         Image(app.icon.asImageBitmap(), app.label, Modifier.size(94.dp))
                         Spacer(Modifier.height(12.dp))
-                        Text(app.label, color = NovaDesign.Primary, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                        Text(app.label, color = NovaDesign.Primary, fontSize = NovaDesign.BodySize, fontWeight = FontWeight.Medium, maxLines = 1)
                     }
                 }
             }
@@ -1270,7 +1270,7 @@ private fun NavigationItem(label: String, selected: Boolean, onClick: () -> Unit
             label,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
             color = if (selected) Ink else if (focused) NovaDesign.Primary else Subtle,
-            fontSize = 15.sp,
+            fontSize = NovaDesign.BodySize,
             fontWeight = if (selected || focused) FontWeight.SemiBold else FontWeight.Normal
         )
     }
@@ -1321,19 +1321,19 @@ private fun AppGrid(
             NovaTvFocusableSurface(
                 onClick = { onLaunch(app) },
                 modifier = Modifier.height(if (compactCards) 132.dp else 176.dp).onFocusChanged { focused = it.isFocused },
-                shape = RoundedCornerShape(14.dp)
+                shape = RoundedCornerShape(NovaDesign.RadiusMedium)
             ) {
                 Row(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                     Image(bitmap = app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(if (compactCards) 72.dp else 104.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(app.label, color = NovaDesign.Primary, fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 2)
-                        Text(if (app.isSystem) "СИСТЕМНОЕ" else "УСТАНОВЛЕНО", color = Subtle, fontSize = 9.sp, letterSpacing = 1.2.sp, maxLines = 1)
+                        Text(app.label, color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium, maxLines = 2)
+                        Text(if (app.isSystem) "СИСТЕМНОЕ" else "УСТАНОВЛЕНО", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.2.sp, maxLines = 1)
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Surface(onClick = { onFavorite(app) }, modifier = Modifier.size(42.dp).focusable(), shape = CircleShape, color = NovaDesign.SurfaceSoft) {
                             Box(contentAlignment = Alignment.Center) { Text(if (app.packageName in favorites) "★" else "＋", color = Accent, fontSize = 20.sp) }
                         }
-                        TextButton(onClick = { onManage(app) }) { Text("Ещё", color = Subtle, fontSize = 10.sp) }
+                        TextButton(onClick = { onManage(app) }) { Text("Ещё", color = Subtle, fontSize = NovaDesign.MetadataSize) }
                     }
                 }
             }
@@ -1345,7 +1345,7 @@ private fun AppGrid(
 private fun MetricCard(label: String, value: String, detail: String, modifier: Modifier = Modifier) {
     NovaPanel(modifier = modifier, padding = 22.dp) {
         Text(label, color = NovaDesign.Muted, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.4.sp)
-        Text(value, color = NovaDesign.Primary, fontSize = 27.sp, fontWeight = FontWeight.Medium)
+        Text(value, color = NovaDesign.Primary, fontSize = NovaDesign.PanelValueSize, fontWeight = FontWeight.Medium)
         Text(detail, color = NovaDesign.Secondary, fontSize = NovaDesign.CaptionSize)
     }
 }
