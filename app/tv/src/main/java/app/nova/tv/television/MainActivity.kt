@@ -519,6 +519,7 @@ private fun NovaHome(context: Context) {
                 when (selectedSection) {
                     0 -> {
                         HomeHero(
+                            backdrop = homeBackdrop,
                             onOpenApps = { selectedSection = 1 },
                             onOpenCinema = { selectedSection = 2 }
                         )
@@ -1201,13 +1202,25 @@ private fun HomeSectionHeading(title: String, detail: String) {
 }
 
 @Composable
-private fun HomeHero(onOpenApps: () -> Unit, onOpenCinema: () -> Unit) {
+private fun HomeHero(backdrop: Int, onOpenApps: () -> Unit, onOpenCinema: () -> Unit) {
+    val palette = when (backdrop.coerceIn(0, 3)) {
+        1 -> listOf(Color(0xFF34251F), Color(0xFF191719), Color(0xFF3B2924))
+        2 -> listOf(Color(0xFF252B31), Color(0xFF15191E), Color(0xFF303940))
+        3 -> listOf(Color(0xFF10131D), Color(0xFF080B13), Color(0xFF171D2A))
+        else -> listOf(Color(0xFF17171B), Color(0xFF101014), Color(0xFF202026))
+    }
+    val artworkBase = when (backdrop.coerceIn(0, 3)) {
+        1 -> Color(0xFF211A19)
+        2 -> Color(0xFF1B2228)
+        3 -> Color(0xFF0D111B)
+        else -> Color(0xFF111114)
+    }
     Box(
         Modifier.fillMaxWidth().height(374.dp)
             .clip(RoundedCornerShape(NovaDesign.RadiusHero))
-            .background(Brush.horizontalGradient(listOf(Color(0xFF17171B), Color(0xFF101014), Color(0xFF202026))))
+            .background(Brush.horizontalGradient(palette))
     ) {
-        HeroArtwork(Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.52f))
+        HeroArtwork(Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.52f), artworkBase)
         Box(
             Modifier.fillMaxSize().background(
                 Brush.horizontalGradient(
@@ -1272,11 +1285,11 @@ private fun HomeHero(onOpenApps: () -> Unit, onOpenCinema: () -> Unit) {
 }
 
 @Composable
-private fun HeroArtwork(modifier: Modifier = Modifier) {
+private fun HeroArtwork(modifier: Modifier = Modifier, baseColor: Color = Color(0xFF111114)) {
     Box(
         modifier
             .clip(RoundedCornerShape(NovaDesign.RadiusHero))
-            .background(Color(0xFF111114))
+             .background(baseColor)
             .border(1.dp, Color(0xFF303035), RoundedCornerShape(NovaDesign.RadiusHero))
     ) {
         Canvas(Modifier.fillMaxSize()) {
@@ -1284,7 +1297,7 @@ private fun HeroArtwork(modifier: Modifier = Modifier) {
             val h = size.height
             // A restrained, cinematic landscape made from local vector shapes.
             // It is deliberately non-literal: no fake film poster or catalogue artwork.
-            drawRect(Color(0xFF17171B))
+            drawRect(baseColor)
             drawCircle(
                 color = Color(0xFF77777D),
                 radius = h * 0.17f,
@@ -1307,7 +1320,7 @@ private fun HeroArtwork(modifier: Modifier = Modifier) {
                 lineTo(0f, h)
                 close()
             }
-            drawPath(distant, Color(0xFF303036))
+            drawPath(distant, baseColor.copy(red = (baseColor.red + 0.13f).coerceAtMost(1f), green = (baseColor.green + 0.13f).coerceAtMost(1f), blue = (baseColor.blue + 0.13f).coerceAtMost(1f)))
             val foreground = androidx.compose.ui.graphics.Path().apply {
                 moveTo(0f, h * 0.82f)
                 lineTo(w * 0.24f, h * 0.65f)
@@ -1318,7 +1331,7 @@ private fun HeroArtwork(modifier: Modifier = Modifier) {
                 lineTo(0f, h)
                 close()
             }
-            drawPath(foreground, Color(0xFF202025))
+            drawPath(foreground, baseColor.copy(red = (baseColor.red + 0.06f).coerceAtMost(1f), green = (baseColor.green + 0.06f).coerceAtMost(1f), blue = (baseColor.blue + 0.06f).coerceAtMost(1f)))
             drawLine(
                 Color(0xFF55555C),
                 androidx.compose.ui.geometry.Offset(w * 0.06f, h * 0.88f),
