@@ -1280,16 +1280,13 @@ private fun HeroArtwork(modifier: Modifier = Modifier) {
 @Composable
 private fun TopNavigationItem(label: String, selected: Boolean, onClick: () -> Unit) {
     var focused by remember(label) { mutableStateOf(false) }
-    Column(
-        modifier = Modifier
-            .onFocusChanged { focused = it.isFocused }
-            .then(Modifier)
-    ) {
+    Column {
         NovaTvFocusableSurface(
             onClick = onClick,
             selected = false,
             modifier = Modifier,
-            shape = RoundedCornerShape(NovaDesign.RadiusSmall)
+            shape = RoundedCornerShape(NovaDesign.RadiusSmall),
+            onFocusStateChanged = { focused = it }
         ) {
             Text(
                 label,
