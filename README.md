@@ -2,12 +2,12 @@
 
 NOVA TV is a television-first project focused on building **NOVA Home**, a premium Android TV / Google TV launcher and, later, the foundation for NOVA OS.
 
-## Current development build: 0.31.0
+## Current development build: 0.32.0
 
 ### Implemented in NOVA Home
 - Android TV launcher and standard Android HOME entry points.
 - Installed app discovery through both standard Android and TV-specific launch activities, higher-resolution launcher icons, larger app cards and one-press favorites.
-- Home, Apps, Profiles and Settings sections with remote-control navigation, visible focus states and direct links to Android's default Home-app settings when exposed by firmware.
+- Home, Apps and Cinema top-level sections with remote-control navigation; Profile, Search, Settings and system destinations open from the upper-right avatar panel.
 - Profile creation, switching and deletion; primary/child profile labels, per-profile favorites, recent history, hidden apps, widget visibility, Home backdrop, age, gender, custom photo and compact-card preference. Hidden apps stay out of normal library filters and appear in the dedicated Hidden filter.
 - Monochrome NOVA visual system, profile-aware welcome hero, larger horizontal favorites rail and remote-friendly focus states.
 - Profile-specific recent-app launch history records only successful app launches; a recently-installed apps rail appears on Home.
@@ -17,7 +17,7 @@ NOVA TV is a television-first project focused on building **NOVA Home**, a premi
 - Network diagnostics showing active transport, Android-validated internet connectivity, local interface addresses and metered-network state.
 - Settings backup export/import with schema versioning, SHA-256 integrity validation, typed preference preservation and an explicit restore preview/confirmation. The backup covers NOVA-owned preferences only, not Android or third-party app data.
 - Universal search across installed apps, NOVA profiles and in-app destinations, including direct navigation to settings and maintenance.
-- A stock-Android capability matrix for all 18 approved product directions, clearly distinguishing available, firmware-limited, permission/provider-dependent and future NOVA OS functions.
+- A stock-Android capability matrix for all 18 approved product directions, clearly distinguishing available, firmware-limited, permission/provider-dependent and future NOVA OS functions.\n- NOVA Cinema: local library of up to 100 HTTP/HTTPS links with titles, favorites and deletion; Zona hand-off to a checked Android app package when present, otherwise the Zona web catalogue. No automatic Zona catalogue parsing or built-in player is claimed.
 - Device capability diagnostics: Leanback, touchscreen, Wi-Fi, Bluetooth and Ethernet feature flags, plus the HOME activity handlers exposed by the firmware.
 - System settings shortcuts for Wi-Fi, display, sound, storage, apps and general settings.
 - APK selection handed off to Android's system installer; installation requires user confirmation.
@@ -79,5 +79,5 @@ No license has been assigned yet. Third-party code, assets, fonts, and trademark
 
 Installation steps, current APK architecture checks and the physical-device validation matrix are documented in [docs/SBER_TV_COMPATIBILITY.md](docs/SBER_TV_COMPATIBILITY.md).
 
-### NOVA Home 0.31.0
+### NOVA Home 0.32.0
 - Profile avatars are decoded on an IO dispatcher and downsampled to a maximum 256-pixel edge before display, reducing UI-thread work and memory use for large source photos.
