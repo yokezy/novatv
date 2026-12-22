@@ -75,3 +75,24 @@ Implementation note: the current Compose styling is an interim approximation. It
 - Migrated reusable metric, settings and empty-state panels to shared surface, radius, padding and typography tokens.
 - Increased application-card scale and unified navigation sizing for television viewing distance.
 - This is the foundation migration, not a claim that every individual screen has reached final reference fidelity. The next pass must replace remaining one-off screen layouts and validate remote focus order.
+
+
+## Global system migration — continued
+
+The current migration moves the implementation away from local styling decisions and into semantic tokens. The following are now centralized in `NovaDesign.kt`:
+- canvas, base and raised surfaces, selected surface;
+- primary, secondary and muted text, divider and focus colors;
+- television-safe screen margins, header rhythm, section and panel spacing;
+- shared corner radii and a consistent type scale.
+
+The shared remote-focus primitive now consumes those semantic tokens. The common metric, settings and empty-state panels use one reusable panel component; settings shortcuts share a defined control height, shape, border and text color. Local color literals in the main screen implementation have been replaced with the semantic palette where they represented the same visual role.
+
+### Remaining migration work
+
+This is a live migration, not a declaration of visual completion. Remaining work includes:
+- bring profile rows, widget toggles, dialogs, search results and maintenance subcomponents onto the same reusable interaction and panel primitives;
+- replace residual one-off typography and spacing values with semantic type and layout tokens;
+- audit every screen's remote focus order, selected/focused contrast, overscan-safe margins and empty/loading/error states;
+- compare the implemented composition directly against the two approved reference images before calling the visual result final.
+
+No new artwork or third visual direction is introduced as part of this migration.
