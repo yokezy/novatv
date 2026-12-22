@@ -15,6 +15,8 @@ NOVA is a television-first interface. The visual language is editorial, cinemati
 - Maintain a single coherent visual language across Home, Apps, Profiles and Settings.
 
 ## Palette
+
+The implementation source of truth is `NovaDesign.kt`. Screen code must consume its tokens rather than define one-off colors, radii, margins or type sizes. Changes to the visual language are made centrally and propagated to every destination.
 - Canvas: #09090B
 - Main surface: #171719
 - Elevated surface: #252529
@@ -63,3 +65,13 @@ The two user-selected reference images are the visual source of truth for the en
 - Any proposed departure from these references requires explicit user approval.
 
 Implementation note: the current Compose styling is an interim approximation. It must be reviewed against the selected reference images screen by screen before being treated as final.
+
+## Global migration — 0.31 design foundation
+
+- Introduced a centralized token source for canvas, surface levels, text contrast, divider, focus, hero surface, spacing, radii and type scale.
+- Migrated the root TV frame to the shared screen margins, header rhythm and section spacing.
+- Standardized Material 3 shape defaults so fields, buttons and dialogs inherit the same geometry.
+- Reworked the avatar navigation panel proportions and surfaces to use the same graphite hierarchy.
+- Migrated reusable metric, settings and empty-state panels to shared surface, radius, padding and typography tokens.
+- Increased application-card scale and unified navigation sizing for television viewing distance.
+- This is the foundation migration, not a claim that every individual screen has reached final reference fidelity. The next pass must replace remaining one-off screen layouts and validate remote focus order.
