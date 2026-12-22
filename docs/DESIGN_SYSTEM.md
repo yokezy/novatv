@@ -36,9 +36,9 @@ White is the primary interaction accent. Avoid ornamental accent colors.
 - Prefer sentence case for interface copy.
 
 ## Components
-- Navigation: understated horizontal navigation for Home, Apps, Search and Settings. The profile/avatar control sits alone at the upper-right; selecting it opens a left-side navigation panel with Profile, Search, Apps, Settings and Maintenance destinations. The panel is hidden by default and dismisses after navigation or Back.
+- Navigation: understated horizontal navigation for Home, Apps and Cinema. The profile/avatar control sits alone at the upper-right; selecting it opens a left-side navigation panel with Profile, Search, Settings, Maintenance and other system destinations. The panel is hidden by default and dismisses after navigation or Back.
 - App cards: prominent real application icon, concise app name, independent favorite and management actions.
-- Home feature area: cinematic wide hero with restrained atmospheric depth, large editorial type and one clear action. Artwork must never imply a real film or catalogue item unless it is backed by a connected content source.
+- Home feature area: cinematic wide hero with restrained atmospheric depth, large editorial type and one clear action. Artwork must never imply a real film or catalogue item unless it is backed by a connected content source. Do not substitute abstract geometric brand artwork for the approved cinematic reference composition.
 - Content rows: only display actual catalogue or watch-history data. If a provider is absent, show a clear empty state.
 - Profiles: generous avatar, name, active state and secondary metadata; do not imply Android user isolation.
 - Settings: consistent graphite panels, clear grouping, readable values and concise explanations.
@@ -98,7 +98,7 @@ This is a live migration, not a declaration of visual completion. Remaining work
 No new artwork or third visual direction is introduced as part of this migration.
 
 
-## December 22 — migration pass
+## December 22 — 0.32.0 migration pass
 
 The common visual language now covers the following implementation areas:
 - app shell palette, spacing, shape and semantic type scale;
