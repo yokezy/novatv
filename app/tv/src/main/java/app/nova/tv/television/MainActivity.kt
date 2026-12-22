@@ -1193,13 +1193,19 @@ private fun AvatarNavigationOverlay(
 @Composable
 private fun TopNavigationItem(label: String, selected: Boolean, onClick: () -> Unit) {
     var focused by remember(label) { mutableStateOf(false) }
-    Surface(onClick = onClick, modifier = Modifier.onFocusChanged { focused = it.isFocused }.focusable(),
-        shape = RoundedCornerShape(12.dp),
-        color = if (selected) Color(0xFFF2F2F4) else if (focused) Color(0xFF29292D) else Color.Transparent,
-        border = if (focused && !selected) androidx.compose.foundation.BorderStroke(2.dp, Color.White) else null) {
-        Text(label, modifier = Modifier.padding(horizontal = 20.dp, vertical = 13.dp),
-            color = if (selected) Ink else if (focused) Color.White else Subtle, fontSize = 14.sp,
-            fontWeight = if (selected || focused) FontWeight.SemiBold else FontWeight.Normal)
+    NovaTvFocusableSurface(
+        onClick = onClick,
+        selected = selected,
+        modifier = Modifier.onFocusChanged { focused = it.isFocused },
+        shape = RoundedCornerShape(10.dp)
+    ) {
+        Text(
+            label,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 13.dp),
+            color = if (selected) Ink else if (focused) Color.White else Subtle,
+            fontSize = 14.sp,
+            fontWeight = if (selected || focused) FontWeight.SemiBold else FontWeight.Normal
+        )
     }
 }
 
@@ -1229,17 +1235,16 @@ private fun AppRail(apps: List<HomeApp>, favorites: Set<String>, onLaunch: (Home
 @Composable
 private fun NavigationItem(label: String, selected: Boolean, onClick: () -> Unit) {
     var focused by remember(label) { mutableStateOf(false) }
-    Surface(
+    NovaTvFocusableSurface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.focusable(),
-        shape = RoundedCornerShape(10.dp),
-        color = if (selected || focused) Color(0xFF29292D) else Color.Transparent,
-        border = if (focused) androidx.compose.foundation.BorderStroke(2.dp, Accent) else null
+        selected = selected,
+        modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
+        shape = RoundedCornerShape(9.dp)
     ) {
         Text(
             label,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            color = if (selected || focused) Color.White else Subtle,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            color = if (selected) Ink else if (focused) Color.White else Subtle,
             fontSize = 15.sp,
             fontWeight = if (selected || focused) FontWeight.SemiBold else FontWeight.Normal
         )
