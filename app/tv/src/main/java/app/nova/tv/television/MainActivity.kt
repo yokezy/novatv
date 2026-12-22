@@ -1030,6 +1030,7 @@ private fun NovaHome(context: Context) {
                             else -> selectedSection = when (destination) {
                                 "Главная" -> 0
                                 "Приложения" -> 1
+                                "Кино" -> 2
                                 "Настройки", "Центр обслуживания" -> 4
                                 else -> selectedSection
                             }
@@ -1194,6 +1195,7 @@ private fun AvatarNavigationOverlay(
                     val selected = when (destination) {
                         "Главная" -> selectedSection == 0
                         "Приложения" -> selectedSection == 1
+                        "Кино" -> selectedSection == 2
                         "Профиль" -> selectedSection == 3
                         "Настройки", "Центр обслуживания" -> selectedSection == 4
                         else -> false
