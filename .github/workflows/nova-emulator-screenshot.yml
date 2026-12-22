@@ -52,18 +52,31 @@ jobs:
           emulator-boot-timeout: 900
           disable-animations: true
           script: |
-            adb install app/tv/build/outputs/apk/debug/tv-debug.apk
-            adb shell am start -n app.nova.tv.television/.MainActivity
-            sleep 12
             mkdir -p artifacts
+            adb install app/tv/build/outputs/apk/debug/tv-debug.apk
+            adb logcat -c
+            adb shell am start -n app.nova.tv.television/.MainActivity
+            echo "Waiting up to 120 seconds for NOVA first frame..."
+            for attempt in $(seq 1 60); do
+              if adb logcat -d -s ActivityTaskManager:I | grep -q "Displayed app.nova.tv.television/.MainActivity"; then
+                echo "NOVA first frame reported after approximately $((attempt * 2)) seconds." | tee artifacts/startup-status.txt
+                break
+              fi
+              sleep 2
+            done
+            if ! grep -q "first frame reported" artifacts/startup-status.txt 2>/dev/null; then
+              echo "First-frame event not observed within 120 seconds; saving diagnostic screenshot." | tee artifacts/startup-status.txt
+            fi
+            sleep 3
             adb exec-out screencap -p > artifacts/nova-home-emulator.png
-            adb logcat -d -t 1500 > artifacts/nova-home-logcat.txt
+            adb logcat -d -t 3000 > artifacts/nova-home-logcat.txt
             test -s artifacts/nova-home-emulator.png
 
       - name: Upload NOVA screen capture
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: NOVA-Home-0.32.0-Emulator-Screenshot
           path: artifacts/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
