@@ -478,8 +478,8 @@ private fun NovaHome(context: Context) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(34.dp)) {
                 Column {
-                    Text("NOVA", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
-                    Text("HOME", color = Subtle, fontSize = 8.sp, letterSpacing = 3.sp)
+                    Text("NOVA", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Light, letterSpacing = 6.sp)
+                    Text("HOME", color = Subtle, fontSize = 8.sp, letterSpacing = 3.2.sp)
                 }
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     listOf("Главная", "Приложения", "Профили", "Настройки").forEachIndexed { index, label ->
@@ -560,7 +560,7 @@ private fun NovaHome(context: Context) {
                     }
                     1 -> {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Приложения", fontSize = 38.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            Text("Приложения", fontSize = 42.sp, fontWeight = FontWeight.Light, letterSpacing = (-1.2).sp, modifier = Modifier.weight(1f))
                             Button(onClick = { openApk.launch(arrayOf("application/vnd.android.package-archive")) }) { Text("Установить APK") }
                         }
                         OutlinedTextField(
@@ -640,10 +640,10 @@ private fun NovaHome(context: Context) {
                     }
                     2 -> {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Профили", fontSize = 38.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            Text("Профили", fontSize = 42.sp, fontWeight = FontWeight.Light, letterSpacing = (-1.2).sp, modifier = Modifier.weight(1f))
                             Button(onClick = { newProfileName = ""; showCreateProfile = true }) { Text("Добавить профиль") }
                         }
-                        Text("Профили NOVA хранят собственное избранное, историю, видимость блоков и оформление. Это не отдельные системные пользователи Android и пока не обеспечивают системную блокировку приложений.", color = Subtle, fontSize = 13.sp)
+                        Text("Персональные пространства с собственным избранным, историей и настройками главного экрана.", color = Subtle, fontSize = 14.sp)
                         Surface(
                             onClick = {
                                 val updated = activeProfile.copy(compactCards = !activeProfile.compactCards)
@@ -667,21 +667,21 @@ private fun NovaHome(context: Context) {
                             Surface(
                                 onClick = { switchProfile(profile) },
                                 modifier = Modifier.fillMaxWidth().focusable(),
-                                shape = RoundedCornerShape(18.dp),
-                                color = if (profile.id == activeId) Color(0xFF29292D) else Steel,
-                                border = androidx.compose.foundation.BorderStroke(1.dp, if (profile.id == activeId) Accent else PanelBorder)
+                                shape = RoundedCornerShape(22.dp),
+                                color = if (profile.id == activeId) Color(0xFF252529) else Steel,
+                                border = androidx.compose.foundation.BorderStroke(if (profile.id == activeId) 2.dp else 1.dp, if (profile.id == activeId) Accent else PanelBorder)
                             ) {
                                 Row(
-                                    Modifier.padding(18.dp),
+                                    Modifier.padding(horizontal = 22.dp, vertical = 22.dp),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(18.dp)
                                 ) {
-                                    ProfileAvatar(profile.avatar, 48, profile.avatarUri)
+                                    ProfileAvatar(profile.avatar, 62, profile.avatarUri)
                                     Column(Modifier.weight(1f)) {
-                                        Text(profile.name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(profile.name, fontSize = 22.sp, fontWeight = FontWeight.Medium)
                                         Text("${if (profile.isChild) "Детский профиль" else "Основной профиль"} · ${profile.favorites.size} избранных · ${profile.age?.let { "$it лет" } ?: "возраст не указан"}", color = Subtle, fontSize = 11.sp)
                                     }
-                                    if (profile.id == activeId) Text("АКТИВЕН", color = Accent, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                                    if (profile.id == activeId) Text("АКТИВНЫЙ", color = Accent, fontSize = 10.sp, letterSpacing = 1.4.sp)
                                     TextButton(onClick = { editingProfile = profile; profileAgeInput = profile.age?.toString() ?: ""; profileGenderInput = profile.gender }) { Text("Изменить") }
                                     if (profiles.size > 1) TextButton(onClick = { showProfileDelete = profile }) { Text("Удалить") }
                                 }
@@ -690,7 +690,8 @@ private fun NovaHome(context: Context) {
                         EmptyPanel("Изоляция данных", "На обычной прошивке профили разделяют только данные NOVA. Для отдельных данных приложений потребуется поддержка пользователей на уровне будущей NOVA OS.")
                     }
                     else -> {
-                        Text("Настройки", fontSize = 38.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Настройки", fontSize = 42.sp, fontWeight = FontWeight.Light, letterSpacing = (-1.2).sp)
+                        Text("Управляйте NOVA и возможностями телевизора в одном месте.", color = Subtle, fontSize = 14.sp)
                         Text("ВИДЖЕТЫ ГЛАВНОГО ЭКРАНА", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
                         listOf(
                             Triple("Избранное", showFavoritesWidget, { value: Boolean -> showFavoritesWidget = value; prefs.edit().putBoolean("widget_${activeId}_favorites", value).apply() }),
@@ -1226,13 +1227,13 @@ private fun SettingsShortcut(
 @Composable
 private fun SettingPanel(label: String, value: String, detail: String) {
     Column(
-        Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(12.dp))
-            .border(1.dp, PanelBorder, RoundedCornerShape(12.dp)).padding(16.dp),
+        Modifier.fillMaxWidth().background(Steel, RoundedCornerShape(18.dp))
+            .border(1.dp, PanelBorder, RoundedCornerShape(18.dp)).padding(horizontal = 22.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-        Text(label, color = Accent, fontSize = 9.sp, letterSpacing = 1.5.sp)
-        Text(value, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
-        Text(detail, color = Subtle, fontSize = 11.sp)
+        Text(label, color = Subtle, fontSize = 10.sp, letterSpacing = 1.3.sp)
+        Text(value, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Medium)
+        Text(detail, color = Subtle, fontSize = 12.sp)
     }
 }
 
