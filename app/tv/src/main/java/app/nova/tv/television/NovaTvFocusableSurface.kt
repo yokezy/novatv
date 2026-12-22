@@ -24,18 +24,18 @@ import androidx.compose.ui.unit.dp
 internal fun NovaTvFocusableSurface(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    shape: RoundedCornerShape = RoundedCornerShape(14.dp),
+    shape: RoundedCornerShape = RoundedCornerShape(NovaDesign.RadiusMedium),
     selected: Boolean = false,
     enabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
     val surface = when {
-        selected -> Color(0xFFF2F2F4)
-        focused -> Color(0xFF29292D)
-        else -> Color(0xFF171719)
+        selected -> NovaDesign.SurfaceSelected
+        focused -> NovaDesign.SurfaceSoft
+        else -> NovaDesign.Surface
     }
-    val foreground = if (selected) Color(0xFF09090B) else Color(0xFFF2F2F4)
+    val foreground = if (selected) NovaDesign.FocusText else NovaDesign.Primary
 
     Surface(
         onClick = onClick,
@@ -47,9 +47,9 @@ internal fun NovaTvFocusableSurface(
         color = surface,
         contentColor = foreground,
         border = when {
-            focused && !selected -> BorderStroke(2.dp, Color.White)
-            selected -> BorderStroke(1.dp, Color(0xFFF2F2F4))
-            else -> BorderStroke(1.dp, Color(0xFF343438))
+            focused && !selected -> BorderStroke(2.dp, NovaDesign.Focus)
+            selected -> BorderStroke(1.dp, NovaDesign.SurfaceSelected)
+            else -> BorderStroke(1.dp, NovaDesign.Divider)
         },
         content = { content() }
     )
