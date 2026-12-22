@@ -693,12 +693,11 @@ private fun NovaHome(context: Context) {
                             }
                         }
                         profiles.forEach { profile ->
-                            Surface(
+                            NovaTvFocusableSurface(
                                 onClick = { switchProfile(profile) },
-                                modifier = Modifier.fillMaxWidth().focusable(),
+                                modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(NovaDesign.RadiusLarge),
-                                color = if (profile.id == activeId) NovaDesign.SurfaceRaised else Steel,
-                                border = androidx.compose.foundation.BorderStroke(if (profile.id == activeId) 2.dp else 1.dp, if (profile.id == activeId) Accent else PanelBorder)
+                                selected = profile.id == activeId
                             ) {
                                 Row(
                                     Modifier.padding(horizontal = 26.dp, vertical = 24.dp),
@@ -707,10 +706,10 @@ private fun NovaHome(context: Context) {
                                 ) {
                                     ProfileAvatar(profile.avatar, 62, profile.avatarUri)
                                     Column(Modifier.weight(1f)) {
-                                        Text(profile.name, fontSize = 22.sp, fontWeight = FontWeight.Medium)
-                                        Text("${if (profile.isChild) "Детский профиль" else "Основной профиль"} · ${profile.favorites.size} избранных · ${profile.age?.let { "$it лет" } ?: "возраст не указан"}", color = Subtle, fontSize = 11.sp)
+                                        Text(profile.name, color = NovaDesign.Primary, fontSize = 22.sp, fontWeight = FontWeight.Medium)
+                                        Text("${if (profile.isChild) "Детский профиль" else "Основной профиль"} · ${profile.favorites.size} избранных · ${profile.age?.let { "$it лет" } ?: "возраст не указан"}", color = if (profile.id == activeId) NovaDesign.FocusText.copy(alpha = 0.72f) else NovaDesign.Secondary, fontSize = 11.sp)
                                     }
-                                    if (profile.id == activeId) Text("АКТИВНЫЙ", color = Accent, fontSize = 10.sp, letterSpacing = 1.4.sp)
+                                    if (profile.id == activeId) Text("АКТИВНЫЙ", color = NovaDesign.FocusText, fontSize = 10.sp, letterSpacing = 1.4.sp)
                                     TextButton(onClick = { editingProfile = profile; profileAgeInput = profile.age?.toString() ?: ""; profileGenderInput = profile.gender }) { Text("Изменить") }
                                     if (profiles.size > 1) TextButton(onClick = { showProfileDelete = profile }) { Text("Удалить") }
                                 }
