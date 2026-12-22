@@ -47,3 +47,18 @@ White is the primary interaction accent. Avoid ornamental accent colors.
 - No copied Apple screens, proprietary assets, fonts or iconography.
 - No random wallpaper gradients, pseudo-3D mountains, decorative neon, excessive rounded capsules or tiny dense controls.
 - No misleading controls for features not implemented on the current Android firmware.
+
+
+## Approved visual references — binding specification
+
+The two user-selected reference images are the visual source of truth for the entire NOVA Home interface. They are not loose inspiration.
+
+- The upper-right reference defines the default Home screen: preserve its overall composition, hierarchy, proportions, alignment, density, typography character, spacing, surface treatment and restrained cinematic presentation.
+- The upper-left reference defines the left navigation panel opened from the avatar in the upper-right corner. Preserve its panel composition, hierarchy, spacing, typography, item treatment and visual weight.
+- The avatar is the sole entry point to the side panel. Do not add a separate Profile item to the top navigation.
+- Every remaining screen (Apps, Profile, Search, Settings, Maintenance and dialogs) must be designed as a direct extension of these same two references. Reuse the same grid, margins, type scale, corner logic, contrast, focus treatment and motion language.
+- Do not introduce a third visual direction, generic Android/Material launcher patterns, decorative geometry, arbitrary gradients, invented hero artwork or extra controls that are not consistent with the references.
+- When adapting a reference element to a functional Android TV screen, preserve its visual character and layout intent; change only what is required for real content, remote navigation, accessibility and platform behavior.
+- Any proposed departure from these references requires explicit user approval.
+
+Implementation note: the current Compose styling is an interim approximation. It must be reviewed against the selected reference images screen by screen before being treated as final.
