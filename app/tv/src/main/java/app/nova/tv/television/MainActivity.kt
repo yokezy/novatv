@@ -498,7 +498,7 @@ private fun NovaHome(context: Context) {
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(NovaDesign.NavigationGap), verticalAlignment = Alignment.CenterVertically) {
                     listOf("Главная", "Приложения", "Кино", "Поиск", "Настройки").forEachIndexed { index, label ->
                         TopNavigationItem(label, if (index == 3) false else selectedSection == index) {
-                            if (index == 2) {
+                            if (index == 3) {
                                 globalSearch = ""
                                 showGlobalSearch = true
                             } else {
@@ -668,6 +668,9 @@ private fun NovaHome(context: Context) {
                         )
                     }
                     2 -> {
+                        CinemaScreen(context = context, onStatus = { status = it })
+                    }
+                    3 -> {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("Профили", fontSize = NovaDesign.SectionTitleSize, fontWeight = FontWeight.Light, letterSpacing = (-1.4).sp, modifier = Modifier.weight(1f))
                             Button(onClick = { newProfileName = ""; showCreateProfile = true }) { Text("Добавить профиль") }
