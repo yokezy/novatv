@@ -27,6 +27,7 @@ internal fun NovaTvFocusableSurface(
     shape: RoundedCornerShape = RoundedCornerShape(NovaDesign.RadiusMedium),
     selected: Boolean = false,
     enabled: Boolean = true,
+    onFocusStateChanged: ((Boolean) -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -41,7 +42,10 @@ internal fun NovaTvFocusableSurface(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier
-            .onFocusChanged { focused = it.isFocused }
+            .onFocusChanged {
+                focused = it.isFocused
+                onFocusStateChanged?.invoke(it.isFocused)
+            }
             .focusable(enabled),
         shape = shape,
         color = surface,
