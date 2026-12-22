@@ -96,3 +96,20 @@ This is a live migration, not a declaration of visual completion. Remaining work
 - compare the implemented composition directly against the two approved reference images before calling the visual result final.
 
 No new artwork or third visual direction is introduced as part of this migration.
+
+
+## December 22 — migration pass
+
+The common visual language now covers the following implementation areas:
+- app shell palette, spacing, shape and semantic type scale;
+- top navigation and shared TV focus treatment;
+- app cards, profile cards and widget preference rows;
+- reusable metric, information and empty-state panels;
+- settings shortcuts and maintenance / privacy center panels;
+- avatar navigation panel and modal dialog surfaces.
+
+All dialog containers now use the same graphite surface and shared primary/secondary text colors. The avatar profile entry and widget preference rows use the shared remote-focus surface rather than locally styled focusable containers.
+
+The Android build workflow now also listens to pushes on the active feature branch, so the visual-system work can be checked without waiting for a merge into the default branch.
+
+This pass is not the final reference-image sign-off: the implementation still needs a screen-by-screen visual audit on an actual television and confirmation against the two approved source images.
