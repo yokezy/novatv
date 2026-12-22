@@ -1214,9 +1214,11 @@ private fun AppRail(apps: List<HomeApp>, favorites: Set<String>, onLaunch: (Home
     androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 12.dp)) {
         items(apps, key = { it.packageName }) { app ->
             var focused by remember(app.packageName) { mutableStateOf(false) }
-            Surface(onClick = { onLaunch(app) }, modifier = Modifier.width(196.dp).height(174.dp).onFocusChanged { focused = it.isFocused }.focusable(),
-                shape = RoundedCornerShape(22.dp), color = if (focused) Color(0xFF29292D) else Color(0xFF171719),
-                border = androidx.compose.foundation.BorderStroke(if (focused) 2.dp else 1.dp, if (focused) Color.White else PanelBorder)) {
+            NovaTvFocusableSurface(
+                onClick = { onLaunch(app) },
+                modifier = Modifier.width(196.dp).height(174.dp).onFocusChanged { focused = it.isFocused },
+                shape = RoundedCornerShape(16.dp)
+            ) {
                 Box(Modifier.fillMaxSize().padding(16.dp)) {
                     Surface(onClick = { onFavorite(app) }, modifier = Modifier.align(Alignment.TopEnd).size(34.dp).focusable(), shape = CircleShape, color = Color(0xFF29292D)) {
                         Box(contentAlignment = Alignment.Center) { Text(if (app.packageName in favorites) "★" else "＋", color = Color.White, fontSize = 16.sp) }
@@ -1293,9 +1295,11 @@ private fun AppGrid(
         horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         items(apps, key = { it.packageName }) { app ->
             var focused by remember(app.packageName) { mutableStateOf(false) }
-            Surface(onClick = { onLaunch(app) }, modifier = Modifier.height(if (compactCards) 132.dp else 176.dp).onFocusChanged { focused = it.isFocused }.focusable(),
-                shape = RoundedCornerShape(20.dp), color = if (focused) Color(0xFF29292D) else Steel,
-                border = androidx.compose.foundation.BorderStroke(if (focused) 2.dp else 1.dp, if (focused) Color.White else PanelBorder)) {
+            NovaTvFocusableSurface(
+                onClick = { onLaunch(app) },
+                modifier = Modifier.height(if (compactCards) 132.dp else 176.dp).onFocusChanged { focused = it.isFocused },
+                shape = RoundedCornerShape(14.dp)
+            ) {
                 Row(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                     Image(bitmap = app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(if (compactCards) 72.dp else 104.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
