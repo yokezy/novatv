@@ -546,6 +546,8 @@ private fun NovaHome(context: Context) {
                             EmptyPanel("Здесь появится ваш просмотр", "История фильмов и сериалов появится после подключения поддерживаемого источника. NOVA не выдумывает просмотренное.")
                             Text("Новинки", color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
                             EmptyPanel("Каталог пока не подключён", "Когда будет добавлен источник новинок, здесь появятся реальные фильмы и сериалы.")
+                            Text("Популярное", color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
+                            EmptyPanel("Подборка появится после подключения каталога", "NOVA покажет популярные фильмы и сериалы только по данным реального источника.")
                         }
                         val favorites = apps.filter { it.packageName in activeProfile.favorites && it.packageName !in activeProfile.hiddenApps }
                         if (showFavoritesWidget) Row(verticalAlignment = Alignment.CenterVertically) {
@@ -577,6 +579,17 @@ private fun NovaHome(context: Context) {
                                 MetricCard("ОПЕРАТИВНАЯ ПАМЯТЬ", formatBytes(facts.ramAvailable), "Свободно", Modifier.weight(1f))
                                 MetricCard("ХРАНИЛИЩЕ", formatBytes(facts.free), "Свободно", Modifier.weight(1f))
                             }
+                        }
+                        Text("Ваши приложения", color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
+                        if (apps.isEmpty()) {
+                            EmptyPanel("Приложения загружаются", "Библиотека появится после завершения проверки устройства.")
+                        } else {
+                            AppRail(
+                                apps.filter { it.packageName !in activeProfile.hiddenApps }.take(10),
+                                activeProfile.favorites,
+                                onLaunch = { launchAndRemember(it) },
+                                onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } }
+                            )
                         }
                     }
                     1 -> {
