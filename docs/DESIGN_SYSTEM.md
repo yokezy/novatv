@@ -1,39 +1,49 @@
-# NOVA Home visual system — 0.10.0
+# NOVA Home — TV visual system
 
-## Direction
-A quiet, precise interface informed by Apple's platform design principles and contemporary Awwwards editorial composition. This is an original Android design system; Apple UI assets, proprietary fonts, icons, and copied layouts are not embedded.
+## Product direction
+NOVA is a television-first interface. The visual language is editorial, cinematic and restrained: a premium dark environment where the content and installed applications carry the visual weight. The interface is original and implemented natively with Jetpack Compose.
 
-## Principles
-- Content first: remove decorative gradients, glows, and unnecessary framing.
-- Neutral foundation: near-black canvas, graphite surfaces, soft white text, muted secondary text.
-- One accent: white is reserved for selected and focused states; avoid ornamental color.
-- Geometry: consistent 10–14 dp corner radii and restrained 1 dp separators.
-- Typography: clear hierarchy, measured line lengths, fewer all-caps labels, no excessive tracking.
-- TV interaction: visible high-contrast focus ring, stable remote navigation, generous hit targets.
-- Motion: short, calm transitions; no bouncing or attention-seeking animation.
-- Responsive composition: preserve the same hierarchy while adapting spacing and density to TV and mobile.
+## Core principles
+- Design for a 10-foot viewing distance and remote-control navigation first.
+- Use composition, scale and spacing instead of decorative gradients, glows, badges and nested cards.
+- Keep the approved NOVA wordmark unchanged: thin white geometric lettering with generous tracking, on a dark field. No symbol, gradient or additional mark.
+- Give the home screen a clear sequence: continue watching, new releases when a real catalogue is connected, then personal app rows.
+- Never fabricate films, watch history, app ratings, device capabilities or service availability.
+- Make the selected and focused states unmistakable from across a room.
+- Keep all primary actions reachable with a directional remote; avoid tiny controls and focus traps.
+- Use calm transitions and stable layouts. No bouncing, excessive motion or decorative animation.
+- Maintain a single coherent visual language across Home, Apps, Profiles and Settings.
 
-## Color tokens
+## Palette
 - Canvas: #09090B
-- Surface: #171719
-- Elevated surface / selected navigation: #29292D
-- Primary text / focus: #F2F2F4
+- Main surface: #171719
+- Elevated surface: #252529
+- Selected surface: #F2F2F4
+- Primary text: #F2F2F4
 - Secondary text: #98989F
 - Divider: #343438
+- Focus outline: #F2F2F4
 
-## Component rules
-- Navigation: understated labels, graphite selected state, white focus outline.
-- App rows: real app icons, concise metadata, clear launch action and separate favorite control.
-- Metric and settings panels: neutral surfaces with thin separators, no gradients.
-- Profiles: neutral avatar treatment; profile state is communicated by typography and surface contrast.
-- Dialogs and fields: standard Material 3 semantics, restyled to match NOVA tokens.
+White is the primary interaction accent. Avoid ornamental accent colors.
 
-## Platform composition
-- TV and mobile share the same four-section information architecture and order: Home, Apps, Profiles, Settings.
-- The mobile companion keeps the TV's top navigation and monochrome visual language, adapting card width, spacing and text scale for touch.
-- The TV launcher retains its larger focus targets, remote-first focus states and horizontal favorites rail.
-- Mobile Apps is a remote, read-only inventory reached after authenticated ADB pairing; it must never imply that the phone can launch or modify TV packages.
-- Profile and security screens must disclose the real capability boundary. Do not display controls for features that are not implemented.
+## Typography
+- Use a light, large editorial title for section openings.
+- Use medium weights for app names and actionable content.
+- Secondary information stays readable at TV distance; avoid tiny all-caps labels.
+- Reserve letter spacing for the NOVA wordmark and short metadata labels.
+- Prefer sentence case for interface copy.
 
-## Platform note
-Use official Apple Human Interface Guidelines as design research, not as a source of proprietary assets for Android. Implement NOVA components natively with Jetpack Compose and Material 3 foundations.
+## Components
+- Navigation: understated horizontal navigation, light selected treatment, high-contrast focus outline.
+- App cards: prominent real application icon, concise app name, independent favorite and management actions.
+- Home feature area: quiet graphite composition, large type and one clear action. No synthetic media artwork.
+- Content rows: only display actual catalogue or watch-history data. If a provider is absent, show a clear empty state.
+- Profiles: generous avatar, name, active state and secondary metadata; do not imply Android user isolation.
+- Settings: consistent graphite panels, clear grouping, readable values and concise explanations.
+- Dialogs and fields: retain accessible Material 3 behavior while using NOVA spacing, surfaces and typography.
+
+## Exclusions
+- No mobile companion layout in NOVA Home.
+- No copied Apple screens, proprietary assets, fonts or iconography.
+- No random wallpaper gradients, pseudo-3D mountains, decorative neon, excessive rounded capsules or tiny dense controls.
+- No misleading controls for features not implemented on the current Android firmware.
