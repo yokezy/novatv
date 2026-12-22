@@ -706,7 +706,7 @@ private fun NovaHome(context: Context) {
                                 ) {
                                     ProfileAvatar(profile.avatar, 62, profile.avatarUri)
                                     Column(Modifier.weight(1f)) {
-                                        Text(profile.name, color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
+                                        Text(profile.name, color = if (profile.id == activeId) NovaDesign.FocusText else NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
                                         Text("${if (profile.isChild) "Детский профиль" else "Основной профиль"} · ${profile.favorites.size} избранных · ${profile.age?.let { "$it лет" } ?: "возраст не указан"}", color = if (profile.id == activeId) NovaDesign.FocusText.copy(alpha = 0.72f) else NovaDesign.Secondary, fontSize = NovaDesign.MetadataSize)
                                     }
                                     if (profile.id == activeId) Text("АКТИВНЫЙ", color = NovaDesign.FocusText, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.4.sp)
@@ -734,7 +734,7 @@ private fun NovaHome(context: Context) {
                                 selected = checked
                             ) {
                                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(label, color = NovaDesign.Primary, modifier = Modifier.weight(1f), fontSize = NovaDesign.BodySize)
+                                    Text(label, color = if (checked) NovaDesign.FocusText else NovaDesign.Primary, modifier = Modifier.weight(1f), fontSize = NovaDesign.BodySize)
                                     Text(if (checked) "ВКЛЮЧЕНО" else "ВЫКЛЮЧЕНО", color = if (checked) NovaDesign.FocusText else NovaDesign.Secondary, fontSize = NovaDesign.MetadataSize)
                                 }
                             }
