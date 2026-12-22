@@ -41,6 +41,7 @@ White is the primary interaction accent. Avoid ornamental accent colors.
 - Profiles: generous avatar, name, active state and secondary metadata; do not imply Android user isolation.
 - Settings: consistent graphite panels, clear grouping, readable values and concise explanations.
 - Dialogs and fields: retain accessible Material 3 behavior while using NOVA spacing, surfaces and typography.
+- Shared TV focus primitive: top navigation, side navigation and app cards use one focus surface with a consistent outline, selected state and graphite surface. Any new remote-operated control must use the same primitive or document why it needs a different interaction.
 
 ## Exclusions
 - No mobile companion layout in NOVA Home.
