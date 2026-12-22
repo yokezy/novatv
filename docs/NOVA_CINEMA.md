@@ -4,11 +4,11 @@ NOVA Cinema is a TV-first section inside NOVA Home for saved video links and sup
 
 ## Current implementation
 
-- Opens the installed Zona Android client when available (package IDs checked: `mobi.zona`, `ru.zona`).
-- Falls back to the Zona web experience at `https://w1.zona.im` when the app is not installed.
+- Searches installed applications for a Zona package name or visible application label and opens the first matching launchable client through Android.
+- Falls back to the Zona web experience at `https://w1.zona.im` when no launchable Zona client is found.
 - Stores up to 100 user-added HTTP/HTTPS links locally in NOVA preferences.
 - Supports custom titles, favorites, a favorites filter, and deletion.
-- Sends saved links to Android's activity resolver. Direct video file URLs are sent with the `video/*` MIME type so an installed compatible player can handle them.
+- Sends saved links to Android's activity resolver. Common direct video and stream URLs (`mp4`, `mkv`, `webm`, `m3u8`, `mpd`, `ts` and others) are sent with the `video/*` MIME type so an installed compatible player can handle them.
 - Validates links before saving and rejects non-HTTP(S) schemes.
 
 ## Deliberate limitations
