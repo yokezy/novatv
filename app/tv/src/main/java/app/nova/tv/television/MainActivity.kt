@@ -538,12 +538,9 @@ private fun NovaHome(context: Context) {
                                         }
                                     }
                                 }
-                                Column(Modifier.align(Alignment.CenterEnd).width(260.dp).padding(end = 10.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text("NOVA", color = NovaDesign.Muted, fontSize = 34.sp, fontWeight = FontWeight.Light, letterSpacing = 8.sp)
-                                    Box(Modifier.fillMaxWidth().height(1.dp).background(NovaDesign.Divider))
-                                    Text("${apps.size} приложений", color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
-                                    Text("${facts.platform}  ·  Android ${facts.android}", color = Subtle, fontSize = NovaDesign.MetadataSize)
-                                }
+                                HeroArtwork(
+                                    modifier = Modifier.align(Alignment.CenterEnd).width(330.dp).height(246.dp)
+                                )
                             }
                             Text("Продолжить просмотр", color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
                             EmptyPanel("Здесь появится ваш просмотр", "История фильмов и сериалов появится после подключения поддерживаемого источника. NOVA не выдумывает просмотренное.")
@@ -1205,6 +1202,41 @@ private fun AvatarNavigationOverlay(
                 Text("NOVA HOME  ·  TV", color = NovaDesign.Muted, fontSize = 10.sp, letterSpacing = 1.8.sp)
             }
         }
+    }
+}
+
+@Composable
+private fun HeroArtwork(modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .clip(RoundedCornerShape(NovaDesign.RadiusHero))
+            .background(Color(0xFF121215))
+            .border(1.dp, Color(0xFF303035), RoundedCornerShape(NovaDesign.RadiusHero))
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val center = androidx.compose.ui.geometry.Offset(size.width * 0.68f, size.height * 0.48f)
+            val radius = size.minDimension * 0.39f
+            drawCircle(Color(0xFF25252B), radius = radius, center = center)
+            drawCircle(Color(0xFF3B3B42), radius = radius * 0.72f, center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx()))
+            drawCircle(Color(0xFF55555D), radius = radius * 0.48f, center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()))
+            drawCircle(Color(0xFF85858D), radius = 3.dp.toPx(), center = center)
+            drawLine(Color(0xFF44444B), androidx.compose.ui.geometry.Offset(size.width * 0.08f, size.height * 0.82f), androidx.compose.ui.geometry.Offset(size.width * 0.92f, size.height * 0.82f), 1.dp.toPx())
+        }
+        Column(
+            Modifier.align(Alignment.TopStart).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Text("NOVA / 01", color = NovaDesign.Secondary, fontSize = 10.sp, letterSpacing = 2.sp)
+            Text("HOME", color = NovaDesign.Primary, fontSize = 17.sp, fontWeight = FontWeight.Light, letterSpacing = 4.sp)
+        }
+        Text(
+            "ONE SPACE.\nYOUR CHOICE.",
+            modifier = Modifier.align(Alignment.BottomStart).padding(24.dp),
+            color = NovaDesign.Secondary,
+            fontSize = 10.sp,
+            lineHeight = 15.sp,
+            letterSpacing = 1.7.sp
+        )
     }
 }
 
