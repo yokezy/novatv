@@ -509,9 +509,9 @@ private fun NovaHome(context: Context) {
                 }
                 Surface(
                     onClick = { showAvatarMenu = true },
-                    modifier = Modifier.size(48.dp).focusable(),
+                    modifier = Modifier.size(52.dp).focusable(),
                     shape = CircleShape,
-                    color = Color(0xFF25252A),
+                    color = NovaDesign.SurfaceRaised,
                     border = androidx.compose.foundation.BorderStroke(1.dp, if (showAvatarMenu) Accent else PanelBorder)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -530,22 +530,6 @@ private fun NovaHome(context: Context) {
                                     .border(1.dp, PanelBorder, RoundedCornerShape(NovaDesign.RadiusHero))
                                     .padding(horizontal = 42.dp, vertical = 34.dp)
                             ) {
-                                Box(
-                                    Modifier.align(Alignment.CenterEnd).offset(x = 42.dp, y = 8.dp).size(370.dp)
-                                        .background(
-                                            Brush.radialGradient(listOf(Color(0xFFB6C5D8).copy(alpha = 0.62f), Color(0xFF667C9A).copy(alpha = 0.22f), Color.Transparent)),
-                                            CircleShape
-                                        )
-                                )
-                                Box(
-                                    Modifier.align(Alignment.CenterEnd).offset(x = (-28).dp, y = 8.dp).size(300.dp)
-                                        .border(1.dp, Color.White.copy(alpha = 0.16f), CircleShape)
-                                )
-                                Box(
-                                    Modifier.align(Alignment.CenterEnd).offset(x = 8.dp, y = 8.dp).size(230.dp)
-                                        .background(Brush.radialGradient(listOf(Color(0xFF4A5C73), Color(0xFF182332), Color(0xFF0B0D12))), CircleShape)
-                                        .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
-                                )
                                 Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(0.62f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                                     Text("ПРОСТРАНСТВО NOVA", color = Subtle, fontSize = 10.sp, letterSpacing = 2.4.sp)
                                     Text("Ваш экран.\nВаш выбор.", color = Color.White, fontSize = 46.sp, lineHeight = 52.sp, fontWeight = FontWeight.Light, letterSpacing = (-1.5).sp)
@@ -560,7 +544,7 @@ private fun NovaHome(context: Context) {
                                     }
                                 }
                                 Column(Modifier.align(Alignment.CenterEnd).width(260.dp).padding(end = 10.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text("NOVA", color = Color(0xFF55555D), fontSize = 38.sp, fontWeight = FontWeight.Light, letterSpacing = 8.sp)
+                                    Text("NOVA", color = Color(0xFF77777F), fontSize = 34.sp, fontWeight = FontWeight.Light, letterSpacing = 8.sp)
                                     Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF39393F)))
                                     Text("${apps.size} приложений", color = Color(0xFFE4E4E8), fontSize = 18.sp, fontWeight = FontWeight.Medium)
                                     Text("${facts.platform}  ·  Android ${facts.android}", color = Subtle, fontSize = 11.sp)
