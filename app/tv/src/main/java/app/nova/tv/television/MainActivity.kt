@@ -64,11 +64,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val Ink = Color(0xFF09090B)
-private val Steel = Color(0xFF171719)
-private val Accent = Color(0xFFF2F2F4)
-private val Subtle = Color(0xFF98989F)
-private val PanelBorder = Color(0xFF343438)
+private val Ink = NovaDesign.Canvas
+private val Steel = NovaDesign.Surface
+private val Accent = NovaDesign.Primary
+private val Subtle = NovaDesign.Secondary
+private val PanelBorder = NovaDesign.Divider
 
 private data class TvFacts(
     val brand: String,
@@ -470,6 +470,13 @@ private fun NovaHome(context: Context) {
             onPrimary = Ink,
             onBackground = Color.White,
             onSurface = Color.White
+        ),
+        shapes = Shapes(
+            extraSmall = RoundedCornerShape(NovaDesign.RadiusSmall),
+            small = RoundedCornerShape(NovaDesign.RadiusSmall),
+            medium = RoundedCornerShape(NovaDesign.RadiusMedium),
+            large = RoundedCornerShape(NovaDesign.RadiusLarge),
+            extraLarge = RoundedCornerShape(NovaDesign.RadiusLarge)
         )
     ) {
         Column(
@@ -480,15 +487,15 @@ private fun NovaHome(context: Context) {
                         true
                     } else false
                 }
-                .padding(start = 54.dp, end = 54.dp, top = 30.dp, bottom = 30.dp),
-            verticalArrangement = Arrangement.spacedBy(28.dp)
+                .padding(horizontal = NovaDesign.ScreenMargin, vertical = NovaDesign.ScreenTopBottom),
+            verticalArrangement = Arrangement.spacedBy(NovaDesign.SectionGap)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(34.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NovaDesign.HeaderGap)) {
                 Column {
-                    Text("NOVA", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Light, letterSpacing = 6.sp)
-                    Text("HOME", color = Subtle, fontSize = 8.sp, letterSpacing = 3.2.sp)
+                    Text("NOVA", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Light, letterSpacing = 7.sp)
+                    Text("HOME", color = Subtle, fontSize = 9.sp, letterSpacing = 3.4.sp)
                 }
-                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(NovaDesign.NavigationGap), verticalAlignment = Alignment.CenterVertically) {
                     listOf("Главная", "Приложения", "Поиск", "Настройки").forEachIndexed { index, label ->
                         TopNavigationItem(label, if (index == 2) false else selectedSection == index) {
                             if (index == 2) {
@@ -518,10 +525,10 @@ private fun NovaHome(context: Context) {
                     0 -> {
                         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             Box(
-                                Modifier.fillMaxWidth().height(320.dp).clip(RoundedCornerShape(28.dp))
-                                    .background(Brush.horizontalGradient(listOf(Color(0xFF080B12), Color(0xFF182333), Color(0xFF3A3C43))))
-                                    .border(1.dp, Color(0xFF343943), RoundedCornerShape(28.dp))
-                                    .padding(horizontal = 38.dp, vertical = 30.dp)
+                                Modifier.fillMaxWidth().height(316.dp).clip(RoundedCornerShape(NovaDesign.RadiusHero))
+                                    .background(NovaDesign.HeroSurface)
+                                    .border(1.dp, PanelBorder, RoundedCornerShape(NovaDesign.RadiusHero))
+                                    .padding(horizontal = 42.dp, vertical = 34.dp)
                             ) {
                                 Box(
                                     Modifier.align(Alignment.CenterEnd).offset(x = 42.dp, y = 8.dp).size(370.dp)
@@ -540,8 +547,8 @@ private fun NovaHome(context: Context) {
                                         .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
                                 )
                                 Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(0.62f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                                    Text("ПРОСТРАНСТВО NOVA", color = Subtle, fontSize = 11.sp, letterSpacing = 2.2.sp)
-                                    Text("Ваш экран.\nВаш выбор.", color = Color.White, fontSize = 48.sp, lineHeight = 54.sp, fontWeight = FontWeight.Light, letterSpacing = (-1.8).sp)
+                                    Text("ПРОСТРАНСТВО NOVA", color = Subtle, fontSize = 10.sp, letterSpacing = 2.4.sp)
+                                    Text("Ваш экран.\nВаш выбор.", color = Color.White, fontSize = 46.sp, lineHeight = 52.sp, fontWeight = FontWeight.Light, letterSpacing = (-1.5).sp)
                                     Text("Ваши приложения, избранное и управление телевизором — в едином пространстве.", color = Color(0xFFB8B8BE), fontSize = 16.sp, lineHeight = 23.sp)
                                     Spacer(Modifier.height(4.dp))
                                     Surface(onClick = { selectedSection = 1 }, modifier = Modifier.width(226.dp).height(50.dp).focusable(), shape = RoundedCornerShape(14.dp), color = Color(0xFFF2F2F4)) {
@@ -559,14 +566,14 @@ private fun NovaHome(context: Context) {
                                     Text("${facts.platform}  ·  Android ${facts.android}", color = Subtle, fontSize = 11.sp)
                                 }
                             }
-                            Text("Продолжить просмотр", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Medium)
+                            Text("Продолжить просмотр", color = Color.White, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
                             EmptyPanel("Здесь появится ваш просмотр", "История фильмов и сериалов появится после подключения поддерживаемого источника. NOVA не выдумывает просмотренное.")
-                            Text("Новинки", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Medium)
+                            Text("Новинки", color = Color.White, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
                             EmptyPanel("Каталог пока не подключён", "Когда будет добавлен источник новинок, здесь появятся реальные фильмы и сериалы.")
                         }
                         val favorites = apps.filter { it.packageName in activeProfile.favorites && it.packageName !in activeProfile.hiddenApps }
                         if (showFavoritesWidget) Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Избранное", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                            Text("Избранное", color = Color.White, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                             Text("${favorites.size} ПРИЛОЖЕНИЙ", color = Subtle, fontSize = 9.sp, letterSpacing = 1.5.sp)
                         }
                         if (showFavoritesWidget) {
@@ -576,7 +583,7 @@ private fun NovaHome(context: Context) {
                         val recentApps = activeProfile.recentPackages.mapNotNull { packageName -> apps.firstOrNull { it.packageName == packageName } }
                         if (showRecentWidget && recentApps.isNotEmpty()) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Недавно открывали", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                                Text("Недавно открывали", color = Color.White, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                                 Text("ИСТОРИЯ NOVA", color = Subtle, fontSize = 9.sp, letterSpacing = 1.4.sp)
                             }
                             AppRail(recentApps, activeProfile.favorites, onLaunch = { launchAndRemember(it) }, onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
@@ -584,12 +591,12 @@ private fun NovaHome(context: Context) {
                         val recentlyInstalled = apps.filter { it.firstInstalledAt > 0L }.sortedByDescending { it.firstInstalledAt }.take(8)
                         if (showInstalledWidget && recentlyInstalled.isNotEmpty()) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Недавно установлены", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Medium)
+                                Text("Недавно установлены", color = Color.White, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
                             }
                             AppRail(recentlyInstalled, activeProfile.favorites, onLaunch = { launchAndRemember(it) }, onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
                         }
                         if (showDeviceWidget) {
-                            Text("Состояние устройства", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Medium)
+                            Text("Состояние устройства", color = Color.White, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 MetricCard("ОПЕРАТИВНАЯ ПАМЯТЬ", formatBytes(facts.ramAvailable), "Свободно", Modifier.weight(1f))
                                 MetricCard("ХРАНИЛИЩЕ", formatBytes(facts.free), "Свободно", Modifier.weight(1f))
