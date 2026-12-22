@@ -38,7 +38,7 @@ White is the primary interaction accent. Avoid ornamental accent colors.
 ## Components
 - Navigation: understated horizontal navigation for Home, Apps and Cinema. The profile/avatar control sits alone at the upper-right; selecting it opens a left-side navigation panel with Profile, Search, Settings, Maintenance and other system destinations. The panel is hidden by default and dismisses after navigation or Back.
 - App cards: prominent real application icon, concise app name, independent favorite and management actions.
-- Home feature area: cinematic wide hero with restrained atmospheric depth, large editorial type and one clear action. Artwork must never imply a real film or catalogue item unless it is backed by a connected content source. Do not substitute abstract geometric brand artwork for the approved cinematic reference composition.
+- Home feature area: cinematic wide hero with restrained atmospheric depth, large editorial type and one clear action. Artwork must never imply a real film or catalogue item unless it is backed by a connected content source. Until a real content source is connected, use restrained local cinematic landscape artwork rather than orbital logos, abstract brand diagrams, stock posters, or invented film covers.
 - Content rows: only display actual catalogue or watch-history data. If a provider is absent, show a clear empty state.
 - Profiles: generous avatar, name, active state and secondary metadata; do not imply Android user isolation.
 - Settings: consistent graphite panels, clear grouping, readable values and concise explanations.
