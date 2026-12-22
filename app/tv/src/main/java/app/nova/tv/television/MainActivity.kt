@@ -875,11 +875,9 @@ private fun NovaHome(context: Context) {
 
     pendingBackup?.let { backup ->
         AlertDialog(
-            colors = AlertDialogDefaults.colors(
-                containerColor = NovaDesign.Surface,
-                titleContentColor = NovaDesign.Primary,
-                textContentColor = NovaDesign.Secondary
-            ),
+            containerColor = NovaDesign.Surface,
+            titleContentColor = NovaDesign.Primary,
+            textContentColor = NovaDesign.Secondary,
             onDismissRequest = { pendingBackup = null },
             title = { Text("Восстановить настройки NOVA?") },
             text = {
@@ -906,11 +904,9 @@ private fun NovaHome(context: Context) {
 
     editingProfile?.let { profile ->
         AlertDialog(
-            colors = AlertDialogDefaults.colors(
-                containerColor = NovaDesign.Surface,
-                titleContentColor = NovaDesign.Primary,
-                textContentColor = NovaDesign.Secondary
-            ),
+            containerColor = NovaDesign.Surface,
+            titleContentColor = NovaDesign.Primary,
+            textContentColor = NovaDesign.Secondary,
             onDismissRequest = { editingProfile = null },
             title = { Text("Профиль «${profile.name}»") },
             text = {
@@ -936,11 +932,9 @@ private fun NovaHome(context: Context) {
 
     if (showCreateProfile) {
         AlertDialog(
-            colors = AlertDialogDefaults.colors(
-                containerColor = NovaDesign.Surface,
-                titleContentColor = NovaDesign.Primary,
-                textContentColor = NovaDesign.Secondary
-            ),
+            containerColor = NovaDesign.Surface,
+            titleContentColor = NovaDesign.Primary,
+            textContentColor = NovaDesign.Secondary,
             onDismissRequest = { showCreateProfile = false },
             title = { Text("Новый профиль") },
             text = {
@@ -975,11 +969,9 @@ private fun NovaHome(context: Context) {
 
     manageApp?.let { app ->
         AlertDialog(
-            colors = AlertDialogDefaults.colors(
-                containerColor = NovaDesign.Surface,
-                titleContentColor = NovaDesign.Primary,
-                textContentColor = NovaDesign.Secondary
-            ),
+            containerColor = NovaDesign.Surface,
+            titleContentColor = NovaDesign.Primary,
+            textContentColor = NovaDesign.Secondary,
             onDismissRequest = { manageApp = null },
             title = { Text(app.label) },
             text = {
@@ -1045,11 +1037,9 @@ private fun NovaHome(context: Context) {
 
     if (showGlobalSearch) {
         AlertDialog(
-            colors = AlertDialogDefaults.colors(
-                containerColor = NovaDesign.Surface,
-                titleContentColor = NovaDesign.Primary,
-                textContentColor = NovaDesign.Secondary
-            ),
+            containerColor = NovaDesign.Surface,
+            titleContentColor = NovaDesign.Primary,
+            textContentColor = NovaDesign.Secondary,
             onDismissRequest = { showGlobalSearch = false },
             title = { Text("Поиск NOVA", fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.SemiBold) },
             text = {
@@ -1100,11 +1090,9 @@ private fun NovaHome(context: Context) {
 
     if (showControlCenter) {
         AlertDialog(
-            colors = AlertDialogDefaults.colors(
-                containerColor = NovaDesign.Surface,
-                titleContentColor = NovaDesign.Primary,
-                textContentColor = NovaDesign.Secondary
-            ),
+            containerColor = NovaDesign.Surface,
+            titleContentColor = NovaDesign.Primary,
+            textContentColor = NovaDesign.Secondary,
             onDismissRequest = { showControlCenter = false },
             title = {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -1137,11 +1125,9 @@ private fun NovaHome(context: Context) {
 
     showProfileDelete?.let { profile ->
         AlertDialog(
-            colors = AlertDialogDefaults.colors(
-                containerColor = NovaDesign.Surface,
-                titleContentColor = NovaDesign.Primary,
-                textContentColor = NovaDesign.Secondary
-            ),
+            containerColor = NovaDesign.Surface,
+            titleContentColor = NovaDesign.Primary,
+            textContentColor = NovaDesign.Secondary,
             onDismissRequest = { showProfileDelete = null },
             title = { Text("Удалить профиль?") },
             text = { Text("Профиль «${profile.name}» и его избранное будут удалены из NOVA Home.") },
