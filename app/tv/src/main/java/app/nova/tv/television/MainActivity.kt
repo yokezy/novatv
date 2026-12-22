@@ -496,8 +496,8 @@ private fun NovaHome(context: Context) {
                     Text("HOME", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 3.4.sp)
                 }
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(NovaDesign.NavigationGap), verticalAlignment = Alignment.CenterVertically) {
-                    listOf("Главная", "Приложения", "Поиск", "Настройки").forEachIndexed { index, label ->
-                        TopNavigationItem(label, if (index == 2) false else selectedSection == index) {
+                    listOf("Главная", "Приложения", "Кино", "Поиск", "Настройки").forEachIndexed { index, label ->
+                        TopNavigationItem(label, if (index == 3) false else selectedSection == index) {
                             if (index == 2) {
                                 globalSearch = ""
                                 showGlobalSearch = true
@@ -759,7 +759,7 @@ private fun NovaHome(context: Context) {
                                 }
                             }
                         }
-                        SettingPanel("ОБОЛОЧКА", "NOVA Home 0.30.0", "Единый центр управления, диагностики и персонализации")
+                        SettingPanel("ОБОЛОЧКА", "NOVA Home 0.32.0", "Единый центр управления, диагностики и персонализации")
                         MaintenanceCenter(
                             context = context,
                             totalStorageBytes = facts.total,
@@ -1023,11 +1023,11 @@ private fun NovaHome(context: Context) {
                                 globalSearch = ""
                                 showGlobalSearch = true
                             }
-                            "Профиль" -> selectedSection = 2
+                            "Профиль" -> selectedSection = 3
                             else -> selectedSection = when (destination) {
                                 "Главная" -> 0
                                 "Приложения" -> 1
-                                "Настройки", "Центр обслуживания" -> 3
+                                "Настройки", "Центр обслуживания" -> 4
                                 else -> selectedSection
                             }
                         }
@@ -1050,10 +1050,10 @@ private fun NovaHome(context: Context) {
                     val destinations = listOf(
                         Triple("Главная", "дом избранное виджеты", 0),
                         Triple("Приложения", "библиотека установленные программы apk", 1),
-                        Triple("Профили", "пользователи детский гостевой", 2),
-                        Triple("Настройки и центр обслуживания", "настройки обслуживание диагностика память хранилище устройство паспорт система", 3),
-                        Triple("Сеть и подключение", "сеть wifi интернет ethernet", 3),
-                        Triple("Резервная копия", "резерв копия восстановление backup", 3)
+                        Triple("Профили", "пользователи детский гостевой", 3),
+                        Triple("Настройки и центр обслуживания", "настройки обслуживание диагностика память хранилище устройство паспорт система", 4),
+                        Triple("Сеть и подключение", "сеть wifi интернет ethernet", 4),
+                        Triple("Резервная копия", "резерв копия восстановление backup", 4)
                     )
                     val destinationResults = if (query.isBlank()) destinations.take(4) else destinations.filter { it.first.contains(query, true) || it.second.contains(query, true) }
                     val profileResults = if (query.isBlank()) emptyList() else profiles.filter { it.name.contains(query, true) }.take(3)
@@ -1064,7 +1064,7 @@ private fun NovaHome(context: Context) {
                     if (profileResults.isNotEmpty()) {
                         Text("ПРОФИЛИ", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.4.sp)
                         profileResults.forEach { profile ->
-                            TextButton(onClick = { switchProfile(profile); selectedSection = 2; showGlobalSearch = false }) {
+                            TextButton(onClick = { switchProfile(profile); selectedSection = 3; showGlobalSearch = false }) {
                                 Text(profile.name, color = NovaDesign.Primary)
                             }
                         }
