@@ -870,6 +870,11 @@ private fun NovaHome(context: Context) {
 
     pendingBackup?.let { backup ->
         AlertDialog(
+            colors = AlertDialogDefaults.colors(
+                containerColor = NovaDesign.Surface,
+                titleContentColor = NovaDesign.Primary,
+                textContentColor = NovaDesign.Secondary
+            ),
             onDismissRequest = { pendingBackup = null },
             title = { Text("Восстановить настройки NOVA?") },
             text = {
@@ -896,6 +901,11 @@ private fun NovaHome(context: Context) {
 
     editingProfile?.let { profile ->
         AlertDialog(
+            colors = AlertDialogDefaults.colors(
+                containerColor = NovaDesign.Surface,
+                titleContentColor = NovaDesign.Primary,
+                textContentColor = NovaDesign.Secondary
+            ),
             onDismissRequest = { editingProfile = null },
             title = { Text("Профиль «${profile.name}»") },
             text = {
@@ -921,6 +931,11 @@ private fun NovaHome(context: Context) {
 
     if (showCreateProfile) {
         AlertDialog(
+            colors = AlertDialogDefaults.colors(
+                containerColor = NovaDesign.Surface,
+                titleContentColor = NovaDesign.Primary,
+                textContentColor = NovaDesign.Secondary
+            ),
             onDismissRequest = { showCreateProfile = false },
             title = { Text("Новый профиль") },
             text = {
@@ -955,6 +970,11 @@ private fun NovaHome(context: Context) {
 
     manageApp?.let { app ->
         AlertDialog(
+            colors = AlertDialogDefaults.colors(
+                containerColor = NovaDesign.Surface,
+                titleContentColor = NovaDesign.Primary,
+                textContentColor = NovaDesign.Secondary
+            ),
             onDismissRequest = { manageApp = null },
             title = { Text(app.label) },
             text = {
@@ -1020,6 +1040,11 @@ private fun NovaHome(context: Context) {
 
     if (showGlobalSearch) {
         AlertDialog(
+            colors = AlertDialogDefaults.colors(
+                containerColor = NovaDesign.Surface,
+                titleContentColor = NovaDesign.Primary,
+                textContentColor = NovaDesign.Secondary
+            ),
             onDismissRequest = { showGlobalSearch = false },
             title = { Text("Поиск NOVA", fontSize = 22.sp, fontWeight = FontWeight.SemiBold) },
             text = {
@@ -1070,6 +1095,11 @@ private fun NovaHome(context: Context) {
 
     if (showControlCenter) {
         AlertDialog(
+            colors = AlertDialogDefaults.colors(
+                containerColor = NovaDesign.Surface,
+                titleContentColor = NovaDesign.Primary,
+                textContentColor = NovaDesign.Secondary
+            ),
             onDismissRequest = { showControlCenter = false },
             title = {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -1102,6 +1132,11 @@ private fun NovaHome(context: Context) {
 
     showProfileDelete?.let { profile ->
         AlertDialog(
+            colors = AlertDialogDefaults.colors(
+                containerColor = NovaDesign.Surface,
+                titleContentColor = NovaDesign.Primary,
+                textContentColor = NovaDesign.Secondary
+            ),
             onDismissRequest = { showProfileDelete = null },
             title = { Text("Удалить профиль?") },
             text = { Text("Профиль «${profile.name}» и его избранное будут удалены из NOVA Home.") },
@@ -1130,7 +1165,7 @@ private fun AvatarNavigationOverlay(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Box(
-            Modifier.fillMaxSize().background(Color(0x99000000)),
+            Modifier.fillMaxSize().background(NovaDesign.Overlay),
             contentAlignment = Alignment.CenterStart
         ) {
             Column(
@@ -1142,12 +1177,10 @@ private fun AvatarNavigationOverlay(
             ) {
                 Text("NOVA", color = NovaDesign.Primary, fontSize = 25.sp, fontWeight = FontWeight.Light, letterSpacing = 6.sp)
                 Spacer(Modifier.height(18.dp))
-                Surface(
+                NovaTvFocusableSurface(
                     onClick = { onNavigate("Профиль") },
-                    modifier = Modifier.fillMaxWidth().focusable(),
-                    shape = RoundedCornerShape(NovaDesign.RadiusMedium),
-                    color = NovaDesign.SurfaceRaised,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, PanelBorder)
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(NovaDesign.RadiusMedium)
                 ) {
                     Row(
                         Modifier.padding(horizontal = 16.dp, vertical = 18.dp),
@@ -1156,8 +1189,8 @@ private fun AvatarNavigationOverlay(
                     ) {
                         ProfileAvatar(activeProfile.avatar, 52, activeProfile.avatarUri)
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(activeProfile.name, color = NovaDesign.Primary, fontSize = 18.sp, fontWeight = FontWeight.Medium)
-                            Text("УПРАВЛЕНИЕ ПРОФИЛЕМ", color = Subtle, fontSize = 9.sp, letterSpacing = 1.2.sp)
+                            Text(activeProfile.name, color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
+                            Text("УПРАВЛЕНИЕ ПРОФИЛЕМ", color = NovaDesign.Secondary, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.2.sp)
                         }
                     }
                 }
