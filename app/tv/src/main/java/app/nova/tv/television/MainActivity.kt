@@ -518,78 +518,52 @@ private fun NovaHome(context: Context) {
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 when (selectedSection) {
                     0 -> {
-                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                            Box(
-                                Modifier.fillMaxWidth().height(316.dp).clip(RoundedCornerShape(NovaDesign.RadiusHero))
-                                    .background(NovaDesign.SurfaceRaised)
-                                    .border(1.dp, PanelBorder, RoundedCornerShape(NovaDesign.RadiusHero))
-                                    .padding(horizontal = 42.dp, vertical = 34.dp)
-                            ) {
-                                Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(0.62f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                                    Text("ПРОСТРАНСТВО NOVA", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 2.4.sp)
-                                    Text("Ваш экран.\nВаш выбор.", color = NovaDesign.Primary, fontSize = NovaDesign.HeroTitleSize, lineHeight = 52.sp, fontWeight = FontWeight.Light, letterSpacing = (-1.5).sp)
-                                    Text("Ваши приложения, избранное и управление телевизором — в едином пространстве.", color = NovaDesign.Secondary, fontSize = NovaDesign.HeroBodySize, lineHeight = 23.sp)
-                                    Spacer(Modifier.height(4.dp))
-                                    Surface(onClick = { selectedSection = 1 }, modifier = Modifier.width(226.dp).height(50.dp).focusable(), shape = RoundedCornerShape(NovaDesign.RadiusMedium), color = NovaDesign.SurfaceSelected) {
-                                        Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                            Text("Открыть приложения", color = Ink, fontSize = NovaDesign.BodySize, fontWeight = FontWeight.SemiBold)
-                                            Spacer(Modifier.weight(1f))
-                                            Text("→", color = Ink, fontSize = 20.sp)
-                                        }
-                                    }
-                                }
-                                HeroArtwork(
-                                    modifier = Modifier.align(Alignment.CenterEnd).width(410.dp).height(246.dp)
-                                )
-                            }
-                            Text("Продолжить просмотр", color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
-                            EmptyPanel("Здесь появится ваш просмотр", "История фильмов и сериалов появится после подключения поддерживаемого источника. NOVA не выдумывает просмотренное.")
-                            Text("Новинки", color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
-                            EmptyPanel("Каталог пока не подключён", "Когда будет добавлен источник новинок, здесь появятся реальные фильмы и сериалы.")
-                            Text("Популярное", color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
-                            EmptyPanel("Подборка появится после подключения каталога", "NOVA покажет популярные фильмы и сериалы только по данным реального источника.")
-                        }
+                        HomeHero(
+                            onOpenApps = { selectedSection = 1 },
+                            onOpenCinema = { selectedSection = 2 }
+                        )
                         val favorites = apps.filter { it.packageName in activeProfile.favorites && it.packageName !in activeProfile.hiddenApps }
-                        if (showFavoritesWidget) Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Избранное", color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-                            Text("${favorites.size} ПРИЛОЖЕНИЙ", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.5.sp)
-                        }
                         if (showFavoritesWidget) {
-                            if (favorites.isEmpty()) EmptyPanel("Пока ничего нет", "Добавьте приложения в избранное — они появятся здесь.")
-                            else AppRail(favorites, activeProfile.favorites, onLaunch = { launchAndRemember(it) }, onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
+                            HomeSectionHeading("Избранное", "${favorites.size} ПРИЛОЖЕНИЙ")
+                            if (favorites.isEmpty()) {
+                                EmptyPanel("Добавьте любимые приложения", "Нажмите на звёздочку в библиотеке — они появятся здесь.")
+                            } else {
+                                AppRail(favorites, activeProfile.favorites,
+                                    onLaunch = { launchAndRemember(it) },
+                                    onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
+                            }
                         }
                         val recentApps = activeProfile.recentPackages.mapNotNull { packageName -> apps.firstOrNull { it.packageName == packageName } }
                         if (showRecentWidget && recentApps.isNotEmpty()) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Недавно открывали", color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-                                Text("ИСТОРИЯ NOVA", color = Subtle, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.4.sp)
-                            }
-                            AppRail(recentApps, activeProfile.favorites, onLaunch = { launchAndRemember(it) }, onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
+                            HomeSectionHeading("Недавно открывали", "ВАША ИСТОРИЯ")
+                            AppRail(recentApps, activeProfile.favorites,
+                                onLaunch = { launchAndRemember(it) },
+                                onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
                         }
                         val recentlyInstalled = apps.filter { it.firstInstalledAt > 0L }.sortedByDescending { it.firstInstalledAt }.take(8)
                         if (showInstalledWidget && recentlyInstalled.isNotEmpty()) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Недавно установлены", color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
-                            }
-                            AppRail(recentlyInstalled, activeProfile.favorites, onLaunch = { launchAndRemember(it) }, onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
+                            HomeSectionHeading("Недавно установлены", "НОВЫЕ ПРИЛОЖЕНИЯ")
+                            AppRail(recentlyInstalled, activeProfile.favorites,
+                                onLaunch = { launchAndRemember(it) },
+                                onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } })
                         }
                         if (showDeviceWidget) {
-                            Text("Состояние устройства", color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            HomeSectionHeading("Устройство", "СОСТОЯНИЕ СИСТЕМЫ")
+                            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                 MetricCard("ОПЕРАТИВНАЯ ПАМЯТЬ", formatBytes(facts.ramAvailable), "Свободно", Modifier.weight(1f))
                                 MetricCard("ХРАНИЛИЩЕ", formatBytes(facts.free), "Свободно", Modifier.weight(1f))
                             }
                         }
-                        Text("Ваши приложения", color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium)
-                        if (apps.isEmpty()) {
-                            EmptyPanel("Приложения загружаются", "Библиотека появится после завершения проверки устройства.")
-                        } else {
+                        if (apps.isNotEmpty()) {
+                            HomeSectionHeading("Все приложения", "БИБЛИОТЕКА")
                             AppRail(
-                                apps.filter { it.packageName !in activeProfile.hiddenApps }.take(10),
+                                apps.filter { it.packageName !in activeProfile.hiddenApps }.take(12),
                                 activeProfile.favorites,
                                 onLaunch = { launchAndRemember(it) },
                                 onFavorite = { app -> toggleFavorite(activeProfile, app) { updated -> persistProfiles(profiles.map { if (it.id == updated.id) updated else it }) } }
                             )
+                        } else if (initialLoadComplete) {
+                            EmptyPanel("Приложения не найдены", "На этом устройстве пока нет приложений с доступным запуском.")
                         }
                     }
                     1 -> {
@@ -1215,6 +1189,88 @@ private fun AvatarNavigationOverlay(
                 Text("NOVA HOME  ·  TV", color = NovaDesign.Muted, fontSize = 10.sp, letterSpacing = 1.8.sp)
             }
         }
+    }
+}
+
+@Composable
+private fun HomeSectionHeading(title: String, detail: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(title, color = NovaDesign.Primary, fontSize = NovaDesign.HeadingSize, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+        Text(detail, color = NovaDesign.Muted, fontSize = NovaDesign.MetadataSize, letterSpacing = 1.5.sp)
+    }
+}
+
+@Composable
+private fun HomeHero(onOpenApps: () -> Unit, onOpenCinema: () -> Unit) {
+    Box(
+        Modifier.fillMaxWidth().height(374.dp)
+            .clip(RoundedCornerShape(NovaDesign.RadiusHero))
+            .background(Brush.horizontalGradient(listOf(Color(0xFF17171B), Color(0xFF101014), Color(0xFF202026))))
+    ) {
+        HeroArtwork(Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.52f))
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.horizontalGradient(
+                    0f to Color(0xFF17171B),
+                    0.48f to Color(0xEE17171B),
+                    0.72f to Color(0x5517171B),
+                    1f to Color.Transparent
+                )
+            )
+        )
+        Column(
+            Modifier.align(Alignment.CenterStart).fillMaxWidth(0.62f).padding(start = 46.dp, top = 30.dp, bottom = 30.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text("ВАШЕ ПРОСТРАНСТВО", color = NovaDesign.Secondary, fontSize = NovaDesign.MetadataSize, letterSpacing = 2.8.sp)
+            Text(
+                "Всё важное.\nНа одном экране.",
+                color = NovaDesign.Primary,
+                fontSize = 48.sp,
+                lineHeight = 54.sp,
+                fontWeight = FontWeight.Light,
+                letterSpacing = (-1.8).sp
+            )
+            Text(
+                "Фильмы, приложения и управление телевизором — в едином пространстве NOVA.",
+                color = NovaDesign.Secondary,
+                fontSize = NovaDesign.HeroBodySize,
+                lineHeight = 24.sp,
+                maxLines = 2
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    onClick = onOpenApps,
+                    modifier = Modifier.height(54.dp).widthIn(min = 210.dp).focusable(),
+                    shape = RoundedCornerShape(12.dp),
+                    color = NovaDesign.SurfaceSelected
+                ) {
+                    Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("Приложения", color = NovaDesign.FocusText, fontSize = NovaDesign.BodySize, fontWeight = FontWeight.SemiBold)
+                        Text("→", color = NovaDesign.FocusText, fontSize = 20.sp)
+                    }
+                }
+                Surface(
+                    onClick = onOpenCinema,
+                    modifier = Modifier.height(54.dp).widthIn(min = 150.dp).focusable(),
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color(0x442A2A30),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x665E5E66))
+                ) {
+                    Box(Modifier.padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
+                        Text("NOVA Cinema", color = NovaDesign.Primary, fontSize = NovaDesign.BodySize)
+                    }
+                }
+            }
+        }
+        Text(
+            "NOVA",
+            Modifier.align(Alignment.BottomEnd).padding(end = 34.dp, bottom = 24.dp),
+            color = Color(0x66FFFFFF),
+            fontSize = 12.sp,
+            letterSpacing = 5.sp,
+            fontWeight = FontWeight.Light
+        )
     }
 }
 
