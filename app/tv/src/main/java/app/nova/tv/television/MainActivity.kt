@@ -751,7 +751,7 @@ private fun NovaHome(context: Context) {
                                 }
                             }
                         }
-                        SettingPanel("ОБОЛОЧКА", "NOVA Home 0.34.0", "Единый центр управления, диагностики и персонализации")
+                        SettingPanel("ОБОЛОЧКА", "NOVA Home 0.37.0", "Единый центр управления, диагностики и персонализации")
                         MaintenanceCenter(
                             context = context,
                             totalStorageBytes = facts.total,
