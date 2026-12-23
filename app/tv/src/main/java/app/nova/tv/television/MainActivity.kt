@@ -1,5 +1,7 @@
 package app.nova.tv.television
 
+import app.nova.tv.core.model.selectRecentPackage
+
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
@@ -517,10 +519,14 @@ private fun NovaHome(context: Context) {
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 when (selectedSection) {
                     0 -> {
-                        val lastOpenedApp = activeProfile.recentPackages
-                            .asSequence()
-                            .mapNotNull { packageName -> apps.firstOrNull { it.packageName == packageName } }
-                            .firstOrNull { it.packageName !in activeProfile.hiddenApps }
+                        val lastOpenedPackage = selectRecentPackage(
+                            recentPackages = activeProfile.recentPackages,
+                            installedPackages = apps.mapTo(hashSetOf()) { it.packageName },
+                            hiddenPackages = activeProfile.hiddenApps
+                        )
+                        val lastOpenedApp = lastOpenedPackage?.let { packageName ->
+                            apps.firstOrNull { it.packageName == packageName }
+                        }
                         HomeHero(
                             backdrop = homeBackdrop,
                             recentApp = lastOpenedApp,

@@ -1,4 +1,4 @@
-# Implementation status — NOVA Home 0.28.4 (build pending; physical device validation pending)
+# Implementation status — NOVA Home 0.34.0 (CI build pending; physical device validation pending)
 
 ## Implemented
 - Android TV application target with a shared domain-model module.
@@ -143,3 +143,11 @@ NOVA OS is a future AOSP-based firmware target, not a feature that can be enable
 - Keep the existing fallback initials visible while a photo is loading or if its URI cannot be decoded.
 - This reduces transient memory pressure and avoids synchronous image decoding during composition; physical validation on target TVs remains pending.
 - CI distribution filename for this release: `NOVA-Home-0.28.4-Universal.apk`.
+
+
+## Release candidate 0.34.0 — remote navigation and recent-app selection
+- The avatar navigation trigger now uses the shared TV focus surface and retains its circular shape, so its focus ring and selected state are consistent with the rest of the remote-driven interface.
+- Recent-app selection is extracted into a platform-neutral policy: it respects the profile's most-recent-first order, ignores packages no longer installed, and skips apps hidden in the active profile. The selection logic has dedicated unit tests.
+- Version metadata and the CI distribution filename are aligned at 0.34.0 / versionCode 39.
+- GitHub Actions must pass the core model unit tests and TV APK build before this release candidate is distributed.
+- This remains a debug APK. No physical television has yet been validated in this work session; firmware-specific HOME selection and device compatibility remain release gates.
