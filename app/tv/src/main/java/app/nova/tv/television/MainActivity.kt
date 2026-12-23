@@ -525,6 +525,7 @@ private fun NovaHome(context: Context) {
                         }
                         HomeHero(
                             backdrop = homeBackdrop,
+                            profileName = activeProfile.name,
                             recentApp = lastOpenedApp,
                             onOpenApps = { selectedSection = 1 },
                             onOpenCinema = { selectedSection = 2 },
@@ -1212,104 +1213,117 @@ private fun HomeSectionHeading(title: String, detail: String) {
 @Composable
 private fun HomeHero(
     backdrop: Int,
+    profileName: String,
     recentApp: HomeApp?,
     onOpenApps: () -> Unit,
     onOpenCinema: () -> Unit,
     onResumeApp: (HomeApp) -> Unit
 ) {
     val palette = when (backdrop.coerceIn(0, 3)) {
-        1 -> listOf(Color(0xFF34251F), Color(0xFF191719), Color(0xFF3B2924))
-        2 -> listOf(Color(0xFF252B31), Color(0xFF15191E), Color(0xFF303940))
-        3 -> listOf(Color(0xFF10131D), Color(0xFF080B13), Color(0xFF171D2A))
-        else -> listOf(Color(0xFF17171B), Color(0xFF101014), Color(0xFF202026))
+        1 -> listOf(Color(0xFF241A18), Color(0xFF151315), Color(0xFF3A211B))
+        2 -> listOf(Color(0xFF1B242A), Color(0xFF101519), Color(0xFF29343A))
+        3 -> listOf(Color(0xFF111722), Color(0xFF080B12), Color(0xFF202A3A))
+        else -> listOf(Color(0xFF17191F), Color(0xFF0B0D12), Color(0xFF252A33))
     }
     val artworkBase = when (backdrop.coerceIn(0, 3)) {
-        1 -> Color(0xFF211A19)
-        2 -> Color(0xFF1B2228)
-        3 -> Color(0xFF0D111B)
-        else -> Color(0xFF111114)
+        1 -> Color(0xFF211715)
+        2 -> Color(0xFF172127)
+        3 -> Color(0xFF0D1420)
+        else -> Color(0xFF12161D)
     }
     Box(
-        Modifier.fillMaxWidth().height(374.dp)
+        Modifier.fillMaxWidth().height(408.dp)
             .clip(RoundedCornerShape(NovaDesign.RadiusHero))
             .background(Brush.horizontalGradient(palette))
     ) {
-        HeroArtwork(Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.52f), artworkBase)
+        HeroArtwork(
+            Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.64f),
+            artworkBase,
+            backdrop
+        )
         Box(
             Modifier.fillMaxSize().background(
                 Brush.horizontalGradient(
                     0f to palette.first(),
-                    0.42f to palette.first().copy(alpha = 0.96f),
-                    0.68f to palette[1].copy(alpha = 0.58f),
-                    0.86f to palette.last().copy(alpha = 0.16f),
+                    0.34f to palette.first().copy(alpha = 0.98f),
+                    0.57f to palette[1].copy(alpha = 0.76f),
+                    0.78f to palette[1].copy(alpha = 0.18f),
                     1f to Color.Transparent
                 )
             )
         )
+        Box(
+            Modifier.fillMaxWidth().height(100.dp).align(Alignment.BottomCenter)
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x6606080C))))
+        )
         Column(
-            Modifier.align(Alignment.CenterStart).fillMaxWidth(0.62f).padding(start = 46.dp, top = 30.dp, bottom = 30.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            Modifier.align(Alignment.CenterStart).fillMaxWidth(0.58f)
+                .padding(start = 48.dp, top = 32.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text("ВАШЕ ПРОСТРАНСТВО", color = NovaDesign.Secondary, fontSize = NovaDesign.MetadataSize, letterSpacing = 2.8.sp)
             Text(
-                "Всё важное.\nНа одном экране.",
-                color = NovaDesign.Primary,
-                fontSize = 48.sp,
-                lineHeight = 54.sp,
-                fontWeight = FontWeight.Light,
-                letterSpacing = (-1.8).sp
+                "NOVA HOME EXPERIENCE",
+                color = Color(0xFFB7B9C1),
+                fontSize = NovaDesign.MetadataSize,
+                letterSpacing = 2.8.sp
             )
             Text(
-                "Фильмы, приложения и управление телевизором — в едином пространстве NOVA.",
+                "Добро пожаловать,",
                 color = NovaDesign.Secondary,
+                fontSize = 19.sp,
+                fontWeight = FontWeight.Light
+            )
+            Text(
+                profileName,
+                color = NovaDesign.Primary,
+                fontSize = 52.sp,
+                lineHeight = 56.sp,
+                fontWeight = FontWeight.Light,
+                letterSpacing = (-1.9).sp,
+                maxLines = 1
+            )
+            Text(
+                "Ваш экран. Ваши правила.",
+                color = Color(0xFFD0D1D6),
                 fontSize = NovaDesign.HeroBodySize,
                 lineHeight = 24.sp,
-                maxLines = 2
+                maxLines = 1
             )
+            Spacer(Modifier.height(5.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 NovaTvFocusableSurface(
                     onClick = onOpenApps,
-                    modifier = Modifier.height(54.dp).widthIn(min = 210.dp),
-                    shape = RoundedCornerShape(12.dp)
+                    modifier = Modifier.height(54.dp).widthIn(min = 204.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    selected = true
                 ) {
-                    Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Приложения", color = NovaDesign.Primary, fontSize = NovaDesign.BodySize, fontWeight = FontWeight.SemiBold)
-                        Text("→", color = NovaDesign.Primary, fontSize = 20.sp)
+                    Row(
+                        Modifier.padding(horizontal = 22.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text("Открыть приложения", color = NovaDesign.FocusText, fontSize = NovaDesign.BodySize, fontWeight = FontWeight.SemiBold)
+                        Text("→", color = NovaDesign.FocusText, fontSize = 20.sp)
                     }
                 }
                 NovaTvFocusableSurface(
                     onClick = { recentApp?.let(onResumeApp) ?: onOpenCinema() },
-                    modifier = Modifier.height(54.dp).widthIn(min = 172.dp, max = 250.dp),
-                    shape = RoundedCornerShape(12.dp)
+                    modifier = Modifier.height(54.dp).widthIn(min = 166.dp, max = 238.dp),
+                    shape = RoundedCornerShape(14.dp)
                 ) {
                     Row(
                         Modifier.padding(horizontal = 18.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(11.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         if (recentApp != null) {
-                            Image(
-                                bitmap = recentApp.icon.asImageBitmap(),
-                                contentDescription = null,
-                                modifier = Modifier.size(27.dp)
-                            )
+                            Image(recentApp.icon.asImageBitmap(), null, Modifier.size(26.dp))
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    "ПРОДОЛЖИТЬ",
-                                    color = NovaDesign.Muted,
-                                    fontSize = 9.sp,
-                                    letterSpacing = 1.1.sp
-                                )
-                                Text(
-                                    recentApp.label,
-                                    color = NovaDesign.Primary,
-                                    fontSize = NovaDesign.CaptionSize,
-                                    fontWeight = FontWeight.Medium,
-                                    maxLines = 1
-                                )
+                                Text("ПРОДОЛЖИТЬ", color = NovaDesign.Muted, fontSize = 9.sp, letterSpacing = 1.1.sp)
+                                Text(recentApp.label, color = NovaDesign.Primary, fontSize = NovaDesign.CaptionSize, fontWeight = FontWeight.Medium, maxLines = 1)
                             }
                         } else {
-                            Text("NOVA Cinema", color = NovaDesign.Primary, fontSize = NovaDesign.BodySize)
+                            Text("Открыть кино", color = NovaDesign.Primary, fontSize = NovaDesign.BodySize)
                         }
                     }
                 }
@@ -1317,8 +1331,8 @@ private fun HomeHero(
         }
         Text(
             "NOVA",
-            Modifier.align(Alignment.BottomEnd).padding(end = 34.dp, bottom = 24.dp),
-            color = Color(0x66FFFFFF),
+            Modifier.align(Alignment.BottomEnd).padding(end = 34.dp, bottom = 22.dp),
+            color = Color(0x77FFFFFF),
             fontSize = 12.sp,
             letterSpacing = 5.sp,
             fontWeight = FontWeight.Light
@@ -1327,74 +1341,115 @@ private fun HomeHero(
 }
 
 @Composable
-private fun HeroArtwork(modifier: Modifier = Modifier, baseColor: Color = Color(0xFF111114)) {
+private fun HeroArtwork(
+    modifier: Modifier = Modifier,
+    baseColor: Color = Color(0xFF111114),
+    backdrop: Int = 0
+) {
     Box(
         modifier
             .clip(RoundedCornerShape(NovaDesign.RadiusHero))
             .background(baseColor)
-            .border(1.dp, Color(0xFF303035), RoundedCornerShape(NovaDesign.RadiusHero))
+            .border(1.dp, Color(0x263F4652), RoundedCornerShape(NovaDesign.RadiusHero))
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
-            // A restrained, cinematic landscape made from local vector shapes.
-            // It is deliberately non-literal: no fake film poster or catalogue artwork.
-            drawRect(baseColor)
+            val warm = backdrop == 1
+            val cool = backdrop == 2 || backdrop == 3
+            val glow = when {
+                warm -> Color(0xFFD18B5B)
+                cool -> Color(0xFF7396B8)
+                else -> Color(0xFF9BAAC5)
+            }
+            drawRect(
+                brush = Brush.linearGradient(
+                    colors = listOf(baseColor.copy(red = (baseColor.red + 0.08f).coerceAtMost(1f)), baseColor, Color(0xFF07090E)),
+                    start = androidx.compose.ui.geometry.Offset(0f, 0f),
+                    end = androidx.compose.ui.geometry.Offset(w, h)
+                )
+            )
+            // Large atmospheric light source, deliberately soft rather than a literal icon.
             drawCircle(
-                color = Color(0xFF77777D),
-                radius = h * 0.17f,
-                center = androidx.compose.ui.geometry.Offset(w * 0.73f, h * 0.34f)
+                brush = Brush.radialGradient(
+                    colors = listOf(glow.copy(alpha = 0.54f), glow.copy(alpha = 0.18f), glow.copy(alpha = 0.02f), Color.Transparent),
+                    center = androidx.compose.ui.geometry.Offset(w * 0.70f, h * 0.40f),
+                    radius = h * 0.82f
+                ),
+                radius = h * 0.82f,
+                center = androidx.compose.ui.geometry.Offset(w * 0.70f, h * 0.40f)
             )
             drawCircle(
-                color = Color(0xFF9A9AA0),
-                radius = h * 0.19f,
-                center = androidx.compose.ui.geometry.Offset(w * 0.73f, h * 0.34f),
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0xFFF4E8D5).copy(alpha = 0.90f), glow.copy(alpha = 0.62f), glow.copy(alpha = 0.05f)),
+                    center = androidx.compose.ui.geometry.Offset(w * 0.73f, h * 0.35f),
+                    radius = h * 0.25f
+                ),
+                radius = h * 0.25f,
+                center = androidx.compose.ui.geometry.Offset(w * 0.73f, h * 0.35f)
+            )
+            drawCircle(
+                color = Color(0xFFE9E6DF).copy(alpha = 0.16f),
+                radius = h * 0.25f,
+                center = androidx.compose.ui.geometry.Offset(w * 0.73f, h * 0.35f),
                 style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
             )
-            val distant = androidx.compose.ui.graphics.Path().apply {
+            val farRidge = androidx.compose.ui.graphics.Path().apply {
                 moveTo(0f, h * 0.69f)
-                lineTo(w * 0.18f, h * 0.47f)
-                lineTo(w * 0.34f, h * 0.62f)
-                lineTo(w * 0.52f, h * 0.42f)
-                lineTo(w * 0.72f, h * 0.67f)
-                lineTo(w, h * 0.48f)
+                cubicTo(w * 0.16f, h * 0.54f, w * 0.25f, h * 0.65f, w * 0.39f, h * 0.60f)
+                cubicTo(w * 0.57f, h * 0.52f, w * 0.70f, h * 0.70f, w, h * 0.54f)
                 lineTo(w, h)
                 lineTo(0f, h)
                 close()
             }
-            drawPath(distant, baseColor.copy(red = (baseColor.red + 0.13f).coerceAtMost(1f), green = (baseColor.green + 0.13f).coerceAtMost(1f), blue = (baseColor.blue + 0.13f).coerceAtMost(1f)))
-            val foreground = androidx.compose.ui.graphics.Path().apply {
+            drawPath(farRidge, Color(0xFF171C24).copy(alpha = 0.78f))
+            val midDune = androidx.compose.ui.graphics.Path().apply {
                 moveTo(0f, h * 0.82f)
-                lineTo(w * 0.24f, h * 0.65f)
-                lineTo(w * 0.43f, h * 0.78f)
-                lineTo(w * 0.66f, h * 0.58f)
-                lineTo(w, h * 0.79f)
+                cubicTo(w * 0.20f, h * 0.67f, w * 0.42f, h * 0.73f, w * 0.58f, h * 0.67f)
+                cubicTo(w * 0.76f, h * 0.60f, w * 0.85f, h * 0.80f, w, h * 0.70f)
                 lineTo(w, h)
                 lineTo(0f, h)
                 close()
             }
-            drawPath(foreground, baseColor.copy(red = (baseColor.red + 0.06f).coerceAtMost(1f), green = (baseColor.green + 0.06f).coerceAtMost(1f), blue = (baseColor.blue + 0.06f).coerceAtMost(1f)))
-            drawLine(
-                Color(0xFF55555C),
-                androidx.compose.ui.geometry.Offset(w * 0.06f, h * 0.88f),
-                androidx.compose.ui.geometry.Offset(w * 0.94f, h * 0.88f),
-                1.dp.toPx()
-            )
-            // Fine vertical accents add depth without turning the artwork into a UI card.
-            for (index in 0..5) {
-                val x = w * (0.08f + index * 0.045f)
+            drawPath(midDune, Color(0xFF10151D).copy(alpha = 0.92f))
+            val foreground = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0f, h * 0.91f)
+                cubicTo(w * 0.20f, h * 0.80f, w * 0.36f, h * 0.86f, w * 0.54f, h * 0.78f)
+                cubicTo(w * 0.73f, h * 0.71f, w * 0.87f, h * 0.88f, w, h * 0.82f)
+                lineTo(w, h)
+                lineTo(0f, h)
+                close()
+            }
+            drawPath(foreground, Color(0xFF090C12))
+            // Fine horizon strokes give the scene depth without decorative clutter.
+            for (i in 0..4) {
+                val y = h * (0.72f + i * 0.045f)
                 drawLine(
-                    Color(0xFF29292F),
-                    androidx.compose.ui.geometry.Offset(x, h * 0.08f),
-                    androidx.compose.ui.geometry.Offset(x, h * 0.36f),
-                    1.dp.toPx()
+                    color = glow.copy(alpha = 0.12f - i * 0.018f),
+                    start = androidx.compose.ui.geometry.Offset(w * 0.34f, y),
+                    end = androidx.compose.ui.geometry.Offset(w * 0.96f, y - h * 0.035f),
+                    strokeWidth = if (i == 0) 1.4.dp.toPx() else 0.7.dp.toPx()
                 )
             }
+            // A restrained silhouette anchors the horizon and makes the hero feel cinematic.
+            val personX = w * 0.79f
+            val groundY = h * 0.79f
+            drawCircle(Color(0xFF080A0F), radius = h * 0.022f, center = androidx.compose.ui.geometry.Offset(personX, groundY - h * 0.19f))
+            drawLine(Color(0xFF080A0F), androidx.compose.ui.geometry.Offset(personX, groundY - h * 0.16f), androidx.compose.ui.geometry.Offset(personX, groundY - h * 0.07f), h * 0.032f)
+            drawLine(Color(0xFF080A0F), androidx.compose.ui.geometry.Offset(personX, groundY - h * 0.13f), androidx.compose.ui.geometry.Offset(personX - h * 0.045f, groundY - h * 0.09f), h * 0.014f)
+            drawLine(Color(0xFF080A0F), androidx.compose.ui.geometry.Offset(personX, groundY - h * 0.13f), androidx.compose.ui.geometry.Offset(personX + h * 0.045f, groundY - h * 0.10f), h * 0.014f)
+            drawLine(Color(0xFF080A0F), androidx.compose.ui.geometry.Offset(personX, groundY - h * 0.07f), androidx.compose.ui.geometry.Offset(personX - h * 0.026f, groundY), h * 0.015f)
+            drawLine(Color(0xFF080A0F), androidx.compose.ui.geometry.Offset(personX, groundY - h * 0.07f), androidx.compose.ui.geometry.Offset(personX + h * 0.026f, groundY), h * 0.015f)
+            // Subtle atmospheric vignette.
+            drawRect(
+                brush = Brush.horizontalGradient(
+                    0f to Color(0xFF090B10).copy(alpha = 0.38f),
+                    0.30f to Color.Transparent,
+                    0.82f to Color.Transparent,
+                    1f to Color(0xFF07090E).copy(alpha = 0.18f)
+                )
+            )
         }
-        Box(
-            Modifier.align(Alignment.BottomStart).fillMaxWidth().height(54.dp)
-                .background(Color(0x66101012))
-        )
     }
 }
 
