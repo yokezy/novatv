@@ -25,6 +25,14 @@ class MaintenanceAssessmentTest {
     }
 
     @Test
+    fun clampsImpossibleResourceValuesToValidBounds() {
+        val findings = MaintenanceAssessment.evaluate(1000, 5000, 1000, 5000, -4)
+        assertEquals(HealthSeverity.GOOD, findings.first { it.id == "storage" }.severity)
+        assertEquals(HealthSeverity.GOOD, findings.first { it.id == "memory" }.severity)
+        org.junit.Assert.assertTrue(findings.first { it.id == "apps" }.detail.contains(": 0"))
+    }
+
+    @Test
     fun marksHealthyDeviceWhenResourcesAreAvailable() {
         val findings = MaintenanceAssessment.evaluate(1000, 400, 1000, 300, 25)
         assertEquals(HealthSeverity.GOOD, findings.first { it.id == "storage" }.severity)

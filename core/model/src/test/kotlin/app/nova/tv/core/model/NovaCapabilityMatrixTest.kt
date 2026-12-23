@@ -22,8 +22,15 @@ class NovaCapabilityMatrixTest {
         assertEquals(CapabilityState.FUTURE_OS, matrix.getValue(NovaCapability.NOVA_OS_SERVICES).state)
         assertEquals(CapabilityState.LIMITED_BY_FIRMWARE, matrix.getValue(NovaCapability.CHILD_MODE).state)
         assertEquals(CapabilityState.REQUIRES_PROVIDER, matrix.getValue(NovaCapability.NOVA_STORE).state)
-        assertEquals(CapabilityState.REQUIRES_PROVIDER, matrix.getValue(NovaCapability.VOICE_COMMANDS).state)
+        assertEquals(CapabilityState.NOT_IMPLEMENTED, matrix.getValue(NovaCapability.VOICE_COMMANDS).state)
         assertEquals(CapabilityState.REQUIRES_PERMISSION, matrix.getValue(NovaCapability.NETWORK_DIAGNOSTICS).state)
+    }
+
+    @Test
+    fun stockAndroidDoesNotMarkUnbuiltProductDirectionsAsAvailable() {
+        val matrix = NovaCapabilityMatrix.forStockAndroid(true, true, true)
+        val unfinished = setOf(NovaCapability.APP_UPDATE_CATALOG, NovaCapability.VOICE_COMMANDS, NovaCapability.CHILD_MODE, NovaCapability.GUEST_MODE, NovaCapability.NOTIFICATION_CENTER, NovaCapability.NOVA_CONNECT)
+        unfinished.forEach { capability -> assertEquals(CapabilityState.NOT_IMPLEMENTED, matrix.getValue(capability).state) }
     }
 
     @Test

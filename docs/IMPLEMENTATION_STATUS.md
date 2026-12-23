@@ -1,4 +1,4 @@
-# Implementation status — NOVA Home 0.35.0 (CI build pending; physical device validation pending)
+# Implementation status — NOVA Home 0.36.0 (CI build pending; physical device validation pending)
 
 ## Implemented
 - Android TV application target with a shared domain-model module.
@@ -163,3 +163,11 @@ NOVA OS is a future AOSP-based firmware target, not a feature that can be enable
 - The profile screen now explicitly warns that a child profile on stock Android is only a separate NOVA preference profile. It does not block app launches, Android settings or switching launchers.
 - Removed the guest-mode wording from profile search metadata because a true temporary guest profile is not implemented yet.
 - Version metadata and CI distribution filename are aligned at 0.35.0 / versionCode 40.
+
+
+## Release candidate 0.36.0 — capability accuracy and diagnostics
+- Added `NOT_IMPLEMENTED` to the capability state model. Stock Android no longer reports the update catalogue, NOVA voice routing, child restrictions, guest sessions, notification inbox or active-build NOVA Connect as available.
+- A device speech-recognition service is not treated as an implemented NOVA voice feature. A child-profile label is not described as an active parental-control system.
+- Maintenance assessment clamps reported free storage and RAM to the valid total range and prevents negative application counts in its output.
+- Regression tests cover the corrected capability states and inconsistent resource metrics.
+- Release version: 0.36.0 / versionCode 41. CI build and physical-device validation are pending.

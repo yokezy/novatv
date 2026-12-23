@@ -9,7 +9,7 @@ enum class NovaCapability {
     NOVA_OS_SERVICES, NOVA_CONNECT, UNIFIED_SHELL
 }
 
-enum class CapabilityState { AVAILABLE, LIMITED_BY_FIRMWARE, REQUIRES_PERMISSION, REQUIRES_PROVIDER, FUTURE_OS }
+enum class CapabilityState { AVAILABLE, LIMITED_BY_FIRMWARE, REQUIRES_PERMISSION, REQUIRES_PROVIDER, NOT_IMPLEMENTED, FUTURE_OS }
 
 data class CapabilityStatus(
     val capability: NovaCapability,

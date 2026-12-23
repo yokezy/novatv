@@ -2,7 +2,7 @@
 
 NOVA TV is a television-first project focused on building **NOVA Home**, a premium Android TV / Google TV launcher and, later, the foundation for NOVA OS.
 
-## Current development build: 0.32.0
+## Current development build: 0.36.0
 
 ### Implemented in NOVA Home
 - Android TV launcher and standard Android HOME entry points.
@@ -81,3 +81,8 @@ Installation steps, current APK architecture checks and the physical-device vali
 
 ### NOVA Home 0.32.0
 - Profile avatars are decoded on an IO dispatcher and downsampled to a maximum 256-pixel edge before display, reducing UI-thread work and memory use for large source photos.
+
+
+### NOVA Home 0.36.0
+- Capability reporting distinguishes implemented functionality from planned directions. Update catalogue, voice-command routing, PIN-protected child restrictions, guest sessions, notification inbox and active-build NOVA Connect are marked as not implemented until their actual flows ship.
+- Maintenance diagnostics clamp free storage and RAM to valid device totals and prevent negative package counts from appearing.
