@@ -502,12 +502,11 @@ private fun NovaHome(context: Context) {
                         }
                     }
                 }
-                Surface(
+                NovaTvFocusableSurface(
                     onClick = { showAvatarMenu = true },
-                    modifier = Modifier.size(52.dp).focusable(),
+                    modifier = Modifier.size(52.dp),
                     shape = CircleShape,
-                    color = NovaDesign.SurfaceRaised,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, if (showAvatarMenu) Accent else PanelBorder)
+                    selected = showAvatarMenu
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         ProfileAvatar(activeProfile.avatar, 36, activeProfile.avatarUri)

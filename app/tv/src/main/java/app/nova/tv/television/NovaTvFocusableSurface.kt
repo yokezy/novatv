@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
 /**
@@ -24,7 +25,7 @@ import androidx.compose.ui.unit.dp
 internal fun NovaTvFocusableSurface(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    shape: RoundedCornerShape = RoundedCornerShape(NovaDesign.RadiusMedium),
+    shape: Shape = RoundedCornerShape(NovaDesign.RadiusMedium),
     selected: Boolean = false,
     enabled: Boolean = true,
     onFocusStateChanged: ((Boolean) -> Unit)? = null,

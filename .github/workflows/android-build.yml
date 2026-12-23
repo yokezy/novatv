@@ -54,7 +54,7 @@ jobs:
             echo "No native libraries found; APK is ABI-independent."
           fi
           mkdir -p app/tv/build/distribution
-          cp "$APK" app/tv/build/distribution/NOVA-Home-0.32.0-Universal.apk
+          cp "$APK" app/tv/build/distribution/NOVA-Home-0.33.0-Universal.apk
 
       - name: Upload installable APKs
         uses: actions/upload-artifact@v4
