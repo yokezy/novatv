@@ -1483,23 +1483,55 @@ private fun TopNavigationItem(label: String, selected: Boolean, onClick: () -> U
 }
 
 @Composable
-private fun AppRail(apps: List<HomeApp>, favorites: Set<String>, onLaunch: (HomeApp) -> Unit, onFavorite: (HomeApp) -> Unit) {
-    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 12.dp)) {
+private fun AppRail(
+    apps: List<HomeApp>,
+    favorites: Set<String>,
+    onLaunch: (HomeApp) -> Unit,
+    onFavorite: (HomeApp) -> Unit
+) {
+    androidx.compose.foundation.lazy.LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 10.dp)
+    ) {
         items(apps, key = { it.packageName }) { app ->
-            var focused by remember(app.packageName) { mutableStateOf(false) }
             NovaTvFocusableSurface(
                 onClick = { onLaunch(app) },
-                modifier = Modifier.width(212.dp).height(184.dp).onFocusChanged { focused = it.isFocused },
+                modifier = Modifier.width(178.dp).height(144.dp),
                 shape = RoundedCornerShape(NovaDesign.RadiusMedium)
             ) {
-                Box(Modifier.fillMaxSize().padding(16.dp)) {
-                    Surface(onClick = { onFavorite(app) }, modifier = Modifier.align(Alignment.TopEnd).size(34.dp).focusable(), shape = CircleShape, color = NovaDesign.SurfaceSoft) {
-                        Box(contentAlignment = Alignment.Center) { Text(if (app.packageName in favorites) "★" else "＋", color = NovaDesign.Primary, fontSize = NovaDesign.HeroBodySize) }
+                Box(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp)) {
+                    Surface(
+                        onClick = { onFavorite(app) },
+                        modifier = Modifier.align(Alignment.TopEnd).size(28.dp).focusable(),
+                        shape = CircleShape,
+                        color = Color(0x55383B43)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                if (app.packageName in favorites) "★" else "＋",
+                                color = if (app.packageName in favorites) NovaDesign.Primary else NovaDesign.Secondary,
+                                fontSize = 15.sp
+                            )
+                        }
                     }
-                    Column(Modifier.fillMaxSize().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        Image(app.icon.asImageBitmap(), app.label, Modifier.size(94.dp))
-                        Spacer(Modifier.height(12.dp))
-                        Text(app.label, color = NovaDesign.Primary, fontSize = NovaDesign.BodySize, fontWeight = FontWeight.Medium, maxLines = 1)
+                    Column(
+                        Modifier.fillMaxSize().padding(top = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Image(
+                            app.icon.asImageBitmap(),
+                            app.label,
+                            Modifier.size(72.dp)
+                        )
+                        Spacer(Modifier.height(9.dp))
+                        Text(
+                            app.label,
+                            color = NovaDesign.Primary,
+                            fontSize = NovaDesign.CaptionSize,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1
+                        )
                     }
                 }
             }
