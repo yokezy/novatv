@@ -518,10 +518,16 @@ private fun NovaHome(context: Context) {
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 when (selectedSection) {
                     0 -> {
+                        val lastOpenedApp = activeProfile.recentPackages
+                            .asSequence()
+                            .mapNotNull { packageName -> apps.firstOrNull { it.packageName == packageName } }
+                            .firstOrNull { it.packageName !in activeProfile.hiddenApps }
                         HomeHero(
                             backdrop = homeBackdrop,
+                            recentApp = lastOpenedApp,
                             onOpenApps = { selectedSection = 1 },
-                            onOpenCinema = { selectedSection = 2 }
+                            onOpenCinema = { selectedSection = 2 },
+                            onResumeApp = { app -> launchAndRemember(app) }
                         )
                         val favorites = apps.filter { it.packageName in activeProfile.favorites && it.packageName !in activeProfile.hiddenApps }
                         if (showFavoritesWidget) {
@@ -1202,7 +1208,13 @@ private fun HomeSectionHeading(title: String, detail: String) {
 }
 
 @Composable
-private fun HomeHero(backdrop: Int, onOpenApps: () -> Unit, onOpenCinema: () -> Unit) {
+private fun HomeHero(
+    backdrop: Int,
+    recentApp: HomeApp?,
+    onOpenApps: () -> Unit,
+    onOpenCinema: () -> Unit,
+    onResumeApp: (HomeApp) -> Unit
+) {
     val palette = when (backdrop.coerceIn(0, 3)) {
         1 -> listOf(Color(0xFF34251F), Color(0xFF191719), Color(0xFF3B2924))
         2 -> listOf(Color(0xFF252B31), Color(0xFF15191E), Color(0xFF303940))
@@ -1264,12 +1276,39 @@ private fun HomeHero(backdrop: Int, onOpenApps: () -> Unit, onOpenCinema: () -> 
                     }
                 }
                 NovaTvFocusableSurface(
-                    onClick = onOpenCinema,
-                    modifier = Modifier.height(54.dp).widthIn(min = 150.dp),
+                    onClick = { recentApp?.let(onResumeApp) ?: onOpenCinema() },
+                    modifier = Modifier.height(54.dp).widthIn(min = 172.dp, max = 250.dp),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Box(Modifier.padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
-                        Text("NOVA Cinema", color = NovaDesign.Primary, fontSize = NovaDesign.BodySize)
+                    Row(
+                        Modifier.padding(horizontal = 18.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(11.dp)
+                    ) {
+                        if (recentApp != null) {
+                            Image(
+                                bitmap = recentApp.icon.asImageBitmap(),
+                                contentDescription = null,
+                                modifier = Modifier.size(27.dp)
+                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    "ПРОДОЛЖИТЬ",
+                                    color = NovaDesign.Muted,
+                                    fontSize = 9.sp,
+                                    letterSpacing = 1.1.sp
+                                )
+                                Text(
+                                    recentApp.label,
+                                    color = NovaDesign.Primary,
+                                    fontSize = NovaDesign.CaptionSize,
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1
+                                )
+                            }
+                        } else {
+                            Text("NOVA Cinema", color = NovaDesign.Primary, fontSize = NovaDesign.BodySize)
+                        }
                     }
                 }
             }
