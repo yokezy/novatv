@@ -20,7 +20,7 @@ class NovaCapabilityMatrixTest {
     fun stockAndroidDoesNotPretendPrivilegedFeaturesAreAvailable() {
         val matrix = NovaCapabilityMatrix.forStockAndroid(false, false, false)
         assertEquals(CapabilityState.FUTURE_OS, matrix.getValue(NovaCapability.NOVA_OS_SERVICES).state)
-        assertEquals(CapabilityState.LIMITED_BY_FIRMWARE, matrix.getValue(NovaCapability.CHILD_MODE).state)
+        assertEquals(CapabilityState.NOT_IMPLEMENTED, matrix.getValue(NovaCapability.CHILD_MODE).state)
         assertEquals(CapabilityState.REQUIRES_PROVIDER, matrix.getValue(NovaCapability.NOVA_STORE).state)
         assertEquals(CapabilityState.NOT_IMPLEMENTED, matrix.getValue(NovaCapability.VOICE_COMMANDS).state)
         assertEquals(CapabilityState.REQUIRES_PERMISSION, matrix.getValue(NovaCapability.NETWORK_DIAGNOSTICS).state)
