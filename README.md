@@ -4,7 +4,7 @@ NOVA TV is a television-first project focused on building **NOVA Home**, a premi
 
 Русская спецификация продукта и плана реализации: [docs/NOVA_PRODUCT_BLUEPRINT_RU.md](docs/NOVA_PRODUCT_BLUEPRINT_RU.md).
 
-## Current development build: 0.36.0
+## Current development build: 0.37.0
 
 ### Implemented in NOVA Home
 - Android TV launcher and standard Android HOME entry points.
@@ -19,7 +19,8 @@ NOVA TV is a television-first project focused on building **NOVA Home**, a premi
 - Network diagnostics showing active transport, Android-validated internet connectivity, local interface addresses and metered-network state.
 - Settings backup export/import with schema versioning, SHA-256 integrity validation, typed preference preservation and an explicit restore preview/confirmation. The backup covers NOVA-owned preferences only, not Android or third-party app data.
 - Universal search across installed apps, NOVA profiles and in-app destinations, including direct navigation to settings and maintenance.
-- A stock-Android capability matrix for all 18 approved product directions, clearly distinguishing available, firmware-limited, permission/provider-dependent and future NOVA OS functions.\n- NOVA Cinema: local library of up to 100 HTTP/HTTPS links with titles, favorites and deletion; Zona hand-off to a checked Android app package when present, otherwise the Zona web catalogue. No automatic Zona catalogue parsing or built-in player is claimed.
+- A stock-Android capability matrix for all 18 approved product directions, clearly distinguishing available, firmware-limited, permission/provider-dependent and future NOVA OS functions.
+- NOVA Cinema: local library of up to 100 HTTP/HTTPS links with titles, favorites and deletion; Zona hand-off to a checked Android app package when present, otherwise the Zona web catalogue. No automatic Zona catalogue parsing or built-in player is claimed.
 - Device capability diagnostics: Leanback, touchscreen, Wi-Fi, Bluetooth and Ethernet feature flags, plus the HOME activity handlers exposed by the firmware.
 - System settings shortcuts for Wi-Fi, display, sound, storage, apps and general settings.
 - APK selection handed off to Android's system installer; installation requires user confirmation.
@@ -84,6 +85,11 @@ Installation steps, current APK architecture checks and the physical-device vali
 ### NOVA Home 0.32.0
 - Profile avatars are decoded on an IO dispatcher and downsampled to a maximum 256-pixel edge before display, reducing UI-thread work and memory use for large source photos.
 
+
+### NOVA Home 0.37.0
+- Rebuilt the Home hero around the approved cinematic composition, with a profile-aware welcome, atmospheric original vector artwork and clearer primary/secondary actions.
+- Reduced the Home app rail to a compact TV dock proportion with more restrained icon and label hierarchy.
+- Bumped the application version to 0.37.0 (version code 42).
 
 ### NOVA Home 0.36.0
 - Capability reporting distinguishes implemented functionality from planned directions. Update catalogue, voice-command routing, PIN-protected child restrictions, guest sessions, notification inbox and active-build NOVA Connect are marked as not implemented until their actual flows ship.
