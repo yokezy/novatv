@@ -1,5 +1,7 @@
 package app.nova.tv.television
 
+import app.nova.tv.core.model.classifyDevicePlatform
+
 import app.nova.tv.core.model.selectRecentPackage
 
 import android.app.Activity
@@ -157,18 +159,12 @@ private fun detectTvPlatform(context: Context): String {
         Build.PRODUCT,
         Build.DEVICE,
         Build.FINGERPRINT
-    ).joinToString(" ").lowercase()
-    // Some Sber 2000-family sets expose an OEM-style SDX model code rather than
-    // a readable Sber/Salute manufacturer string in Android build properties.
-    val sberModelCode = Build.MODEL.orEmpty().uppercase().matches(Regex("^SDX-\\d{2}[A-Z].*"))
-
-    return when {
-        "sber" in vendorIdentity || "salut" in vendorIdentity || sberModelCode ->
-            "Салют ТВ / Sber (совместимость от моделей 2000-й серии)"
-        context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ->
-            "Android TV / Google TV"
-        else -> "Android"
-    }
+    ).joinToString(" ")
+    return classifyDevicePlatform(
+        vendorIdentity = vendorIdentity,
+        model = Build.MODEL.orEmpty(),
+        hasLeanback = context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+    )
 }
 
 private fun deviceFeatureSummary(context: Context): String {
@@ -753,7 +749,7 @@ private fun NovaHome(context: Context) {
                                 }
                             }
                         }
-                        SettingPanel("ОБОЛОЧКА", "NOVA Home 0.32.0", "Единый центр управления, диагностики и персонализации")
+                        SettingPanel("ОБОЛОЧКА", "NOVA Home 0.34.0", "Единый центр управления, диагностики и персонализации")
                         MaintenanceCenter(
                             context = context,
                             totalStorageBytes = facts.total,

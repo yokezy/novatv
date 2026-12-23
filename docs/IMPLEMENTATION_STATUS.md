@@ -151,3 +151,9 @@ NOVA OS is a future AOSP-based firmware target, not a feature that can be enable
 - Version metadata and the CI distribution filename are aligned at 0.34.0 / versionCode 39.
 - GitHub Actions must pass the core model unit tests and TV APK build before this release candidate is distributed.
 - This remains a debug APK. No physical television has yet been validated in this work session; firmware-specific HOME selection and device compatibility remain release gates.
+
+
+## Device-family identification accuracy
+- Runtime platform identification is extracted into a pure classifier with unit tests for vendor identity, SDX-style model identifiers, Leanback fallback and generic Android fallback.
+- The Settings label no longer describes an SDX model match as proof of compatibility. It explicitly states that firmware-specific compatibility still requires device testing.
+- This distinction is intentional: identifying a model family is not the same as validating installation, HOME-role selection, app discovery or remote behavior.
