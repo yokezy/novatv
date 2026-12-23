@@ -1,4 +1,4 @@
-# Implementation status — NOVA Home 0.34.0 (CI build pending; physical device validation pending)
+# Implementation status — NOVA Home 0.35.0 (CI build pending; physical device validation pending)
 
 ## Implemented
 - Android TV application target with a shared domain-model module.
@@ -157,3 +157,9 @@ NOVA OS is a future AOSP-based firmware target, not a feature that can be enable
 - Runtime platform identification is extracted into a pure classifier with unit tests for vendor identity, SDX-style model identifiers, Leanback fallback and generic Android fallback.
 - The Settings label no longer describes an SDX model match as proof of compatibility. It explicitly states that firmware-specific compatibility still requires device testing.
 - This distinction is intentional: identifying a model family is not the same as validating installation, HOME-role selection, app discovery or remote behavior.
+
+
+## Release candidate 0.35.0 — honest profile capability messaging
+- The profile screen now explicitly warns that a child profile on stock Android is only a separate NOVA preference profile. It does not block app launches, Android settings or switching launchers.
+- Removed the guest-mode wording from profile search metadata because a true temporary guest profile is not implemented yet.
+- Version metadata and CI distribution filename are aligned at 0.35.0 / versionCode 40.
