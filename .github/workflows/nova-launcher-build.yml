@@ -10,6 +10,7 @@ on:
       - "settings.gradle.kts"
       - "third_party/cleanyourtv"
       - "app/tv/**"
+      - "docs/BUILD.md"
   pull_request:
     paths:
       - ".github/workflows/nova-launcher-build.yml"
