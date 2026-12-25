@@ -7,11 +7,13 @@ on:
     paths:
       - ".github/workflows/nova-launcher-build.yml"
       - ".gitmodules"
+      - "settings.gradle.kts"
       - "third_party/cleanyourtv"
   pull_request:
     paths:
       - ".github/workflows/nova-launcher-build.yml"
       - ".gitmodules"
+      - "settings.gradle.kts"
       - "third_party/cleanyourtv"
   workflow_dispatch:
 
@@ -39,9 +41,8 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 
-      - name: Build CleanYourTV launcher under NOVA application ID
-        working-directory: third_party/cleanyourtv/launcher
-        run: ./gradlew --no-daemon assembleRelease -PlauncherApplicationId=app.nova.tv.launcher
+      - name: Build integrated NOVA launcher module
+        run: ./third_party/cleanyourtv/launcher/gradlew --no-daemon :novaLauncher:assembleRelease -PlauncherApplicationId=app.nova.tv.launcher
 
       - name: Upload launcher APK
         uses: actions/upload-artifact@v4
