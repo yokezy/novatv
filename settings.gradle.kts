@@ -6,4 +6,6 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "NOVA-TV"
-include(":app:mobile", ":app:tv", ":core:model")
+
+include(":app:tv", ":core:model", ":novaLauncher")
+project(":novaLauncher").projectDir = file("third_party/cleanyourtv/launcher/app")
